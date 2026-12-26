@@ -5,6 +5,7 @@ import enums.Priority;
 import enums.RequestStatus;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -45,6 +46,14 @@ public class MaintenanceRequestRepository extends AbstractRepository<Maintenance
     public List<MaintenanceRequest> findByEquipment(Long equipmentId) {
         return em().createQuery("SELECT r FROM MaintenanceRequest r WHERE r.equipment.id = :id ORDER BY r.createdAt DESC",
                 MaintenanceRequest.class).setParameter("id", equipmentId).getResultList();
+    }
+
+    public boolean existsPreventiveRequest(Long planId, LocalDate dueDate) {
+        return em().createQuery("SELECT COUNT(r) FROM MaintenanceRequest r "
+                        + "WHERE r.preventivePlan.id = :planId AND r.preventiveDueDate = :dueDate", Long.class)
+                .setParameter("planId", planId)
+                .setParameter("dueDate", dueDate)
+                .getSingleResult() > 0;
     }
 
     public List<MaintenanceRequest> findApprovedForPlanning(int limit) {

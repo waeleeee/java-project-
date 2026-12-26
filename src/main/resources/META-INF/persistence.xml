@@ -14,6 +14,9 @@
         <class>entity.MaintenanceHistory</class>
         <class>entity.ApplicationSetting</class>
         <class>entity.TechnicianUnavailability</class>
+        <class>entity.PreventiveMaintenancePlan</class>
+        <class>entity.PreventivePlanChecklistItem</class>
+        <class>entity.MaintenanceRequestChecklistItem</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <!-- JDBC url/user/password are injected by config.HibernateConfig (no secrets here). -->

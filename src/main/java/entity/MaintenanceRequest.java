@@ -1,18 +1,15 @@
 package entity;
 
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.EnumType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import enums.Priority;
 import enums.RequestStatus;
@@ -56,6 +53,16 @@ public class MaintenanceRequest extends BaseEntity {
     @Column(name = "sla_alerted_at")
     private LocalDateTime slaAlertedAt;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "preventive_plan_id")
+    private PreventiveMaintenancePlan preventivePlan;
+
+    @Column(name = "preventive_due_date")
+    private LocalDate preventiveDueDate;
+
+    @Column(name = "preventive_duration_minutes")
+    private Integer preventiveDurationMinutes;
+
     public MaintenanceRequest() {
         this.status = RequestStatus.NEW;
         this.priority = Priority.MEDIUM;
@@ -98,6 +105,22 @@ public class MaintenanceRequest extends BaseEntity {
 
     public LocalDateTime getSlaAlertedAt() { return slaAlertedAt; }
     public void setSlaAlertedAt(LocalDateTime slaAlertedAt) { this.slaAlertedAt = slaAlertedAt; }
+
+    public PreventiveMaintenancePlan getPreventivePlan() { return preventivePlan; }
+    public void setPreventivePlan(PreventiveMaintenancePlan preventivePlan) { this.preventivePlan = preventivePlan; }
+
+    public LocalDate getPreventiveDueDate() { return preventiveDueDate; }
+    public void setPreventiveDueDate(LocalDate preventiveDueDate) { this.preventiveDueDate = preventiveDueDate; }
+    public String getPreventiveDueDateText() {
+        return preventiveDueDate == null ? "" : preventiveDueDate.toString();
+    }
+
+    public Integer getPreventiveDurationMinutes() { return preventiveDurationMinutes; }
+    public void setPreventiveDurationMinutes(Integer preventiveDurationMinutes) {
+        this.preventiveDurationMinutes = preventiveDurationMinutes;
+    }
+
+    public boolean isPreventive() { return preventivePlan != null; }
 
     public String getSlaDueAtText() { return util.Dates.format(slaDueAt); }
 

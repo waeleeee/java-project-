@@ -14,6 +14,7 @@ import repository.EquipmentRepository;
 import repository.InterventionRepository;
 import repository.MaintenanceHistoryRepository;
 import repository.MaintenanceRequestRepository;
+import repository.MaintenanceRequestChecklistRepository;
 import repository.TechnicianUnavailabilityRepository;
 import repository.UserRepository;
 import util.AccessDeniedException;
@@ -25,6 +26,7 @@ import util.RequestWorkflow;
 public class InterventionService {
     private final InterventionRepository interventions = new InterventionRepository();
     private final MaintenanceRequestRepository requests = new MaintenanceRequestRepository();
+    private final MaintenanceRequestChecklistRepository requestChecklist = new MaintenanceRequestChecklistRepository();
     private final MaintenanceHistoryRepository history = new MaintenanceHistoryRepository();
     private final EquipmentRepository equipment = new EquipmentRepository();
     private final UserRepository users = new UserRepository();
@@ -245,6 +247,13 @@ public class InterventionService {
                     RequestWorkflow.require(i.getStatus(), RequestStatus.COMPLETED);
                     if (i.getWorkPerformed() == null || i.getWorkPerformed().isBlank()) {
                         throw new IllegalArgumentException("Describe the work performed before completing");
+                    }
+                    if (r.isPreventive()) {
+                        long checklistCount = requestChecklist.countForRequest(r.getId());
+                        if (checklistCount == 0 || requestChecklist.countIncompleteForRequest(r.getId()) > 0) {
+                            throw new IllegalArgumentException(
+                                    "Complete every preventive maintenance checklist item before finishing");
+                        }
                     }
                     i.setStatus(RequestStatus.COMPLETED);
                     i.setProgressPercent(100);

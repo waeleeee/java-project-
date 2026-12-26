@@ -9,6 +9,11 @@
         <dt>Requester</dt><dd><c:out value="${r.requester.fullName}"/></dd>
         <dt>Priority</dt><dd><span class="badge pr-${r.priority}">${r.priority}</span></dd>
         <dt>Created</dt><dd>${r.createdAtText}</dd>
+        <c:if test="${r.preventive}">
+            <dt>Maintenance type</dt><dd>Preventive · <c:out value="${r.preventivePlan.name}"/></dd>
+            <dt>Preventive due</dt><dd>${r.preventiveDueDateText}</dd>
+            <dt>Estimated duration</dt><dd>${r.preventiveDurationMinutes} minutes</dd>
+        </c:if>
         <dt>SLA due</dt><dd>${r.slaDueAtText}
             <c:if test="${r.slaOverdue}"><span class="badge sla-overdue">OVERDUE</span></c:if></dd>
         <dt>Last update</dt><dd>${r.updatedAtText}</dd>

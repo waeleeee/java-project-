@@ -10,6 +10,10 @@
             (<c:out value="${i.maintenanceRequest.equipment.location}"/>)</dd>
         <dt>Problem</dt><dd class="pre"><c:out value="${i.maintenanceRequest.description}"/></dd>
         <dt>Priority</dt><dd><span class="badge pr-${i.priority}">${i.priority}</span></dd>
+        <c:if test="${i.maintenanceRequest.preventive}">
+            <dt>Maintenance type</dt><dd>Preventive · due ${i.maintenanceRequest.preventiveDueDateText}
+                · estimated ${i.maintenanceRequest.preventiveDurationMinutes} minutes</dd>
+        </c:if>
         <dt>Technician</dt><dd><c:out value="${i.technician.fullName}"/></dd>
         <dt>Assigned by</dt><dd><c:out value="${i.assignedBy.fullName}" default="—"/></dd>
         <dt>Scheduled</dt><dd>${i.scheduledDateText}</dd>
@@ -22,6 +26,33 @@
         <dt>Notes</dt><dd class="pre"><c:out value="${i.notes}" default="—"/></dd>
     </dl>
 </section>
+<c:if test="${i.maintenanceRequest.preventive}">
+<section class="card">
+    <div class="card-head"><h2>Preventive maintenance checklist</h2></div>
+    <c:if test="${empty preventiveChecklist}"><div class="alert alert-error" role="alert">The preventive checklist is unavailable. Contact a manager before completing this intervention.</div></c:if>
+    <c:if test="${not empty preventiveChecklist}">
+        <ul class="checklist">
+            <c:forEach items="${preventiveChecklist}" var="item">
+                <li class="${item.completed ? 'completed' : ''}">
+                    <span><c:out value="${item.itemText}"/></span>
+                    <c:if test="${item.completed}">
+                        <small class="muted">Completed ${item.completedAtText} by <c:out value="${item.completedBy.fullName}"/></small>
+                    </c:if>
+                    <c:if test="${roleName == 'TECHNICIAN' && i.status == 'IN_PROGRESS'}">
+                        <form method="post" action="${ctx}/interventions/checklist">
+                            <input type="hidden" name="_csrf" value="${csrf}">
+                            <input type="hidden" name="id" value="${i.id}">
+                            <input type="hidden" name="itemId" value="${item.id}">
+                            <input type="hidden" name="completed" value="${!item.completed}">
+                            <button class="btn btn-outline btn-sm" type="submit">${item.completed ? 'Mark incomplete' : 'Complete item'}</button>
+                        </form>
+                    </c:if>
+                </li>
+            </c:forEach>
+        </ul>
+    </c:if>
+</section>
+</c:if>
 <c:if test="${canManageSchedule}">
 <section class="card">
     <div class="card-head"><h2>Reassign or reschedule</h2></div>

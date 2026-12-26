@@ -62,7 +62,8 @@ public class RequestServlet extends BaseServlet {
                         || (owner && (r.getStatus() == RequestStatus.NEW || r.getStatus() == RequestStatus.PENDING)));
                 if (staff && r.getStatus() == RequestStatus.APPROVED) {
                     req.setAttribute("workload", reports.technicianWorkload());
-                    req.setAttribute("estimatedDurationDefault", PlanningService.DEFAULT_DURATION_MINUTES);
+                    req.setAttribute("estimatedDurationDefault", r.isPreventive()
+                            ? r.getPreventiveDurationMinutes() : PlanningService.DEFAULT_DURATION_MINUTES);
                     req.setAttribute("scheduledDateDefault",
                             Dates.formatLocalInput(java.time.LocalDateTime.now().plusHours(1)));
                 }

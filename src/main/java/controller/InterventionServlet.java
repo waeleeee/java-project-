@@ -12,12 +12,14 @@ import java.time.LocalDateTime;
 import repository.MaintenanceHistoryRepository;
 import repository.UserRepository;
 import service.InterventionService;
+import service.PreventiveMaintenanceService;
 import service.PlanningService;
 
 /** Interventions: staff see all, technicians see and update only their own. */
 @WebServlet(name = "InterventionServlet", urlPatterns = "/interventions/*")
 public class InterventionServlet extends BaseServlet {
     private final InterventionService interventions = new InterventionService();
+    private final PreventiveMaintenanceService preventive = new PreventiveMaintenanceService();
     private final MaintenanceHistoryRepository history = new MaintenanceHistoryRepository();
 
     @Override
@@ -34,6 +36,10 @@ public class InterventionServlet extends BaseServlet {
             case "/view":
                 Intervention i = interventions.get(idParam(req, "id"), userId(req), role(req));
                 req.setAttribute("i", i);
+                if (i.getMaintenanceRequest().isPreventive()) {
+                    req.setAttribute("preventiveChecklist",
+                            preventive.checklistForIntervention(i.getId(), userId(req), role(req)));
+                }
                 req.setAttribute("canAct", role(req) == RoleName.TECHNICIAN
                         && (i.getStatus() == RequestStatus.ASSIGNED || i.getStatus() == RequestStatus.IN_PROGRESS));
                 boolean canManageSchedule = (role(req) == RoleName.ADMIN || role(req) == RoleName.MANAGER)
@@ -65,6 +71,18 @@ public class InterventionServlet extends BaseServlet {
                     intParam(req, "durationMinutes", PlanningService.DEFAULT_DURATION_MINUTES),
                     str(req, "reason"), userId(req));
             flash(req, "success", "Intervention plan updated");
+            redirect(req, resp, "/interventions/view?id=" + id);
+            return;
+        }
+        if ("/checklist".equals(sub(req))) {
+            require(req, RoleName.TECHNICIAN);
+            String completed = str(req, "completed");
+            if (!"true".equals(completed) && !"false".equals(completed)) {
+                throw new IllegalArgumentException("Invalid checklist status");
+            }
+            Long id = idParam(req, "id");
+            preventive.setChecklistItem(id, idParam(req, "itemId"), Boolean.parseBoolean(completed), userId(req));
+            flash(req, "success", "Preventive checklist updated");
             redirect(req, resp, "/interventions/view?id=" + id);
             return;
         }

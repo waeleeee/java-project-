@@ -49,16 +49,9 @@ try {
 
     & $psql --no-password --set ON_ERROR_STOP=1 --host localhost --port 5432 `
         --username $databaseUser --dbname $databaseName `
-        --file (Join-Path $projectRoot 'database\schema.sql')
+        --file (Join-Path $projectRoot 'database\test-pre-v4-schema.sql')
     if ($LASTEXITCODE -ne 0) {
-        throw 'Could not initialize the new integration-test database from schema.sql.'
-    }
-
-    & $psql --no-password --set ON_ERROR_STOP=1 --host localhost --port 5432 `
-        --username $databaseUser --dbname $databaseName `
-        --command 'BEGIN; DROP INDEX IF EXISTS idx_requests_sla_due_open; DROP INDEX IF EXISTS idx_interventions_schedule; ALTER TABLE interventions DROP CONSTRAINT IF EXISTS ck_interventions_estimated_duration; ALTER TABLE maintenance_requests DROP COLUMN IF EXISTS sla_alerted_at; ALTER TABLE maintenance_requests DROP COLUMN IF EXISTS sla_due_at; ALTER TABLE interventions DROP COLUMN IF EXISTS planned_end_date; ALTER TABLE interventions DROP COLUMN IF EXISTS estimated_duration_minutes; ALTER TABLE equipment DROP COLUMN IF EXISTS required_specialty; DROP TABLE IF EXISTS technician_unavailability; DELETE FROM application_settings WHERE setting_key LIKE ''sla_hours_%''; DROP INDEX IF EXISTS uq_interventions_one_active_per_request; ALTER TABLE maintenance_requests DROP COLUMN IF EXISTS version; ALTER TABLE interventions DROP COLUMN IF EXISTS version; DROP TABLE IF EXISTS login_attempts; COMMIT;'
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Could not prepare the fresh test database at the pre-V4 schema state.'
+        throw 'Could not initialize the new integration-test database from its pre-V4 baseline schema.'
     }
 
     if (Test-Path $backupPath) {
@@ -99,9 +92,16 @@ try {
         throw 'V5 failed to apply transactionally to the isolated integration-test database.'
     }
 
+    & $psql --no-password --single-transaction --set ON_ERROR_STOP=1 `
+        --host localhost --port 5432 --username $databaseUser --dbname $databaseName `
+        --file (Join-Path $projectRoot 'database\migrations\V6__preventive_maintenance.sql')
+    if ($LASTEXITCODE -ne 0) {
+        throw 'V6 failed to apply transactionally to the isolated integration-test database.'
+    }
+
     Push-Location $projectRoot
     try {
-        & mvn -Ppostgres-integration verify
+        & mvn -Ppostgres-integration '-Dit.test=Phase1PostgresIT,Phase3PreventivePostgresIT' verify
         if ($LASTEXITCODE -ne 0) {
             throw 'Maven PostgreSQL integration tests failed.'
         }
@@ -115,7 +115,7 @@ try {
         BackupBytes = $backup.Length
         BackupValid = $true
         IntegrationTestsPassed = $true
-        MigrationsApplied = 'V4,V5'
+        MigrationsApplied = 'V4,V5,V6'
     }
 } finally {
     Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue

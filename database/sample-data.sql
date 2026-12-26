@@ -25,6 +25,16 @@ INSERT INTO equipment (id, name, description, serial_number, status, location, p
  (5,'Air Compressor','Workshop compressor 10 bar','CMP-010','UNDER_MAINTENANCE','Workshop 2','2018-02-05','Mechanical'),
  (6,'Forklift F-12','Electric forklift 2.5t','FLT-F12','OPERATIONAL','Warehouse','2021-12-01','Mechanical');
 
+INSERT INTO preventive_maintenance_plans
+    (id, name, equipment_id, created_by_id, frequency_days, estimated_duration_minutes, next_due_date, active)
+VALUES
+    (1, 'Backup generator monthly inspection', 4, 1, 30, 90, CURRENT_DATE + 30, TRUE);
+
+INSERT INTO preventive_plan_checklist_items (plan_id, position, item_text) VALUES
+    (1, 1, 'Inspect oil and coolant levels'),
+    (1, 2, 'Check battery and electrical connections'),
+    (1, 3, 'Record operating hours and test start-up');
+
 INSERT INTO maintenance_requests (id, title, description, equipment_id, requester_id, priority, status, assigned_technician_id, version, sla_due_at) VALUES
  (1,'Conveyor belt noise','Loud grinding noise from the belt motor since this morning.',1,5,'HIGH','NEW',NULL,0,CURRENT_TIMESTAMP + INTERVAL '24 hours'),
  (2,'Printer paper jam','Paper jams every time duplex printing is used.',3,6,'LOW','PENDING',NULL,0,CURRENT_TIMESTAMP + INTERVAL '7 days'),
@@ -62,3 +72,7 @@ SELECT setval(pg_get_serial_sequence('users','id'), (SELECT MAX(id) FROM users))
 SELECT setval(pg_get_serial_sequence('equipment','id'), (SELECT MAX(id) FROM equipment));
 SELECT setval(pg_get_serial_sequence('maintenance_requests','id'), (SELECT MAX(id) FROM maintenance_requests));
 SELECT setval(pg_get_serial_sequence('interventions','id'), (SELECT MAX(id) FROM interventions));
+SELECT setval(pg_get_serial_sequence('preventive_maintenance_plans','id'),
+    (SELECT MAX(id) FROM preventive_maintenance_plans));
+SELECT setval(pg_get_serial_sequence('preventive_plan_checklist_items','id'),
+    (SELECT MAX(id) FROM preventive_plan_checklist_items));

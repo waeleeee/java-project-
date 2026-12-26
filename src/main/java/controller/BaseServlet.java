@@ -34,7 +34,8 @@ public abstract class BaseServlet extends HttpServlet {
             "lastName", "location", "name", "notes", "organizationName", "priority", "progress", "purchaseDate",
             "reason", "role", "scheduledDate", "serialNumber", "specialty", "status", "supportEmail",
             "technicianId", "title", "username", "workPerformed", "highSlaHours", "mediumSlaHours",
-            "lowSlaHours", "requiredSpecialty", "endDate", "startDate"
+            "lowSlaHours", "requiredSpecialty", "endDate", "startDate", "active", "checklist", "frequencyDays",
+            "nextDueDate"
     };
 
     @Override
