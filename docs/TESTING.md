@@ -15,7 +15,19 @@
 * `PersistenceConflictTest` — stale-write and duplicate-active-assignment conflicts are mapped to clear messages.
 
 The Phase 1 regression tests exercise the policy and persistence-conflict mapping in-process. The PostgreSQL migration,
-partial unique index, and concurrent transaction behavior are not covered by an automated database integration suite.
+partial unique index, and concurrent transaction behavior are also covered by the opt-in PostgreSQL integration suite.
+
+## PostgreSQL integration tests
+Run `.\scripts\run-postgres-integration-tests.ps1` from PowerShell. The script creates a uniquely named
+`maintenix_phase1_it_*` database, initializes only that new database, saves and validates a pre-V4 backup, applies V4
+in one transaction, and runs `mvn -Ppostgres-integration verify`. It refuses to use the `maintenix` database and
+does not drop the test database afterward. The PostgreSQL password is requested with hidden input unless
+`MAINTENIX_TEST_DB_PASSWORD` is already set in the PowerShell process.
+
+* `Phase1PostgresIT.concurrentAssignmentsProduceOneSuccessAndOneClearConflict` — races two calls to the real
+  assignment service and verifies one commit, one user-facing conflict, and only one active intervention.
+* `Phase1PostgresIT.v4PartialUniqueIndexRejectsASecondActiveIntervention` — verifies the V4 partial unique index
+  allows completed history but rejects a second active intervention with PostgreSQL constraint `23505`.
 
 ## Manual test script (needs PostgreSQL + Tomcat)
 1. Log in as `employee1` → create a request → it appears as NEW; log out.
@@ -38,8 +50,7 @@ partial unique index, and concurrent transaction behavior are not covered by an 
 
 This HTTP workflow was run successfully once; it is not yet a repeatable automated PostgreSQL integration test. The local demo database retains one clearly titled, completed `HTTP-Lifecycle-*` test request for inspection. See `PROJECT_PROGRESS.md` for current status.
 
-## Phase 1 PostgreSQL checks still requiring an integration environment
-* Apply `database/migrations/V4__phase1_concurrency_and_login_lockout.sql` to an existing database before deploying.
-* Verify a fifth wrong password for one username/IP is locked, another IP remains independent, and a successful login clears only its own counter.
-* Verify simultaneous assignments for one request yield at most one active intervention and the losing request shows the conflict alert.
-* Complete one of two in-progress interventions on the same equipment and verify the equipment remains `UNDER_MAINTENANCE`; verify `OUT_OF_SERVICE` remains unchanged.
+## PostgreSQL integration results
+* `mvn -Ppostgres-integration verify` passed: 34 unit tests and 2 PostgreSQL integration tests, with no failures.
+* The runner validated a 30,708-byte pre-V4 backup for its isolated test database, then applied V4 transactionally. The database and backup are retained for inspection.
+* PostgreSQL integration coverage does not currently exercise persisted login-lockout counters or equipment status after multiple concurrent interventions.
