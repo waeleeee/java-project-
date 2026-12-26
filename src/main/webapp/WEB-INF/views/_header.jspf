@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${pageTitle}"/> · MAINTENIX</title>
-    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=phase2-planning-20261226">
+    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=phase4-reports-20261227">
     <script src="${ctx}/assets/js/maintenix.js?v=notification-links-20261217" defer></script>
 </head>
 <body>
@@ -34,6 +34,7 @@
             <c:if test="${roleName == 'ADMIN' || roleName == 'MANAGER'}">
                 <a href="${ctx}/planning" class="${active == 'planning' ? 'active' : ''}">Planning</a>
                 <a href="${ctx}/planning/workload" class="${active == 'planning' ? 'active' : ''}">Workload</a>
+                <a href="${ctx}/preventive-plans" class="${active == 'preventive' ? 'active' : ''}">Preventive plans</a>
                 <a href="${ctx}/technicians" class="${active == 'technicians' ? 'active' : ''}">Technicians</a>
                 <a href="${ctx}/reports" class="${active == 'reports' ? 'active' : ''}">Reports</a>
             </c:if>

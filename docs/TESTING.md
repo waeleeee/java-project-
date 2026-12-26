@@ -1,40 +1,43 @@
 # Testing
 
 ## Automated unit tests
-Run `mvn test`. The current suite has **44 JUnit 5 tests** covering:
 
-* Request workflow transitions, access policies, CSRF behavior, and refreshed authentication state.
-* Login lockout policy, active-intervention user deactivation/role-change guards, and persistence conflict mapping.
-* Intervention completion status/history behavior and optimistic version metadata.
-* Schedule overlap and technician-unavailability rules, mandatory planning reasons, and SLA target/date calculations.
-* Settings validation, notifications, date utilities, and database pagination.
+Run `mvn test`. The current suite has **49 JUnit 5 tests** covering request workflows and permissions, authentication and
+lockout, intervention concurrency and planning, preventive-plan validation and catch-up rules, reporting KPI formulas,
+settings, notifications, dates, and database pagination.
 
 ## PostgreSQL integration tests
+
 Run `.\scripts\run-postgres-integration-tests.ps1` from PowerShell. It creates a uniquely named
-`maintenix_phase1_it_*` database and refuses to use the local `maintenix` database. Only that new test database is
-initialized. The script saves and validates a pre-V4 custom-format backup, applies V4 and V5 separately in
-single transactions, and runs `mvn -Ppostgres-integration verify`. It intentionally retains the test database and
-backup for inspection. The PostgreSQL password is requested with hidden input unless
-`MAINTENIX_TEST_DB_PASSWORD` is set for the current PowerShell process.
+`maintenix_phase1_it_*` database and refuses to use the local `maintenix` database. It initializes only that new
+database from `database/test-pre-v4-schema.sql`, creates and validates a pre-migration custom-format backup, then
+applies V4 through V7 in single transactions before running `mvn -Ppostgres-integration verify`. The database and
+backup are retained for inspection; the script never drops or resets them.
 
-The integration suite currently has **9 tests**:
+The latest successful run used `maintenix_phase1_it_20261227_005533_5728` and passed **15 PostgreSQL integration tests**
+and **49 unit tests**:
 
-* Concurrent assignment requests for one maintenance request yield exactly one successful active intervention and one clear conflict.
-* The V4 partial unique index allows completed history but rejects a second active intervention (`23505`).
-* V5 backfills legacy intervention durations to 2 hours and SLA deadlines from request creation/priority without rejecting old overlapping bookings.
-* New overlapping bookings and bookings during technician unavailability are rejected.
-* Technician suggestions prioritize availability and equipment-specialty match.
-* In-progress reassignment keeps recorded work/history and notifies both technicians.
-* Request creation, priority changes, configurable targets, and overdue notifications use the configured SLA deadline.
+* V4 concurrency constraint and concurrent active-intervention assignment.
+* V5 legacy duration/SLA backfill, booking conflicts, unavailability, reassignment history, and notifications.
+* V6 preventive plan catch-up/idempotency, skipped-date history, checklist snapshots, ownership, completion validation,
+  and database constraints.
+* V7 report filters, database aggregates, date-range behavior, pagination, indexes, CSV escaping, and valid PDF output.
+
+The PostgreSQL test password is requested with hidden input unless `MAINTENIX_TEST_DB_PASSWORD` is set only for the
+current PowerShell process.
 
 ## Manual UI verification (local Tomcat + PostgreSQL)
-Use the demo accounts documented in `PROJECT_AND_ROLE_GUIDE.md` only on a local demo database.
 
-1. As `employee1`, create a request. As `manager`, review it and change its priority; confirm the SLA deadline reflects the new priority.
-2. From the request page, open planning, assign a technician and a future start time/duration. Try an overlapping time or a technician with recorded unavailability; both should be blocked with a clear message.
-3. As `admin` or `manager`, open **Planning** and **Workload**. Switch week/month views and filter by technician, equipment, and priority. Check scheduled hours and ranked suggestions.
-4. Open an assigned intervention and change its technician or schedule. Supply a reason. For in-progress work, verify the old notes/work remain in history and both technicians receive notifications.
-5. As `admin`, open **Settings** and change SLA hours. Verify new requests use the configured values and overdue requests produce an alert.
-6. As a technician, open **My calendar** and confirm another technician's calendar cannot be selected or accessed. Verify employee access to planning/settings is denied and POST requests without `_csrf` receive HTTP 403.
+Use an administrator or manager account for planning and reporting, and a technician account for the technician-only
+flows. Do not run `schema.sql` or `sample-data.sql` against an existing installation.
 
-See `PROJECT_PROGRESS.md` for the latest executed test and deployment status. Do not run `schema.sql` or `sample-data.sql` against an existing installation.
+1. Open **Preventive plans**, create a plan with a checklist, then inspect its next due date and active state.
+2. Run or wait for the scheduled generator. Open the generated request and intervention; verify the checklist snapshot
+   is present and unfinished items prevent completion.
+3. As the assigned technician, complete the checklist and intervention. Confirm its history links back to the request.
+4. Open **Reports**, set date/equipment/location/technician/priority filters, inspect the KPI trends and drill-down
+   pages, then download CSV and PDF.
+5. As a technician, verify that planning/report administration links and other technicians' calendars are not exposed.
+   Confirm employee access is denied and POST requests without `_csrf` receive HTTP 403.
+
+See `PROJECT_PROGRESS.md` for the latest executed local build, integration, migration, and UI checks.

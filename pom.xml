@@ -38,6 +38,11 @@
             <artifactId>postgresql</artifactId>
             <version>42.7.4</version>
         </dependency>
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.4</version>
+        </dependency>
         <!-- JSTL for JSP views (Tomcat does not ship it) -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>

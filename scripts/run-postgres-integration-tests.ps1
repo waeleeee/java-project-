@@ -99,9 +99,16 @@ try {
         throw 'V6 failed to apply transactionally to the isolated integration-test database.'
     }
 
+    & $psql --no-password --single-transaction --set ON_ERROR_STOP=1 `
+        --host localhost --port 5432 --username $databaseUser --dbname $databaseName `
+        --file (Join-Path $projectRoot 'database\migrations\V7__reporting_indexes.sql')
+    if ($LASTEXITCODE -ne 0) {
+        throw 'V7 failed to apply transactionally to the isolated integration-test database.'
+    }
+
     Push-Location $projectRoot
     try {
-        & mvn -Ppostgres-integration '-Dit.test=Phase1PostgresIT,Phase3PreventivePostgresIT' verify
+        & mvn -Ppostgres-integration verify
         if ($LASTEXITCODE -ne 0) {
             throw 'Maven PostgreSQL integration tests failed.'
         }
@@ -115,7 +122,7 @@ try {
         BackupBytes = $backup.Length
         BackupValid = $true
         IntegrationTestsPassed = $true
-        MigrationsApplied = 'V4,V5,V6'
+        MigrationsApplied = 'V4,V5,V6,V7'
     }
 } finally {
     Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue

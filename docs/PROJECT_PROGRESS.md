@@ -6,28 +6,47 @@
 |---|---|
 | Phase 1 — bug fixes and concurrency hardening | Complete |
 | Phase 2 — advanced intervention planning | Complete |
-| Phase 3 — preventive maintenance | Not started |
-| Phase 4 — high-level reports | Not started |
+| Phase 3 — preventive maintenance | Complete |
+| Phase 4 — high-level reports | Complete |
 
-## Phase 2 scope delivered
+## Phase 3 — preventive maintenance
 
-* Admins and managers can reassign and reschedule assigned or in-progress interventions with a mandatory reason. Recorded work remains visible in history, and the old/new technicians and stakeholders are notified.
-* Interventions have estimated durations and planned end times. New or changed bookings are blocked when overlapping another booking or technician unavailability; no override is provided.
-* Week/month calendars can be filtered by technician, equipment, and priority. Technicians are restricted to their own calendar.
-* Workload displays scheduled hours. Technician suggestions rank availability, specialty match, and load.
-* SLA targets are configurable in Settings, default to CRITICAL 4h, HIGH 24h, MEDIUM 72h, and LOW 168h, and are recalculated from request creation time when priority changes. Overdue alerts are generated.
-* V5 backfills legacy intervention durations to 2 hours and SLA deadlines. It allows existing overlapping bookings while the application blocks future conflicts.
+* Admins and managers can create and manage equipment-specific plans with a frequency in days, checklist, duration,
+  next due date, and active flag.
+* The 15-minute scheduler creates a preventive request for the plan creator. A unique plan/due-date constraint and
+  transactional row locking make generation idempotent.
+* Catch-up creates only one request for the earliest overdue date, records the later missed dates in maintenance
+  history, and advances to the first future due date.
+* The generated request keeps a checklist snapshot. Technicians complete it from their own intervention; completion
+  is rejected while any checklist item remains unfinished.
+
+## Phase 4 — high-level reports
+
+* Admins and managers can filter reports by date range, equipment, location, technician, and priority.
+* Reports include current/previous-period KPI values, equipment failures/downtime, technician utilization, paginated
+  request drill-down, and CSV/PDF exports.
+* Aggregates are computed by PostgreSQL queries; drill-down and exports use bounded database pages.
+* KPI formulas and date semantics are documented in `REPORTING.md`. V7 adds report-oriented indexes.
 
 ## Verification (local development)
 
-* `mvn clean package` succeeded with **44 unit tests**, no failures.
-* `.\scripts\run-postgres-integration-tests.ps1` succeeded against a separate, retained PostgreSQL test database: **44 unit tests and 9 PostgreSQL integration tests**, no failures. The integration run applied V4 and V5 transactionally and validated a backup of the isolated test database.
-* Before V5 was applied to the local `maintenix` database, a custom-format backup was created and validated with `pg_restore --list`. V5 then applied successfully in one transaction with stop-on-first-error enabled.
-* The app was rebuilt and started on port 8081. Admin login and the planning calendar, workload, availability, and SLA settings pages rendered. A technician saw only their own calendar even when another technician ID was supplied; direct access to availability returned HTTP 403. Port 8080 was not changed.
-* The integration suite exercises booking conflicts, unavailability, legacy overlapping-booking migration, reassignment/history/notifications, SLA calculation, and overdue alerts. The local UI smoke check was not a full interactive reassignment workflow.
+* `mvn clean package` succeeded with **49 unit tests**, no failures.
+* The PostgreSQL integration runner passed **49 unit tests and 15 PostgreSQL integration tests** against a separate,
+  retained database. The latest successful run used `maintenix_phase1_it_20261227_005533_5728`; its pre-migration
+  backup passed `pg_restore --list`, and V4, V5, V6, and V7 were applied to that isolated database transactionally.
+* Before V6 was applied to the local `maintenix` database, a separate custom-format backup was validated with
+  `pg_restore --list`. V6 applied transactionally and its preventive-plan/checklist tables were verified.
+* Before V7 was applied to the local `maintenix` database, another custom-format backup was validated with
+  `pg_restore --list`. V7 applied transactionally; all four expected report indexes were verified.
+* A first report integration run exposed a test-fixture date-boundary issue around midnight. The fixture was corrected
+  to use stable same-day timestamps, and the full integration runner then passed.
+* Manual interactive end-to-end checks against the existing local application data are not included in the automated
+  results. See `TESTING.md` for the click-through checks.
 
-See `docs/TESTING.md` for test commands and manual verification steps, and `docs/INSTALLATION_GUIDE.md` for safe migration guidance.
+## Backup locations
 
-## Remaining work
+* Before local V6: `C:\Users\Wael_\Documents\MAINTENIX-backups\maintenix-before-v6-20261227_005223.dump`
+* Before local V7: `C:\Users\Wael_\Documents\MAINTENIX-backups\maintenix-before-v7-20261227_005237.dump`
+* Successful isolated-test baseline: `C:\Users\Wael_\Documents\MAINTENIX-backups\maintenix_phase1_it_20261227_005533_5728-before-v4.dump`
 
-Phase 3 preventive maintenance and Phase 4 high-level reporting have not started. Testing on another environment and production deployment hardening remain outstanding.
+Backups and test databases are retained. Do not run `schema.sql` or `sample-data.sql` against an existing installation.

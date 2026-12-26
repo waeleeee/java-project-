@@ -1,38 +1,104 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ include file="/WEB-INF/views/_header.jspf" %>
-<c:set var="totS" value="0"/><c:forEach items="${byStatus}" var="e"><c:set var="totS" value="${totS + e.value}"/></c:forEach>
-<c:set var="totP" value="0"/><c:forEach items="${byPriority}" var="e"><c:set var="totP" value="${totP + e.value}"/></c:forEach>
-<div class="grid-2">
-<section class="card"><div class="card-head"><h2>Requests by status</h2></div>
-    <ul class="bars"><c:forEach items="${byStatus}" var="e">
-        <li><span class="badge st-${e.key}">${e.key}</span><div class="bar"><span style="width:${totS == 0 ? 0 : e.value * 100 / totS}%"></span></div><strong>${e.value}</strong></li>
-    </c:forEach></ul></section>
-<section class="card"><div class="card-head"><h2>Requests by priority</h2></div>
-    <ul class="bars"><c:forEach items="${byPriority}" var="e">
-        <li><span class="badge pr-${e.key}">${e.key}</span><div class="bar"><span style="width:${totP == 0 ? 0 : e.value * 100 / totP}%"></span></div><strong>${e.value}</strong></li>
-    </c:forEach></ul></section>
-</div>
-<section class="card"><div class="card-head"><h2>Technician workload</h2></div>
-    <c:if test="${empty workload}"><div class="empty">No technicians.</div></c:if>
-    <c:if test="${not empty workload}"><div class="table-wrap"><table class="table"><thead><tr><th>Technician</th><th>Open</th><th>Completed</th></tr></thead><tbody>
-        <c:forEach items="${workload}" var="w"><tr><td><c:out value="${w.technician.fullName}"/></td><td>${w.open}</td><td>${w.completed}</td></tr></c:forEach>
-    </tbody></table></div></c:if></section>
-<section class="card"><div class="card-head"><h2>Completed interventions</h2></div>
-    <c:if test="${empty completed}"><div class="empty">No completed interventions yet.</div></c:if>
-    <c:if test="${not empty completed}"><div class="table-wrap"><table class="table"><thead><tr><th>Request</th><th>Equipment</th><th>Technician</th><th>Completed</th><th>Work performed</th></tr></thead><tbody>
-        <c:forEach items="${completed}" var="i"><tr><td><a href="${ctx}/interventions/view?id=${i.id}"><c:out value="${i.maintenanceRequest.title}"/></a></td>
-            <td><c:out value="${i.maintenanceRequest.equipment.name}"/></td><td><c:out value="${i.technician.fullName}"/></td>
-            <td>${i.completionDateText}</td><td><c:out value="${i.workPerformed}"/></td></tr></c:forEach>
-    </tbody></table></div></c:if></section>
-<section class="card"><div class="card-head"><h2>Equipment maintenance history</h2></div>
-    <form class="filters" method="get" action="${ctx}/reports">
-        <select name="equipmentId" onchange="this.form.submit()"><option value="">Select equipment…</option>
-            <c:forEach items="${equipmentList}" var="e"><option value="${e.id}" ${selectedEquipment.id == e.id ? 'selected' : ''}><c:out value="${e.name}"/></option></c:forEach></select>
-        <noscript><button class="btn btn-outline" type="submit">Show</button></noscript>
+<section class="card">
+    <div class="card-head"><h2>Report filters</h2></div>
+    <form class="filters report-filters" method="get" action="${ctx}/reports">
+        <div class="form-group"><label for="fromDate">From *</label>
+            <input id="fromDate" type="date" name="fromDate" required value="${filter.fromDate}"></div>
+        <div class="form-group"><label for="toDate">To *</label>
+            <input id="toDate" type="date" name="toDate" required value="${filter.toDate}"></div>
+        <div class="form-group"><label for="equipmentId">Equipment</label>
+            <select id="equipmentId" name="equipmentId"><option value="">All equipment</option>
+                <c:forEach items="${equipmentList}" var="e"><option value="${e.id}" ${filter.equipmentId == e.id ? 'selected' : ''}><c:out value="${e.name}"/></option></c:forEach>
+            </select></div>
+        <div class="form-group"><label for="location">Location</label>
+            <select id="location" name="location"><option value="">All locations</option>
+                <c:forEach items="${locations}" var="item"><option value="${fn:escapeXml(item)}" ${filter.location == item ? 'selected' : ''}><c:out value="${item}"/></option></c:forEach>
+            </select></div>
+        <div class="form-group"><label for="technicianId">Technician</label>
+            <select id="technicianId" name="technicianId"><option value="">All technicians</option>
+                <c:forEach items="${technicians}" var="t"><option value="${t.id}" ${filter.technicianId == t.id ? 'selected' : ''}><c:out value="${t.fullName}"/></option></c:forEach>
+            </select></div>
+        <div class="form-group"><label for="priority">Priority</label>
+            <select id="priority" name="priority"><option value="">All priorities</option>
+                <c:forEach items="${priorities}" var="p"><option value="${p}" ${filter.priority == p ? 'selected' : ''}>${p}</option></c:forEach>
+            </select></div>
+        <div class="form-actions report-filter-actions">
+            <button class="btn btn-primary" type="submit">Apply filters</button>
+            <a class="btn btn-outline" href="${ctx}/reports">Reset</a>
+            <a class="btn btn-outline" href="<c:out value='${csvUrl}'/>">Export CSV</a>
+            <a class="btn btn-outline" href="<c:out value='${pdfUrl}'/>">Export PDF</a>
+        </div>
     </form>
-    <c:if test="${not empty selectedEquipment}">
-        <c:if test="${empty history}"><div class="empty">No history for this equipment.</div></c:if>
-        <ul class="timeline"><c:forEach items="${history}" var="h"><li><strong><c:out value="${h.action}"/></strong>
-            <small class="muted">${h.changedAtText}</small><br><span class="muted"><c:out value="${h.details}"/></span></li></c:forEach></ul>
-    </c:if></section>
+    <p class="muted">Request KPIs use the request creation date range. Technician utilization uses scheduled dates. Trends compare the immediately preceding period of equal length.</p>
+</section>
+
+<c:set var="m" value="${report.metrics}"/>
+<c:set var="previous" value="${report.previousMetrics}"/>
+<div class="stats report-stats">
+    <article class="stat"><div class="stat-value">${m.backlog}</div><div class="stat-label">Open backlog</div><small class="muted">Previous: ${previous.backlog}</small></article>
+    <article class="stat"><div class="stat-value">${empty m.mttrMinutes ? '—' : m.mttrMinutes}</div><div class="stat-label">MTTR (minutes)</div><small class="muted">Previous: ${empty previous.mttrMinutes ? '—' : previous.mttrMinutes}</small></article>
+    <article class="stat"><div class="stat-value">${empty m.responseMinutes ? '—' : m.responseMinutes}</div><div class="stat-label">Response time (minutes)</div><small class="muted">Previous: ${empty previous.responseMinutes ? '—' : previous.responseMinutes}</small></article>
+    <article class="stat"><div class="stat-value">${empty m.slaCompliancePercent ? '—' : m.slaCompliancePercent}%</div><div class="stat-label">SLA compliance</div><small class="muted">Previous: ${empty previous.slaCompliancePercent ? '—' : previous.slaCompliancePercent}%</small></article>
+    <article class="stat"><div class="stat-value">${empty m.preventiveRatioPercent ? '—' : m.preventiveRatioPercent}%</div><div class="stat-label">Preventive request ratio</div><small class="muted">Previous: ${empty previous.preventiveRatioPercent ? '—' : previous.preventiveRatioPercent}%</small></article>
+    <article class="stat"><div class="stat-value">${m.failures}</div><div class="stat-label">Corrective failures</div><small class="muted">Previous: ${previous.failures}</small></article>
+    <article class="stat"><div class="stat-value">${m.downtimeHours}</div><div class="stat-label">Downtime (hours)</div><small class="muted">Previous: ${previous.downtimeHours}</small></article>
+    <article class="stat"><div class="stat-value">${empty m.technicianUtilizationPercent ? '—' : m.technicianUtilizationPercent}%</div><div class="stat-label">Average technician utilization</div><small class="muted">Previous: ${empty previous.technicianUtilizationPercent ? '—' : previous.technicianUtilizationPercent}%</small></article>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <div class="card-head"><h2>Failures per equipment</h2></div>
+        <c:if test="${empty report.equipmentMetrics}"><div class="empty">No equipment failures match these filters.</div></c:if>
+        <c:if test="${not empty report.equipmentMetrics}">
+            <c:set var="maxFailures" value="1"/>
+            <c:forEach items="${report.equipmentMetrics}" var="row"><c:if test="${row.failures > maxFailures}"><c:set var="maxFailures" value="${row.failures}"/></c:if></c:forEach>
+            <ul class="bars report-bars"><c:forEach items="${report.equipmentMetrics}" var="row">
+                <li><span><c:out value="${row.name}"/></span><div class="bar"><span style="width:${row.failures * 100 / maxFailures}%"></span></div><strong>${row.failures}</strong></li>
+            </c:forEach></ul>
+            <div class="table-wrap"><table class="table"><thead><tr><th>Equipment</th><th>Location</th><th>Failures</th><th>Downtime (hours)</th></tr></thead>
+                <tbody><c:forEach items="${report.equipmentMetrics}" var="row"><tr>
+                    <td><a href="${ctx}/equipment/view?id=${row.equipmentId}"><c:out value="${row.name}"/></a></td>
+                    <td><c:out value="${row.location}"/></td><td>${row.failures}</td><td>${row.downtimeHours}</td>
+                </tr></c:forEach></tbody></table></div>
+        </c:if>
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>Technician utilization</h2></div>
+        <c:if test="${empty report.technicianMetrics}"><div class="empty">No technicians match these filters.</div></c:if>
+        <c:if test="${not empty report.technicianMetrics}">
+            <ul class="bars report-bars"><c:forEach items="${report.technicianMetrics}" var="row">
+                <li><span><c:out value="${row.technician.fullName}"/></span>
+                    <div class="bar"><span style="width:${empty row.utilizationPercent ? 0 : (row.utilizationPercent > 100 ? 100 : row.utilizationPercent)}%"></span></div>
+                    <strong>${empty row.utilizationPercent ? '—' : row.utilizationPercent}%</strong></li>
+            </c:forEach></ul>
+            <div class="table-wrap"><table class="table"><thead><tr><th>Technician</th><th>Scheduled hours</th><th>Utilization</th><th>Previous period</th></tr></thead>
+                <tbody><c:forEach items="${report.technicianMetrics}" var="row"><tr>
+                    <td><c:out value="${row.technician.fullName}"/></td><td>${row.scheduledHours}</td>
+                    <td>${empty row.utilizationPercent ? '—' : row.utilizationPercent}%</td>
+                    <td>${empty row.previousUtilizationPercent ? '—' : row.previousUtilizationPercent}%</td>
+                </tr></c:forEach></tbody></table></div>
+        </c:if>
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-head"><h2>Requests behind this report</h2><span class="muted">${report.totalRequests} matching records</span></div>
+    <c:if test="${empty report.requests}"><div class="empty">No requests match these filters. Try a wider date range.</div></c:if>
+    <c:if test="${not empty report.requests}">
+        <div class="table-wrap"><table class="table"><thead><tr><th>Request</th><th>Equipment</th><th>Priority</th><th>Status</th><th>Requester</th><th>Created</th><th>Type</th></tr></thead>
+            <tbody><c:forEach items="${report.requests}" var="r"><tr>
+                <td><a href="${ctx}/requests/view?id=${r.id}">#${r.id} · <c:out value="${r.title}"/></a></td>
+                <td><c:out value="${r.equipment.name}"/></td><td><span class="badge pr-${r.priority}">${r.priority}</span></td>
+                <td><span class="badge st-${r.status}">${r.status}</span></td>
+                <td><c:out value="${r.requester.fullName}"/></td><td>${r.createdAtText}</td>
+                <td>${r.preventive ? 'Preventive' : 'Corrective'}</td>
+            </tr></c:forEach></tbody></table></div>
+        <div class="pagination">
+            <c:if test="${report.hasPreviousPage}"><a class="btn btn-outline btn-sm" href="<c:out value='${previousPageUrl}'/>">Previous</a></c:if>
+            <span>Page ${report.pageNumber} of ${report.totalPages}</span>
+            <c:if test="${report.hasNextPage}"><a class="btn btn-outline btn-sm" href="<c:out value='${nextPageUrl}'/>">Next</a></c:if>
+        </div>
+    </c:if>
+</section>
 <%@ include file="/WEB-INF/views/_footer.jspf" %>
