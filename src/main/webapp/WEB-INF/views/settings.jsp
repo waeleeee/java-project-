@@ -27,6 +27,26 @@
                     </c:forEach>
                 </select>
             </div>
+            <div class="form-group">
+                <label for="criticalSlaHours">CRITICAL SLA (hours)</label>
+                <input id="criticalSlaHours" name="criticalSlaHours" type="number" min="1" max="8760" required
+                       value="<c:out value='${not empty formValues ? formValues.criticalSlaHours : settings.slaCriticalHours}'/>">
+            </div>
+            <div class="form-group">
+                <label for="highSlaHours">HIGH SLA (hours)</label>
+                <input id="highSlaHours" name="highSlaHours" type="number" min="1" max="8760" required
+                       value="<c:out value='${not empty formValues ? formValues.highSlaHours : settings.slaHighHours}'/>">
+            </div>
+            <div class="form-group">
+                <label for="mediumSlaHours">MEDIUM SLA (hours)</label>
+                <input id="mediumSlaHours" name="mediumSlaHours" type="number" min="1" max="8760" required
+                       value="<c:out value='${not empty formValues ? formValues.mediumSlaHours : settings.slaMediumHours}'/>">
+            </div>
+            <div class="form-group">
+                <label for="lowSlaHours">LOW SLA (hours; default 168 = 7 days)</label>
+                <input id="lowSlaHours" name="lowSlaHours" type="number" min="1" max="8760" required
+                       value="<c:out value='${not empty formValues ? formValues.lowSlaHours : settings.slaLowHours}'/>">
+            </div>
         </div>
         <div class="form-actions">
             <a class="btn btn-outline" href="${ctx}/dashboard">Cancel</a>

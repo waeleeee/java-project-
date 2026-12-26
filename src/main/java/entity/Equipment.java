@@ -34,6 +34,9 @@ public class Equipment extends BaseEntity {
     @Column(name = "location", length = 100)
     private String location;
 
+    @Column(name = "required_specialty", length = 100)
+    private String requiredSpecialty;
+
     @Column(name = "purchase_date")
     private java.time.LocalDate purchaseDate;
 
@@ -65,6 +68,9 @@ public class Equipment extends BaseEntity {
 
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
+
+    public String getRequiredSpecialty() { return requiredSpecialty; }
+    public void setRequiredSpecialty(String requiredSpecialty) { this.requiredSpecialty = requiredSpecialty; }
 
     public java.time.LocalDate getPurchaseDate() { return purchaseDate; }
     public void setPurchaseDate(java.time.LocalDate purchaseDate) { this.purchaseDate = purchaseDate; }

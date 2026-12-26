@@ -14,8 +14,10 @@ import repository.EquipmentRepository;
 import repository.InterventionRepository;
 import repository.MaintenanceHistoryRepository;
 import repository.MaintenanceRequestRepository;
+import repository.TechnicianUnavailabilityRepository;
 import repository.UserRepository;
 import util.AccessDeniedException;
+import util.ConflictException;
 import util.Db;
 import util.NotFoundException;
 import util.RequestWorkflow;
@@ -26,6 +28,7 @@ public class InterventionService {
     private final MaintenanceHistoryRepository history = new MaintenanceHistoryRepository();
     private final EquipmentRepository equipment = new EquipmentRepository();
     private final UserRepository users = new UserRepository();
+    private final TechnicianUnavailabilityRepository unavailability = new TechnicianUnavailabilityRepository();
     private final NotificationService notifications = new NotificationService();
 
     public List<Intervention> list(Long userId, RoleName role, RequestStatus status) {
@@ -50,23 +53,27 @@ public class InterventionService {
 
     /** Managers/admins: assign an APPROVED request to a technician and schedule it. */
     public Intervention assign(Long requestId, Long technicianId, LocalDateTime scheduled, Long managerId) {
-        if (scheduled == null) {
-            throw new IllegalArgumentException("Please choose a scheduled date and time");
-        }
+        return assign(requestId, technicianId, scheduled, PlanningRules.DEFAULT_DURATION_MINUTES, managerId);
+    }
+
+    public Intervention assign(Long requestId, Long technicianId, LocalDateTime scheduled,
+                               int durationMinutes, Long managerId) {
+        PlanningRules.requireFutureStart(scheduled, LocalDateTime.now());
+        LocalDateTime plannedEnd = PlanningRules.plannedEnd(scheduled, durationMinutes);
         return Db.tx(() -> {
             MaintenanceRequest r = requests.findById(requestId);
             if (r == null) {
                 throw new NotFoundException("Request not found");
             }
             RequestWorkflow.require(r.getStatus(), RequestStatus.ASSIGNED);
-            User tech = users.findById(technicianId);
-            if (tech == null || tech.getRole() != RoleName.TECHNICIAN || !tech.isEnabled()) {
-                throw new IllegalArgumentException("Please select a valid technician");
-            }
+            User tech = users.lockForScheduling(technicianId);
+            requireSchedulableTechnician(tech, scheduled, plannedEnd, null);
             User manager = users.findById(managerId);
             Intervention i = new Intervention(r, tech, r.getPriority());
             i.setAssignedBy(manager);
             i.setScheduledDate(scheduled);
+            i.setEstimatedDurationMinutes(durationMinutes);
+            i.setPlannedEndDate(plannedEnd);
             interventions.save(i);
             r.setStatus(RequestStatus.ASSIGNED);
             r.setAssignedTechnicianId(tech.getId());
@@ -80,6 +87,116 @@ public class InterventionService {
                     "/requests/view?id=" + r.getId());
             return i;
         });
+    }
+
+    public Intervention plan(Long interventionId, Long technicianId, LocalDateTime scheduled,
+                             int durationMinutes, String reason, Long managerId) {
+        if (technicianId == null) {
+            throw new IllegalArgumentException("Please select a technician");
+        }
+        PlanningRules.requireReason(reason);
+        PlanningRules.requireFutureStart(scheduled, LocalDateTime.now());
+        LocalDateTime plannedEnd = PlanningRules.plannedEnd(scheduled, durationMinutes);
+        return Db.tx(() -> {
+            Intervention i = interventions.findById(interventionId);
+            if (i == null) {
+                throw new NotFoundException("Intervention not found");
+            }
+            if (i.getStatus() != RequestStatus.ASSIGNED && i.getStatus() != RequestStatus.IN_PROGRESS) {
+                throw new IllegalArgumentException("Only assigned or in-progress interventions can be rescheduled");
+            }
+            Long oldTechnicianId = i.getTechnician().getId();
+            Long firstLock = oldTechnicianId.compareTo(technicianId) <= 0 ? oldTechnicianId : technicianId;
+            Long secondLock = oldTechnicianId.compareTo(technicianId) <= 0 ? technicianId : oldTechnicianId;
+            User first = users.lockForScheduling(firstLock);
+            User second = firstLock.equals(secondLock) ? first : users.lockForScheduling(secondLock);
+            User newTechnician = technicianId.equals(firstLock) ? first : second;
+            requireSchedulableTechnician(newTechnician, scheduled, plannedEnd, interventionId);
+            User manager = users.findById(managerId);
+            if (manager == null) {
+                throw new AccessDeniedException("Your account is no longer available");
+            }
+
+            User oldTechnician = i.getTechnician();
+            LocalDateTime oldStart = i.getScheduledDate();
+            LocalDateTime oldEnd = i.getPlannedEndDate();
+            int oldDuration = i.getEstimatedDurationMinutes();
+            String previousWork = i.getWorkPerformed();
+            String previousNotes = i.getNotes();
+            boolean technicianChanged = !oldTechnicianId.equals(technicianId);
+
+            i.setTechnician(newTechnician);
+            i.setScheduledDate(scheduled);
+            i.setEstimatedDurationMinutes(durationMinutes);
+            i.setPlannedEndDate(plannedEnd);
+            i.getMaintenanceRequest().setAssignedTechnicianId(newTechnician.getId());
+
+            String details = scheduleChangeDetails(oldTechnician, newTechnician, oldStart, oldEnd, oldDuration,
+                    scheduled, plannedEnd, durationMinutes, reason, manager, previousWork, previousNotes);
+            history.save(historyFor(i, technicianChanged ? "Intervention reassigned and rescheduled"
+                    : "Intervention rescheduled", details, managerId));
+
+            String target = "/interventions/view?id=" + i.getId();
+            if (technicianChanged) {
+                notifications.notifyUser(oldTechnician, "Intervention reassigned",
+                        "Work on \"" + i.getMaintenanceRequest().getTitle() + "\" was reassigned.", target);
+                notifications.notifyUser(newTechnician, "Intervention assigned to you",
+                        "Continue work on \"" + i.getMaintenanceRequest().getTitle() + "\".", target);
+            } else {
+                notifications.notifyUser(newTechnician, "Intervention rescheduled",
+                        "\"" + i.getMaintenanceRequest().getTitle() + "\" has a new schedule.", target);
+            }
+            notifications.notifyUser(i.getMaintenanceRequest().getRequester(), "Intervention schedule changed",
+                    "\"" + i.getMaintenanceRequest().getTitle() + "\" has a new technician or schedule.", target);
+            notifications.notifyManagers("Intervention schedule changed",
+                    i.getMaintenanceRequest().getTitle() + " was changed by " + manager.getFullName(), target);
+            return i;
+        });
+    }
+
+    private void requireSchedulableTechnician(User technician, LocalDateTime start, LocalDateTime end,
+                                               Long excludedInterventionId) {
+        if (technician == null || technician.getRole() != RoleName.TECHNICIAN || !technician.isEnabled()) {
+            throw new IllegalArgumentException("Please select an enabled technician");
+        }
+        if (!technician.isAvailable()) {
+            throw new ConflictException(technician.getFullName() + " is marked unavailable for assignments");
+        }
+        List<entity.TechnicianUnavailability> unavailable = unavailability.findOverlapping(
+                technician.getId(), start, end);
+        if (!unavailable.isEmpty()) {
+            throw new ConflictException(technician.getFullName() + " is unavailable: "
+                    + unavailable.get(0).getReason());
+        }
+        List<Intervention> overlaps = interventions.findOverlappingBookings(
+                technician.getId(), start, end, excludedInterventionId);
+        if (!overlaps.isEmpty()) {
+            Intervention conflict = overlaps.get(0);
+            throw new ConflictException(technician.getFullName() + " has an overlapping booking (intervention #"
+                    + conflict.getId() + "). Reschedule that work first.");
+        }
+    }
+
+    static String scheduleChangeDetails(User oldTechnician, User newTechnician,
+                                               LocalDateTime oldStart, LocalDateTime oldEnd, int oldDuration,
+                                               LocalDateTime newStart, LocalDateTime newEnd, int newDuration,
+                                               String reason, User actor, String previousWork, String previousNotes) {
+        StringBuilder details = new StringBuilder()
+                .append("Changed by ").append(actor.getFullName()).append(". ")
+                .append("Technician: ").append(oldTechnician.getFullName()).append(" -> ")
+                .append(newTechnician.getFullName()).append(". ")
+                .append("Schedule: ").append(util.Dates.format(oldStart)).append(" -> ")
+                .append(util.Dates.format(oldEnd)).append(" (").append(oldDuration).append(" min) -> ")
+                .append(util.Dates.format(newStart)).append(" – ").append(util.Dates.format(newEnd))
+                .append(" (").append(newDuration).append(" min). ")
+                .append("Reason: ").append(reason.trim()).append(".");
+        if (previousWork != null && !previousWork.isBlank()) {
+            details.append(" Previous technician's recorded work: ").append(previousWork.trim());
+        }
+        if (previousNotes != null && !previousNotes.isBlank()) {
+            details.append(" Previous work notes: ").append(previousNotes.trim());
+        }
+        return details.toString();
     }
 
     /** Technician actions: start | progress | complete. Only the assigned technician may act. */

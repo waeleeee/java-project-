@@ -3,6 +3,7 @@
 -- The application does NOT create or alter tables (hibernate.hbm2ddl.auto=none).
 
 DROP TABLE IF EXISTS maintenance_history CASCADE;
+DROP TABLE IF EXISTS technician_unavailability CASCADE;
 DROP TABLE IF EXISTS notifications CASCADE;
 DROP TABLE IF EXISTS interventions CASCADE;
 DROP TABLE IF EXISTS maintenance_requests CASCADE;
@@ -47,6 +48,7 @@ CREATE TABLE equipment (
     location            VARCHAR(100),
     purchase_date       DATE,
     assigned_to_user_id BIGINT REFERENCES users(id),
+    required_specialty  VARCHAR(100),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -63,6 +65,8 @@ CREATE TABLE maintenance_requests (
                            CHECK (status IN ('NEW','PENDING','APPROVED','ASSIGNED','IN_PROGRESS','COMPLETED','REJECTED','CANCELLED')),
     assigned_technician_id BIGINT REFERENCES users(id),
     version                INTEGER NOT NULL DEFAULT 0,
+    sla_due_at             TIMESTAMP NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL '72 hours'),
+    sla_alerted_at         TIMESTAMP,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -82,6 +86,9 @@ CREATE TABLE interventions (
     progress_percent       INT NOT NULL DEFAULT 0 CHECK (progress_percent BETWEEN 0 AND 100),
     notes                  TEXT,
     scheduled_date         TIMESTAMP,
+    estimated_duration_minutes INTEGER NOT NULL DEFAULT 120
+                               CHECK (estimated_duration_minutes BETWEEN 1 AND 10080),
+    planned_end_date       TIMESTAMP,
     start_date             TIMESTAMP,
     completion_date        TIMESTAMP,
     status                 VARCHAR(30) NOT NULL DEFAULT 'ASSIGNED',
@@ -92,6 +99,7 @@ CREATE TABLE interventions (
 CREATE INDEX idx_interventions_request ON interventions(maintenance_request_id);
 CREATE INDEX idx_interventions_tech    ON interventions(technician_id);
 CREATE INDEX idx_interventions_status  ON interventions(status);
+CREATE INDEX idx_interventions_schedule ON interventions(technician_id, scheduled_date, planned_end_date);
 CREATE UNIQUE INDEX uq_interventions_one_active_per_request
     ON interventions(maintenance_request_id)
     WHERE status IN ('ASSIGNED','IN_PROGRESS');
@@ -107,6 +115,20 @@ CREATE TABLE login_attempts (
     PRIMARY KEY (username_key, remote_address)
 );
 CREATE INDEX idx_login_attempts_locked_until ON login_attempts(locked_until);
+
+CREATE TABLE technician_unavailability (
+    id           BIGSERIAL PRIMARY KEY,
+    technician_id BIGINT NOT NULL REFERENCES users(id),
+    starts_at    TIMESTAMP NOT NULL,
+    ends_at      TIMESTAMP NOT NULL,
+    reason       VARCHAR(500) NOT NULL,
+    created_by_id BIGINT NOT NULL REFERENCES users(id),
+    created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (starts_at < ends_at)
+);
+CREATE INDEX idx_technician_unavailability_window
+    ON technician_unavailability(technician_id, starts_at, ends_at);
 
 CREATE TABLE notifications (
     id         BIGSERIAL PRIMARY KEY,
@@ -139,3 +161,7 @@ CREATE TABLE application_settings (
     created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX idx_requests_sla_due_open
+    ON maintenance_requests(sla_due_at)
+    WHERE status NOT IN ('COMPLETED', 'REJECTED', 'CANCELLED');

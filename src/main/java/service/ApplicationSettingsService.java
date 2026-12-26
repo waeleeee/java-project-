@@ -2,15 +2,19 @@ package service;
 
 import entity.ApplicationSetting;
 import enums.Priority;
+import java.time.LocalDateTime;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 import repository.ApplicationSettingRepository;
+import repository.MaintenanceRequestRepository;
 import util.Db;
 
 public class ApplicationSettingsService {
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private final ApplicationSettingRepository settings = new ApplicationSettingRepository();
+    private final MaintenanceRequestRepository requests = new MaintenanceRequestRepository();
 
     public Map<String, String> current() {
         return Db.read(() -> {
@@ -18,6 +22,9 @@ public class ApplicationSettingsService {
             result.put("organizationName", "MAINTENIX");
             result.put("supportEmail", "");
             result.put("defaultPriority", Priority.MEDIUM.name());
+            for (Priority priority : Priority.values()) {
+                result.put(slaSettingName(priority), Integer.toString(SlaPolicy.defaultHours(priority)));
+            }
             for (ApplicationSetting setting : settings.findAll()) {
                 switch (setting.getKey()) {
                     case "organization_name":
@@ -30,6 +37,11 @@ public class ApplicationSettingsService {
                         result.put("defaultPriority", setting.getValue());
                         break;
                     default:
+                        for (Priority priority : Priority.values()) {
+                            if (setting.getKey().equals(slaSettingKey(priority))) {
+                                result.put(slaSettingName(priority), setting.getValue());
+                            }
+                        }
                         break;
                 }
             }
@@ -47,6 +59,13 @@ public class ApplicationSettingsService {
     }
 
     public void update(String organizationName, String supportEmail, Priority defaultPriority) {
+        update(organizationName, supportEmail, defaultPriority,
+                SlaPolicy.defaultHours(Priority.CRITICAL), SlaPolicy.defaultHours(Priority.HIGH),
+                SlaPolicy.defaultHours(Priority.MEDIUM), SlaPolicy.defaultHours(Priority.LOW));
+    }
+
+    public void update(String organizationName, String supportEmail, Priority defaultPriority,
+                       int criticalHours, int highHours, int mediumHours, int lowHours) {
         String name = organizationName == null ? "" : organizationName.trim();
         String email = supportEmail == null ? "" : supportEmail.trim();
         if (name.isEmpty() || name.length() > 100) {
@@ -58,11 +77,48 @@ public class ApplicationSettingsService {
         if (defaultPriority == null) {
             throw new IllegalArgumentException("Default request priority is required");
         }
+        Map<Priority, Integer> slaHours = new EnumMap<>(Priority.class);
+        slaHours.put(Priority.CRITICAL, criticalHours);
+        slaHours.put(Priority.HIGH, highHours);
+        slaHours.put(Priority.MEDIUM, mediumHours);
+        slaHours.put(Priority.LOW, lowHours);
+        slaHours.values().forEach(hours -> SlaPolicy.dueAt(LocalDateTime.now(), hours));
         Db.tx(() -> {
             save("organization_name", name);
             save("support_email", email);
             save("default_priority", defaultPriority.name());
+            for (Map.Entry<Priority, Integer> entry : slaHours.entrySet()) {
+                save(slaSettingKey(entry.getKey()), Integer.toString(entry.getValue()));
+            }
+            requests.recalculateSlaDueDates(slaHours);
         });
+    }
+
+    public int slaHours(Priority priority) {
+        if (priority == null) {
+            throw new IllegalArgumentException("Priority is required");
+        }
+        String value = current().get(slaSettingName(priority));
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalStateException("Stored SLA setting is invalid for " + priority, e);
+        }
+    }
+
+    public LocalDateTime dueAt(LocalDateTime createdAt, Priority priority) {
+        if (createdAt == null || priority == null) {
+            throw new IllegalArgumentException("Request creation time and priority are required");
+        }
+        return SlaPolicy.dueAt(createdAt, slaHours(priority));
+    }
+
+    private static String slaSettingName(Priority priority) {
+        return "sla" + priority.name().charAt(0) + priority.name().substring(1).toLowerCase() + "Hours";
+    }
+
+    private static String slaSettingKey(Priority priority) {
+        return "sla_hours_" + priority.name().toLowerCase();
     }
 
     private void save(String key, String value) {

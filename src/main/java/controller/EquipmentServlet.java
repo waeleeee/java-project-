@@ -58,13 +58,14 @@ public class EquipmentServlet extends BaseServlet {
             case "/create":
                 equipment.create(str(req, "name"), str(req, "description"), str(req, "serialNumber"),
                         enumOrNull(req, "status", EquipmentStatus.class), str(req, "location"),
-                        dateParam(req, "purchaseDate"), userId(req));
+                        str(req, "requiredSpecialty"), dateParam(req, "purchaseDate"), userId(req));
                 flash(req, "success", "Equipment added");
                 redirect(req, resp, "/equipment");
                 break;
             case "/edit":
                 equipment.update(idParam(req, "id"), str(req, "name"), str(req, "description"), str(req, "serialNumber"),
                         enumOrNull(req, "status", EquipmentStatus.class), str(req, "location"),
+                        str(req, "requiredSpecialty"),
                         dateParam(req, "purchaseDate"), userId(req));
                 flash(req, "success", "Equipment updated");
                 redirect(req, resp, "/equipment");

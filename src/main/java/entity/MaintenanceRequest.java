@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import java.time.LocalDateTime;
 import enums.Priority;
 import enums.RequestStatus;
 
@@ -48,6 +49,12 @@ public class MaintenanceRequest extends BaseEntity {
     @Version
     @Column(name = "version", nullable = false)
     private int version;
+
+    @Column(name = "sla_due_at", nullable = false)
+    private LocalDateTime slaDueAt;
+
+    @Column(name = "sla_alerted_at")
+    private LocalDateTime slaAlertedAt;
 
     public MaintenanceRequest() {
         this.status = RequestStatus.NEW;
@@ -85,4 +92,18 @@ public class MaintenanceRequest extends BaseEntity {
     public void setAssignedTechnicianId(Long assignedTechnicianId) { this.assignedTechnicianId = assignedTechnicianId; }
 
     public int getVersion() { return version; }
+
+    public LocalDateTime getSlaDueAt() { return slaDueAt; }
+    public void setSlaDueAt(LocalDateTime slaDueAt) { this.slaDueAt = slaDueAt; }
+
+    public LocalDateTime getSlaAlertedAt() { return slaAlertedAt; }
+    public void setSlaAlertedAt(LocalDateTime slaAlertedAt) { this.slaAlertedAt = slaAlertedAt; }
+
+    public String getSlaDueAtText() { return util.Dates.format(slaDueAt); }
+
+    public boolean isSlaOverdue() {
+        return slaDueAt != null && slaDueAt.isBefore(LocalDateTime.now())
+                && status != RequestStatus.COMPLETED && status != RequestStatus.REJECTED
+                && status != RequestStatus.CANCELLED;
+    }
 }

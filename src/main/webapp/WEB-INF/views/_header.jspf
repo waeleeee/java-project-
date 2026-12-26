@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${pageTitle}"/> · MAINTENIX</title>
-    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=notification-center-20261217">
+    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=phase2-planning-20261226">
     <script src="${ctx}/assets/js/maintenix.js?v=notification-links-20261217" defer></script>
 </head>
 <body>
@@ -32,12 +32,17 @@
                 <a href="${ctx}/equipment" class="${active == 'equipment' ? 'active' : ''}">Equipment</a>
             </c:if>
             <c:if test="${roleName == 'ADMIN' || roleName == 'MANAGER'}">
+                <a href="${ctx}/planning" class="${active == 'planning' ? 'active' : ''}">Planning</a>
+                <a href="${ctx}/planning/workload" class="${active == 'planning' ? 'active' : ''}">Workload</a>
                 <a href="${ctx}/technicians" class="${active == 'technicians' ? 'active' : ''}">Technicians</a>
                 <a href="${ctx}/reports" class="${active == 'reports' ? 'active' : ''}">Reports</a>
             </c:if>
             <c:if test="${roleName == 'ADMIN'}">
                 <a href="${ctx}/users" class="${active == 'users' ? 'active' : ''}">Users</a>
                 <a href="${ctx}/settings" class="${active == 'settings' ? 'active' : ''}">Settings</a>
+            </c:if>
+            <c:if test="${roleName == 'TECHNICIAN'}">
+                <a href="${ctx}/planning" class="${active == 'planning' ? 'active' : ''}">My calendar</a>
             </c:if>
             <a href="${ctx}/notifications" class="${active == 'notifications' ? 'active' : ''}">Notifications
                 <span class="pill" data-notification-count aria-label="${unreadCount} unread notifications"<c:if test="${unreadCount == 0}"> hidden</c:if>><c:out value="${unreadCount}"/></span></a>

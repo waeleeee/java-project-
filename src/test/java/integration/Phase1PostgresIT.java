@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import entity.Intervention;
+import entity.MaintenanceHistory;
+import entity.MaintenanceRequest;
+import enums.Priority;
 import java.net.URI;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -14,20 +18,28 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import enums.RequestStatus;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import service.InterventionService;
+import service.ApplicationSettingsService;
+import service.MaintenanceRequestService;
+import service.PlanningService;
+import service.SlaAlertService;
 import util.ConflictException;
+import util.Db;
 
 class Phase1PostgresIT {
     private static final String ACTIVE_INTERVENTION_CONSTRAINT =
             "uq_interventions_one_active_per_request";
+    private static final long LEGACY_TECHNICIAN_ID = 9003L;
 
     private String testUrl;
     private String testUser;
@@ -123,6 +135,161 @@ class Phase1PostgresIT {
                 "PostgreSQL should identify the V4 constraint");
     }
 
+    @Test
+    void v5BackfillsLegacyDurationsAndSlaWithoutRejectingOverlappingBookings() throws SQLException {
+        try (Connection connection = openTestDatabase(); Statement statement = connection.createStatement();
+             ResultSet result = statement.executeQuery("SELECT COUNT(*) FROM interventions "
+                     + "WHERE id IN (9001, 9002) AND estimated_duration_minutes = 120 "
+                     + "AND planned_end_date = scheduled_date + INTERVAL '2 hours' "
+                     + "AND technician_id = " + LEGACY_TECHNICIAN_ID)) {
+            assertTrue(result.next());
+            assertEquals(2, result.getInt(1));
+        }
+        try (Connection connection = openTestDatabase(); Statement statement = connection.createStatement();
+             ResultSet result = statement.executeQuery("SELECT COUNT(*) FROM interventions "
+                     + "WHERE id IN (9001, 9002) AND scheduled_date < planned_end_date")) {
+            assertTrue(result.next());
+            assertEquals(2, result.getInt(1), "V5 must not reject the pre-existing overlapping appointments");
+        }
+        try (Connection connection = openTestDatabase(); Statement statement = connection.createStatement();
+             ResultSet result = statement.executeQuery("SELECT COUNT(*) FROM maintenance_requests "
+                     + "WHERE (id = 9001 AND sla_due_at = created_at + INTERVAL '4 hours') "
+                     + "OR (id = 9002 AND sla_due_at = created_at + INTERVAL '24 hours')")) {
+            assertTrue(result.next());
+            assertEquals(2, result.getInt(1), "Legacy SLA dates must use creation time and priority defaults");
+        }
+    }
+
+    @Test
+    void schedulingRejectsOverlappingBookingsForTheSameTechnician() {
+        LocalDateTime slot = LocalDateTime.now().plusDays(2).withSecond(0).withNano(0);
+        InterventionService service = new InterventionService();
+        service.assign(fixture.requestId(), fixture.firstTechnicianId(), slot, 120, fixture.managerId());
+        Long secondRequest = insertApprovedRequest(fixture.equipmentId(), fixture.requesterId());
+
+        ConflictException conflict = org.junit.jupiter.api.Assertions.assertThrows(ConflictException.class,
+                () -> service.assign(secondRequest, fixture.firstTechnicianId(), slot.plusMinutes(30),
+                        60, fixture.managerId()));
+        assertTrue(conflict.getMessage().contains("overlapping booking"));
+    }
+
+    @Test
+    void technicianUnavailabilityBlocksNewAssignments() {
+        LocalDateTime start = LocalDateTime.now().plusDays(3).withSecond(0).withNano(0);
+        new PlanningService().addUnavailability(fixture.firstTechnicianId(), start, start.plusHours(4),
+                "Approved leave", fixture.managerId());
+
+        ConflictException conflict = org.junit.jupiter.api.Assertions.assertThrows(ConflictException.class,
+                () -> new InterventionService().assign(fixture.requestId(), fixture.firstTechnicianId(),
+                        start.plusHours(1), 60, fixture.managerId()));
+        assertTrue(conflict.getMessage().contains("unavailable"));
+    }
+
+    @Test
+    void suggestionsPreferAnAvailableTechnicianWithTheEquipmentSpecialty() {
+        String specialty = "Phase2-" + UUID.randomUUID();
+        try (Connection connection = openTestDatabase();
+             PreparedStatement equipment = connection.prepareStatement(
+                     "UPDATE equipment SET required_specialty = ? WHERE id = ?");
+             PreparedStatement technician = connection.prepareStatement(
+                     "UPDATE users SET specialty = ? WHERE id = ?")) {
+            equipment.setString(1, specialty);
+            equipment.setLong(2, fixture.equipmentId());
+            equipment.executeUpdate();
+            technician.setString(1, specialty);
+            technician.setLong(2, fixture.firstTechnicianId());
+            technician.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Unable to prepare the unique specialty suggestion fixture", e);
+        }
+        LocalDateTime slot = LocalDateTime.now().plusDays(20).withSecond(0).withNano(0);
+        List<PlanningService.TechnicianSuggestion> suggestions =
+                new PlanningService().suggestions(fixture.requestId(), slot, 120);
+
+        assertEquals(fixture.firstTechnicianId(), suggestions.get(0).getTechnician().getId());
+        assertTrue(suggestions.get(0).isAvailable());
+        assertTrue(suggestions.get(0).isSpecialtyMatch());
+    }
+
+    @Test
+    void overdueSlaNotificationsAreSentOnce() {
+        MaintenanceRequest created = new MaintenanceRequestService().create(fixture.requesterId(),
+                fixture.equipmentId(), "Overdue notification test", "Verify overdue SLA notification handling.",
+                Priority.MEDIUM);
+        assertNotNull(created.getSlaDueAt());
+        assertEquals(created.getCreatedAt().plusHours(new ApplicationSettingsService().slaHours(Priority.MEDIUM)),
+                created.getSlaDueAt());
+        Db.tx(() -> {
+            MaintenanceRequest request = new repository.MaintenanceRequestRepository().findById(created.getId());
+            request.setSlaDueAt(LocalDateTime.now().minusHours(1));
+        });
+
+        assertTrue(new SlaAlertService().notifyOverdueRequests() > 0);
+        assertEquals(0, new SlaAlertService().notifyOverdueRequests());
+    }
+
+    @Test
+    void priorityChangesAndEditableSlaTargetsRecalculateFromRequestCreationTime() {
+        MaintenanceRequest created = new MaintenanceRequestService().create(fixture.requesterId(),
+                fixture.equipmentId(), "SLA priority test", "Verify the request SLA date changes.",
+                Priority.LOW);
+        LocalDateTime createdAt = created.getCreatedAt();
+        MaintenanceRequest reviewed = new MaintenanceRequestService().review(created.getId(), "approve",
+                Priority.CRITICAL, fixture.managerId());
+        assertEquals(createdAt.plusHours(4), reviewed.getSlaDueAt());
+
+        ApplicationSettingsService settings = new ApplicationSettingsService();
+        var current = settings.current();
+        Priority defaultPriority = Priority.valueOf(current.get("defaultPriority"));
+        int critical = Integer.parseInt(current.get("slaCriticalHours"));
+        int high = Integer.parseInt(current.get("slaHighHours"));
+        int medium = Integer.parseInt(current.get("slaMediumHours"));
+        int low = Integer.parseInt(current.get("slaLowHours"));
+        try {
+            settings.update(current.get("organizationName"), current.get("supportEmail"), defaultPriority,
+                    5, 30, 80, 170);
+            reviewed = new MaintenanceRequestService().get(reviewed.getId(), fixture.managerId(),
+                    enums.RoleName.ADMIN);
+            assertEquals(createdAt.plusHours(5), reviewed.getSlaDueAt());
+        } finally {
+            settings.update(current.get("organizationName"), current.get("supportEmail"), defaultPriority,
+                    critical, high, medium, low);
+        }
+    }
+
+    @Test
+    void reassignmentOfInProgressWorkPreservesWorkHistoryAndNotifiesBothTechnicians() throws SQLException {
+        LocalDateTime firstStart = LocalDateTime.now().plusDays(4).withSecond(0).withNano(0);
+        InterventionService service = new InterventionService();
+        Intervention assigned = service.assign(fixture.requestId(), fixture.firstTechnicianId(), firstStart,
+                120, fixture.managerId());
+        service.update(assigned.getId(), fixture.firstTechnicianId(), "start", 0,
+                "Checked the control panel", "Replaced a damaged relay");
+        LocalDateTime newStart = LocalDateTime.now().plusDays(5).withSecond(0).withNano(0);
+
+        Intervention moved = service.plan(assigned.getId(), fixture.secondTechnicianId(), newStart,
+                180, "Shift coverage", fixture.managerId());
+        assertEquals(RequestStatus.IN_PROGRESS, moved.getStatus());
+        assertEquals(fixture.secondTechnicianId(), moved.getTechnician().getId());
+        assertEquals("Replaced a damaged relay", moved.getWorkPerformed());
+
+        List<MaintenanceHistory> history = Db.read(() -> new repository.MaintenanceHistoryRepository()
+                .findByIntervention(assigned.getId()));
+        assertTrue(history.get(0).getDetails().contains("Shift coverage"));
+        assertTrue(history.get(0).getDetails().contains("Replaced a damaged relay"));
+        try (Connection connection = openTestDatabase();
+             PreparedStatement query = connection.prepareStatement(
+                     "SELECT COUNT(*) FROM notifications WHERE user_id IN (?, ?) "
+                             + "AND title IN ('Intervention reassigned', 'Intervention assigned to you')")) {
+            query.setLong(1, fixture.firstTechnicianId());
+            query.setLong(2, fixture.secondTechnicianId());
+            try (ResultSet result = query.executeQuery()) {
+                assertTrue(result.next());
+                assertEquals(2, result.getInt(1));
+            }
+        }
+    }
+
     private Throwable attemptAssignment(Long technicianId, CountDownLatch ready, CountDownLatch start) {
         ready.countDown();
         try {
@@ -181,12 +348,14 @@ class Phase1PostgresIT {
     private Long insertUser(Connection connection, String label, String role) throws SQLException {
         String suffix = UUID.randomUUID().toString().substring(0, 12);
         try (PreparedStatement insert = connection.prepareStatement(
-                "INSERT INTO users(username, email, password, first_name, last_name, role) "
-                        + "VALUES (?, ?, 'integration-test-only', ?, 'Test', ?) RETURNING id")) {
+                "INSERT INTO users(username, email, password, first_name, last_name, role, specialty) "
+                        + "VALUES (?, ?, 'integration-test-only', ?, 'Test', ?, ?) RETURNING id")) {
             insert.setString(1, "phase1-" + label + "-" + suffix);
             insert.setString(2, "phase1-" + label + "-" + suffix + "@example.test");
             insert.setString(3, label);
             insert.setString(4, role);
+            insert.setString(5, "tech-one".equals(label) ? "Electrical"
+                    : "tech-two".equals(label) ? "Mechanical" : null);
             try (ResultSet result = insert.executeQuery()) {
                 assertTrue(result.next());
                 return result.getLong(1);
@@ -196,7 +365,8 @@ class Phase1PostgresIT {
 
     private Long insertEquipment(Connection connection) throws SQLException {
         try (PreparedStatement insert = connection.prepareStatement(
-                "INSERT INTO equipment(name, status, location) VALUES (?, 'OPERATIONAL', 'Integration test') "
+                "INSERT INTO equipment(name, status, location, required_specialty) "
+                        + "VALUES (?, 'OPERATIONAL', 'Integration test', 'Electrical') "
                         + "RETURNING id")) {
             insert.setString(1, "Phase 1 IT equipment " + UUID.randomUUID());
             try (ResultSet result = insert.executeQuery()) {
@@ -217,6 +387,14 @@ class Phase1PostgresIT {
                 assertTrue(result.next());
                 return result.getLong(1);
             }
+        }
+    }
+
+    private Long insertApprovedRequest(Long equipmentId, Long requesterId) {
+        try (Connection connection = openTestDatabase()) {
+            return insertApprovedRequest(connection, equipmentId, requesterId);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Unable to create a second approved test request", e);
         }
     }
 

@@ -18,6 +18,13 @@ public class MaintenanceHistoryRepository extends AbstractRepository<Maintenance
                 MaintenanceHistory.class).setMaxResults(max).getResultList();
     }
 
+    public List<MaintenanceHistory> findByIntervention(Long interventionId) {
+        return em().createQuery("SELECT h FROM MaintenanceHistory h WHERE h.intervention.id = :id "
+                        + "ORDER BY h.changedAt DESC, h.id DESC", MaintenanceHistory.class)
+                .setParameter("id", interventionId)
+                .getResultList();
+    }
+
     public void deleteByEquipment(Long equipmentId) {
         em().createQuery("DELETE FROM MaintenanceHistory h WHERE h.equipment.id = :id").setParameter("id", equipmentId)
                 .executeUpdate();

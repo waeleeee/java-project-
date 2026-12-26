@@ -33,7 +33,9 @@ public class SettingsServlet extends BaseServlet {
             return;
         }
         settings.update(str(req, "organizationName"), str(req, "supportEmail"),
-                enumOrNull(req, "defaultPriority", Priority.class));
+                enumOrNull(req, "defaultPriority", Priority.class),
+                intParam(req, "criticalSlaHours", 4), intParam(req, "highSlaHours", 24),
+                intParam(req, "mediumSlaHours", 72), intParam(req, "lowSlaHours", 168));
         flash(req, "success", "Application settings saved");
         redirect(req, resp, "/settings");
     }

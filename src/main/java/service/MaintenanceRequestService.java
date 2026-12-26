@@ -7,6 +7,8 @@ import entity.User;
 import enums.Priority;
 import enums.RequestStatus;
 import enums.RoleName;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import repository.EquipmentRepository;
 import repository.InterventionRepository;
@@ -24,6 +26,7 @@ public class MaintenanceRequestService {
     private final UserRepository users = new UserRepository();
     private final InterventionRepository interventions = new InterventionRepository();
     private final NotificationService notifications = new NotificationService();
+    private final ApplicationSettingsService applicationSettings = new ApplicationSettingsService();
 
     public MaintenanceRequest create(Long requesterId, Long equipmentId, String title, String description, Priority priority) {
         if (title == null || title.trim().length() < 3 || title.length() > 200) {
@@ -42,7 +45,10 @@ public class MaintenanceRequestService {
             if (requester == null || eq == null) {
                 throw new IllegalArgumentException("Please select a valid equipment");
             }
-            MaintenanceRequest r = requests.save(new MaintenanceRequest(title.trim(), description.trim(), eq, requester, p));
+            MaintenanceRequest r = new MaintenanceRequest(title.trim(), description.trim(), eq, requester, p);
+            r.setCreatedAt(LocalDateTime.now().truncatedTo(ChronoUnit.MICROS));
+            r.setSlaDueAt(applicationSettings.dueAt(r.getCreatedAt(), p));
+            r = requests.save(r);
             notifications.notifyManagers("New maintenance request",
                     requester.getFullName() + " reported: " + r.getTitle() + " (" + eq.getName() + ", " + p + ")",
                     "/requests/view?id=" + r.getId());
@@ -95,6 +101,10 @@ public class MaintenanceRequestService {
             }
             RequestWorkflow.require(r.getStatus(), target);
             if (priority != null) {
+                if (priority != r.getPriority()) {
+                    r.setSlaDueAt(applicationSettings.dueAt(r.getCreatedAt(), priority));
+                    r.setSlaAlertedAt(null);
+                }
                 r.setPriority(priority);
             }
             r.setStatus(target);

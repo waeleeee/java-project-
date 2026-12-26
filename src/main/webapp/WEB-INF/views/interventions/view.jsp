@@ -13,6 +13,8 @@
         <dt>Technician</dt><dd><c:out value="${i.technician.fullName}"/></dd>
         <dt>Assigned by</dt><dd><c:out value="${i.assignedBy.fullName}" default="—"/></dd>
         <dt>Scheduled</dt><dd>${i.scheduledDateText}</dd>
+        <dt>Estimated duration</dt><dd>${i.estimatedDurationMinutes} minutes</dd>
+        <dt>Planned end</dt><dd>${i.plannedEndDateText}</dd>
         <dt>Started</dt><dd>${empty i.startDate ? '—' : i.startDateText}</dd>
         <dt>Completed</dt><dd>${empty i.completionDate ? '—' : i.completionDateText}</dd>
         <dt>Progress</dt><dd><div class="bar"><span style="width:${i.progressPercent}%"></span></div> ${i.progressPercent}%</dd>
@@ -20,6 +22,38 @@
         <dt>Notes</dt><dd class="pre"><c:out value="${i.notes}" default="—"/></dd>
     </dl>
 </section>
+<c:if test="${canManageSchedule}">
+<section class="card">
+    <div class="card-head"><h2>Reassign or reschedule</h2></div>
+    <p class="muted">A reason is required. Existing work and notes remain visible in the intervention history.</p>
+    <form method="post" action="${ctx}/interventions/plan">
+        <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${i.id}">
+        <div class="form-grid">
+            <div class="form-group"><label for="technicianId">Technician *</label>
+                <select id="technicianId" name="technicianId" required>
+                    <c:forEach items="${technicians}" var="t">
+                        <option value="${t.id}" ${t.id == i.technician.id ? 'selected' : ''}
+                                ${t.available ? '' : 'disabled'}><c:out value="${t.fullName}"/> ·
+                                <c:out value="${t.specialty}" default="—"/>${t.available ? '' : ' (unavailable)'}</option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div class="form-group"><label for="scheduledDate">Planned start *</label>
+                <input id="scheduledDate" type="datetime-local" name="scheduledDate" required
+                       value="<c:out value='${not empty formValues.scheduledDate ? formValues.scheduledDate : scheduleStart}'/>">
+            </div>
+            <div class="form-group"><label for="durationMinutes">Estimated duration (minutes) *</label>
+                <input id="durationMinutes" type="number" name="durationMinutes" min="1" max="10080" required
+                       value="<c:out value='${not empty formValues.durationMinutes ? formValues.durationMinutes : i.estimatedDurationMinutes}'/>">
+            </div>
+            <div class="form-group full"><label for="reason">Reason for this change *</label>
+                <textarea id="reason" name="reason" required maxlength="1000"><c:out value="${formValues.reason}"/></textarea>
+            </div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Save schedule change</button></div>
+    </form>
+</section>
+</c:if>
 <c:if test="${canAct}">
 <section class="card">
     <div class="card-head"><h2>Update intervention</h2></div>
@@ -46,5 +80,13 @@
 </section>
 </c:if>
 </div>
+<section class="card">
+    <div class="card-head"><h2>Intervention history</h2></div>
+    <c:choose><c:when test="${empty scheduleHistory}"><div class="empty">No history is available for this intervention.</div></c:when>
+    <c:otherwise><ul class="timeline"><c:forEach items="${scheduleHistory}" var="entry">
+        <li><strong><c:out value="${entry.action}"/></strong> · ${entry.changedAtText}
+            <p class="pre"><c:out value="${entry.details}"/></p></li>
+    </c:forEach></ul></c:otherwise></c:choose>
+</section>
 <a class="btn btn-outline" href="${ctx}/interventions">&larr; Back</a>
 <%@ include file="/WEB-INF/views/_footer.jspf" %>

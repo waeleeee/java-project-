@@ -13,6 +13,7 @@
         <class>entity.Notification</class>
         <class>entity.MaintenanceHistory</class>
         <class>entity.ApplicationSetting</class>
+        <class>entity.TechnicianUnavailability</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <!-- JDBC url/user/password are injected by config.HibernateConfig (no secrets here). -->

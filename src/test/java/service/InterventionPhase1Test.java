@@ -8,6 +8,7 @@ import entity.Intervention;
 import entity.MaintenanceHistory;
 import entity.MaintenanceRequest;
 import enums.EquipmentStatus;
+import entity.User;
 import jakarta.persistence.Version;
 import org.junit.jupiter.api.Test;
 
@@ -39,5 +40,30 @@ class InterventionPhase1Test {
         MaintenanceHistory history = InterventionService.historyFor(intervention, "Intervention completed", "Fixed", 9L);
 
         assertEquals(intervention, history.getIntervention());
+    }
+
+    @Test
+    void rescheduleAuditPreservesThePreviousTechniciansRecordedWork() {
+        User oldTechnician = new User();
+        oldTechnician.setFirstName("Old");
+        oldTechnician.setLastName("Technician");
+        User newTechnician = new User();
+        newTechnician.setFirstName("New");
+        newTechnician.setLastName("Technician");
+        User manager = new User();
+        manager.setFirstName("Shift");
+        manager.setLastName("Manager");
+
+        String details = InterventionService.scheduleChangeDetails(oldTechnician, newTechnician,
+                java.time.LocalDateTime.of(2026, 12, 27, 9, 0),
+                java.time.LocalDateTime.of(2026, 12, 27, 11, 0), 120,
+                java.time.LocalDateTime.of(2026, 12, 27, 12, 0),
+                java.time.LocalDateTime.of(2026, 12, 27, 14, 0), 120,
+                "Shift coverage", manager, "Replaced the motor", "Inspected wiring");
+
+        org.junit.jupiter.api.Assertions.assertTrue(details.contains("Shift coverage"));
+        org.junit.jupiter.api.Assertions.assertTrue(details.contains("Previous technician's recorded work: Replaced the motor"));
+        org.junit.jupiter.api.Assertions.assertTrue(details.contains("Previous work notes: Inspected wiring"));
+        org.junit.jupiter.api.Assertions.assertTrue(details.contains("Old Technician -> New Technician"));
     }
 }

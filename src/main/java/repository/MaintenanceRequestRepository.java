@@ -3,7 +3,10 @@ package repository;
 import entity.MaintenanceRequest;
 import enums.Priority;
 import enums.RequestStatus;
+import jakarta.persistence.LockModeType;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 public class MaintenanceRequestRepository extends AbstractRepository<MaintenanceRequest> {
     public MaintenanceRequestRepository() {
@@ -42,5 +45,51 @@ public class MaintenanceRequestRepository extends AbstractRepository<Maintenance
     public List<MaintenanceRequest> findByEquipment(Long equipmentId) {
         return em().createQuery("SELECT r FROM MaintenanceRequest r WHERE r.equipment.id = :id ORDER BY r.createdAt DESC",
                 MaintenanceRequest.class).setParameter("id", equipmentId).getResultList();
+    }
+
+    public List<MaintenanceRequest> findApprovedForPlanning(int limit) {
+        return em().createQuery("SELECT r FROM MaintenanceRequest r WHERE r.status = :status "
+                        + "ORDER BY r.priority DESC, r.createdAt", MaintenanceRequest.class)
+                .setParameter("status", RequestStatus.APPROVED)
+                .setMaxResults(limit)
+                .getResultList();
+    }
+
+    public List<MaintenanceRequest> findOverdueUnalerted(LocalDateTime now, int limit) {
+        return em().createQuery("SELECT r FROM MaintenanceRequest r WHERE r.slaDueAt < :now "
+                        + "AND r.slaAlertedAt IS NULL "
+                        + "AND r.status NOT IN :finalStatuses ORDER BY r.slaDueAt, r.id",
+                        MaintenanceRequest.class)
+                .setParameter("now", now)
+                .setParameter("finalStatuses", List.of(RequestStatus.COMPLETED, RequestStatus.REJECTED,
+                        RequestStatus.CANCELLED))
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .setMaxResults(limit)
+                .getResultList();
+    }
+
+    public long countOverdue(LocalDateTime now, Long requesterId, Long technicianId) {
+        StringBuilder jpql = new StringBuilder("SELECT COUNT(r) FROM MaintenanceRequest r "
+                + "WHERE r.slaDueAt < :now AND r.status NOT IN :finalStatuses");
+        if (requesterId != null) jpql.append(" AND r.requester.id = :requesterId");
+        if (technicianId != null) jpql.append(" AND r.assignedTechnicianId = :technicianId");
+        var query = em().createQuery(jpql.toString(), Long.class)
+                .setParameter("now", now)
+                .setParameter("finalStatuses", List.of(RequestStatus.COMPLETED, RequestStatus.REJECTED,
+                        RequestStatus.CANCELLED));
+        if (requesterId != null) query.setParameter("requesterId", requesterId);
+        if (technicianId != null) query.setParameter("technicianId", technicianId);
+        return query.getSingleResult();
+    }
+
+    public void recalculateSlaDueDates(Map<Priority, Integer> slaHours) {
+        for (Map.Entry<Priority, Integer> entry : slaHours.entrySet()) {
+            em().createNativeQuery("UPDATE maintenance_requests SET sla_due_at = created_at "
+                            + "+ (? * INTERVAL '1 hour'), sla_alerted_at = NULL, "
+                            + "updated_at = CURRENT_TIMESTAMP, version = version + 1 WHERE priority = ?")
+                    .setParameter(1, entry.getValue())
+                    .setParameter(2, entry.getKey().name())
+                    .executeUpdate();
+        }
     }
 }

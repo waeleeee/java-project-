@@ -56,7 +56,7 @@ try {
 
     & $psql --no-password --set ON_ERROR_STOP=1 --host localhost --port 5432 `
         --username $databaseUser --dbname $databaseName `
-        --command 'BEGIN; DROP INDEX IF EXISTS uq_interventions_one_active_per_request; ALTER TABLE maintenance_requests DROP COLUMN IF EXISTS version; ALTER TABLE interventions DROP COLUMN IF EXISTS version; DROP TABLE IF EXISTS login_attempts; COMMIT;'
+        --command 'BEGIN; DROP INDEX IF EXISTS idx_requests_sla_due_open; DROP INDEX IF EXISTS idx_interventions_schedule; ALTER TABLE interventions DROP CONSTRAINT IF EXISTS ck_interventions_estimated_duration; ALTER TABLE maintenance_requests DROP COLUMN IF EXISTS sla_alerted_at; ALTER TABLE maintenance_requests DROP COLUMN IF EXISTS sla_due_at; ALTER TABLE interventions DROP COLUMN IF EXISTS planned_end_date; ALTER TABLE interventions DROP COLUMN IF EXISTS estimated_duration_minutes; ALTER TABLE equipment DROP COLUMN IF EXISTS required_specialty; DROP TABLE IF EXISTS technician_unavailability; DELETE FROM application_settings WHERE setting_key LIKE ''sla_hours_%''; DROP INDEX IF EXISTS uq_interventions_one_active_per_request; ALTER TABLE maintenance_requests DROP COLUMN IF EXISTS version; ALTER TABLE interventions DROP COLUMN IF EXISTS version; DROP TABLE IF EXISTS login_attempts; COMMIT;'
     if ($LASTEXITCODE -ne 0) {
         throw 'Could not prepare the fresh test database at the pre-V4 schema state.'
     }
@@ -85,6 +85,20 @@ try {
         throw 'V4 failed to apply transactionally to the isolated integration-test database.'
     }
 
+    & $psql --no-password --set ON_ERROR_STOP=1 --host localhost --port 5432 `
+        --username $databaseUser --dbname $databaseName `
+        --command "INSERT INTO roles(name) VALUES ('ADMIN'),('MANAGER'),('TECHNICIAN'),('EMPLOYEE') ON CONFLICT (name) DO NOTHING; INSERT INTO users(id,username,email,password,first_name,last_name,role) VALUES (9001,'v5-admin','v5-admin@example.test','test-only','Planning','Admin','ADMIN'),(9002,'v5-manager','v5-manager@example.test','test-only','Planning','Manager','MANAGER'),(9003,'v5-tech','v5-tech@example.test','test-only','Legacy','Technician','TECHNICIAN'),(9004,'v5-requester','v5-requester@example.test','test-only','Legacy','Requester','EMPLOYEE'); INSERT INTO equipment(id,name,status,location) VALUES (9001,'V5 overlap fixture','OPERATIONAL','Integration test'); INSERT INTO maintenance_requests(id,title,description,equipment_id,requester_id,priority,status,assigned_technician_id,version,created_at,updated_at) VALUES (9001,'V5 legacy critical','Legacy overlap fixture',9001,9004,'CRITICAL','ASSIGNED',9003,0,CURRENT_TIMESTAMP - INTERVAL '2 days',CURRENT_TIMESTAMP),(9002,'V5 legacy high','Legacy overlap fixture',9001,9004,'HIGH','ASSIGNED',9003,0,CURRENT_TIMESTAMP - INTERVAL '2 days',CURRENT_TIMESTAMP); INSERT INTO interventions(id,maintenance_request_id,technician_id,assigned_by_id,priority,scheduled_date,status,version) VALUES (9001,9001,9003,9002,'CRITICAL',CURRENT_TIMESTAMP + INTERVAL '2 days','ASSIGNED',0),(9002,9002,9003,9002,'HIGH',CURRENT_TIMESTAMP + INTERVAL '2 days 1 hour','ASSIGNED',0);"
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Could not create V5 legacy-overlap fixtures in the isolated test database.'
+    }
+
+    & $psql --no-password --single-transaction --set ON_ERROR_STOP=1 `
+        --host localhost --port 5432 --username $databaseUser --dbname $databaseName `
+        --file (Join-Path $projectRoot 'database\migrations\V5__advanced_intervention_planning.sql')
+    if ($LASTEXITCODE -ne 0) {
+        throw 'V5 failed to apply transactionally to the isolated integration-test database.'
+    }
+
     Push-Location $projectRoot
     try {
         & mvn -Ppostgres-integration verify
@@ -101,6 +115,7 @@ try {
         BackupBytes = $backup.Length
         BackupValid = $true
         IntegrationTestsPassed = $true
+        MigrationsApplied = 'V4,V5'
     }
 } finally {
     Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue

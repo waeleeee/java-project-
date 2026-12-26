@@ -2,6 +2,7 @@ package repository;
 
 import entity.User;
 import enums.RoleName;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 
 public class UserRepository extends AbstractRepository<User> {
@@ -48,5 +49,13 @@ public class UserRepository extends AbstractRepository<User> {
     public List<User> findEnabledByRoles(RoleName... roles) {
         return em().createQuery("SELECT u FROM User u WHERE u.enabled = true AND u.role IN :roles", User.class)
                 .setParameter("roles", List.of(roles)).getResultList();
+    }
+
+    public User lockForScheduling(Long id) {
+        List<User> result = em().createQuery("SELECT u FROM User u WHERE u.id = :id", User.class)
+                .setParameter("id", id)
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .getResultList();
+        return result.isEmpty() ? null : result.get(0);
     }
 }

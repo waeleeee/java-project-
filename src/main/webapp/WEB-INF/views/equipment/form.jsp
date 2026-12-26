@@ -10,6 +10,7 @@
         <div class="form-group"><label>Name *</label><input name="name" required maxlength="100" value="<c:out value='${not empty formValues ? formValues.name : e.name}'/>"></div>
         <div class="form-group"><label>Serial number</label><input name="serialNumber" maxlength="50" value="<c:out value='${not empty formValues ? formValues.serialNumber : e.serialNumber}'/>"></div>
         <div class="form-group"><label>Location</label><input name="location" maxlength="100" value="<c:out value='${not empty formValues ? formValues.location : e.location}'/>"></div>
+        <div class="form-group"><label>Required technician specialty</label><input name="requiredSpecialty" maxlength="100" value="<c:out value='${not empty formValues ? formValues.requiredSpecialty : e.requiredSpecialty}'/>"></div>
         <div class="form-group"><label>Purchase date</label><input type="date" name="purchaseDate" value="${not empty formValues ? formValues.purchaseDate : e.purchaseDate}"></div>
         <div class="form-group"><label>Status</label>
             <select name="status"><c:forEach items="${equipmentStatuses}" var="s"><option value="${s}" ${selectedStatus == s ? 'selected' : ''}>${s}</option></c:forEach></select></div>

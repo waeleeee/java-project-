@@ -29,10 +29,12 @@ public abstract class BaseServlet extends HttpServlet {
     private final NotificationService notificationService = new NotificationService();
     private final ApplicationSettingsService applicationSettings = new ApplicationSettingsService();
     private static final String[] FORM_FIELDS = {
-            "available", "defaultPriority", "decision", "description", "email", "equipmentId", "firstName",
+            "available", "criticalSlaHours", "defaultPriority", "decision", "description", "durationMinutes",
+            "email", "equipmentId", "firstName",
             "lastName", "location", "name", "notes", "organizationName", "priority", "progress", "purchaseDate",
-            "role", "scheduledDate", "serialNumber", "specialty", "status", "supportEmail", "technicianId",
-            "title", "username", "workPerformed"
+            "reason", "role", "scheduledDate", "serialNumber", "specialty", "status", "supportEmail",
+            "technicianId", "title", "username", "workPerformed", "highSlaHours", "mediumSlaHours",
+            "lowSlaHours", "requiredSpecialty", "endDate", "startDate"
     };
 
     @Override
@@ -227,5 +229,17 @@ public abstract class BaseServlet extends HttpServlet {
     protected String str(HttpServletRequest req, String name) {
         String v = req.getParameter(name);
         return v == null ? null : v.trim();
+    }
+
+    protected int intParam(HttpServletRequest req, String name, int defaultValue) {
+        String value = str(req, name);
+        if (value == null || value.isEmpty()) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(name + " must be a number");
+        }
     }
 }

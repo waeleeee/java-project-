@@ -9,6 +9,8 @@
         <dt>Requester</dt><dd><c:out value="${r.requester.fullName}"/></dd>
         <dt>Priority</dt><dd><span class="badge pr-${r.priority}">${r.priority}</span></dd>
         <dt>Created</dt><dd>${r.createdAtText}</dd>
+        <dt>SLA due</dt><dd>${r.slaDueAtText}
+            <c:if test="${r.slaOverdue}"><span class="badge sla-overdue">OVERDUE</span></c:if></dd>
         <dt>Last update</dt><dd>${r.updatedAtText}</dd>
         <dt>Description</dt><dd class="pre"><c:out value="${r.description}"/></dd>
     </dl>
@@ -43,10 +45,15 @@
         <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${r.id}">
         <div class="form-group"><label>Technician *</label>
             <select name="technicianId" required><option value="">Select…</option>
-                <c:forEach items="${workload}" var="w"><option value="${w.technician.id}" ${w.technician.enabled ? '' : 'disabled'} ${(formValues.technicianId == w.technician.id.toString()) ? 'selected' : ''}>
+                <c:forEach items="${workload}" var="w"><option value="${w.technician.id}"
+                    ${(!w.technician.enabled || !w.technician.available) ? 'disabled' : ''}
+                    ${(formValues.technicianId == w.technician.id.toString() || suggestedTechnicianId == w.technician.id.toString()) ? 'selected' : ''}>
                     <c:out value="${w.technician.fullName}"/> — <c:out value="${w.technician.specialty}"/> (${w.open} open${w.technician.available ? '' : ', unavailable'})</option></c:forEach>
             </select></div>
-        <div class="form-group"><label>Scheduled date &amp; time *</label><input type="datetime-local" name="scheduledDate" required value="<c:out value='${formValues.scheduledDate}'/>"></div>
+        <div class="form-group"><label>Scheduled date &amp; time *</label><input type="datetime-local" name="scheduledDate" required value="<c:out value='${not empty formValues.scheduledDate ? formValues.scheduledDate : (not empty suggestedScheduledDate ? suggestedScheduledDate : scheduledDateDefault)}'/>"></div>
+        <div class="form-group"><label>Estimated duration (minutes) *</label>
+            <input type="number" name="durationMinutes" min="1" max="10080" required
+                   value="<c:out value='${not empty formValues.durationMinutes ? formValues.durationMinutes : (not empty suggestedDuration ? suggestedDuration : estimatedDurationDefault)}'/>"></div>
         <div class="form-actions"><button class="btn btn-primary" type="submit">Assign &amp; schedule</button></div>
     </form></c:if>
 </div>

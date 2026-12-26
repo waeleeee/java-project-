@@ -136,25 +136,24 @@ The demo accounts share the password `Password123!`. This is for local demonstra
 ## 6. Current implementation and verification
 
 - Core request, assignment, intervention, equipment-history, notification, and reporting workflows are implemented.
-- `mvn clean package` succeeded in the current development iteration.
-- The automated suite contains 34 passing tests.
-- A PostgreSQL-backed HTTP workflow was manually verified and is documented in `docs/TESTING.md`; it is not yet a repeatable automated integration suite.
+- Advanced intervention planning is implemented: calendar, technician filters, workload and suggestions, guarded reassignment/rescheduling, availability, and configurable SLA deadlines/alerts.
+- `mvn clean package` and the automated test counts/status are tracked in `docs/PROJECT_PROGRESS.md` and `docs/TESTING.md`.
+- PostgreSQL integration tests cover concurrent assignment, V4/V5 migrations, booking conflicts, unavailability, reassignment/history, and SLA behavior.
 - Notification links were corrected for existing demo data and future sample-data setup in `database/migrations/V3__backfill_notification_target_paths.sql` and `database/sample-data.sql`.
-- The development instance was verified at `http://localhost:8081/maintenix/`. Port 8081 is used because another local service occupies port 8080.
+- The development instance uses `http://localhost:8081/maintenix/` because another local service occupies port 8080.
 
 ## 7. Known gaps and possible next improvements
 
-The current project is a functionally complete local MVP, not a production deployment. The main remaining engineering gaps are repeatable PostgreSQL integration tests, testing on another environment, and production deployment hardening.
+The current project is a local development application, not a production deployment. Remaining planned product work is preventive maintenance (Phase 3) and high-level reporting (Phase 4); cross-environment testing and production deployment hardening are also outstanding.
 
 Possible product extensions for future discussion:
 
 1. Preventive maintenance plans with recurring schedules.
-2. Spare-parts inventory and usage tracking per intervention.
-3. QR codes on equipment to open its record or start a request.
-4. A technician calendar and workload planning.
-5. SLA deadlines and overdue alerts.
-6. Photo and document attachments for requests and work.
-7. Email notifications, localization, or a REST API/mobile client.
+2. High-level KPI reports with charts and export.
+3. Spare-parts inventory and usage tracking per intervention.
+4. QR codes on equipment to open its record or start a request.
+5. Photo and document attachments for requests and work.
+6. Email notifications, localization, or a REST API/mobile client.
 
 ## 8. Further documentation
 

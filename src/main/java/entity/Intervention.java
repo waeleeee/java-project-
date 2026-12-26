@@ -48,6 +48,12 @@ public class Intervention extends BaseEntity {
     @Column(name = "scheduled_date")
     private LocalDateTime scheduledDate;
 
+    @Column(name = "estimated_duration_minutes", nullable = false)
+    private int estimatedDurationMinutes = 120;
+
+    @Column(name = "planned_end_date")
+    private LocalDateTime plannedEndDate;
+
     @Column(name = "start_date")
     private LocalDateTime startDate;
 
@@ -63,6 +69,7 @@ public class Intervention extends BaseEntity {
     private int version;
 
     public String getScheduledDateText() { return util.Dates.format(scheduledDate); }
+    public String getPlannedEndDateText() { return util.Dates.format(plannedEndDate); }
     public String getStartDateText() { return util.Dates.format(startDate); }
     public String getCompletionDateText() { return util.Dates.format(completionDate); }
 
@@ -101,6 +108,14 @@ public class Intervention extends BaseEntity {
 
     public LocalDateTime getScheduledDate() { return scheduledDate; }
     public void setScheduledDate(LocalDateTime scheduledDate) { this.scheduledDate = scheduledDate; }
+
+    public int getEstimatedDurationMinutes() { return estimatedDurationMinutes; }
+    public void setEstimatedDurationMinutes(int estimatedDurationMinutes) {
+        this.estimatedDurationMinutes = estimatedDurationMinutes;
+    }
+
+    public LocalDateTime getPlannedEndDate() { return plannedEndDate; }
+    public void setPlannedEndDate(LocalDateTime plannedEndDate) { this.plannedEndDate = plannedEndDate; }
 
     public LocalDateTime getStartDate() { return startDate; }
     public void setStartDate(LocalDateTime startDate) { this.startDate = startDate; }

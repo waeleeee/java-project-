@@ -25,4 +25,12 @@ class ApplicationSettingsServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> settings.update("Workshop", "", null));
     }
+
+    @Test
+    void rejectsInvalidSlaHoursBeforeSaving() {
+        assertThrows(IllegalArgumentException.class,
+                () -> settings.update("Workshop", "", Priority.MEDIUM, 0, 24, 72, 168));
+        assertThrows(IllegalArgumentException.class,
+                () -> settings.update("Workshop", "", Priority.MEDIUM, 4, 24, 72, 8761));
+    }
 }

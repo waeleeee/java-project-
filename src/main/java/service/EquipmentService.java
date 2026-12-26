@@ -32,18 +32,21 @@ public class EquipmentService {
         return Db.read(() -> history.findByEquipment(equipmentId));
     }
 
-    private static void validate(String name, String location) {
+    private static void validate(String name, String location, String requiredSpecialty) {
         if (name == null || name.trim().length() < 2 || name.length() > 100) {
             throw new IllegalArgumentException("Equipment name is required (2-100 characters)");
         }
         if (location != null && location.length() > 100) {
             throw new IllegalArgumentException("Location is too long");
         }
+        if (requiredSpecialty != null && requiredSpecialty.trim().length() > 100) {
+            throw new IllegalArgumentException("Required specialty is too long");
+        }
     }
 
     public Equipment create(String name, String description, String serial, EquipmentStatus status, String location,
-                            LocalDate purchaseDate, Long actingUserId) {
-        validate(name, location);
+                            String requiredSpecialty, LocalDate purchaseDate, Long actingUserId) {
+        validate(name, location, requiredSpecialty);
         return Db.tx(() -> {
             String s = (serial == null || serial.isBlank()) ? null : serial.trim();
             if (s != null && equipment.serialExists(s, null)) {
@@ -51,6 +54,7 @@ public class EquipmentService {
             }
             Equipment e = new Equipment(name.trim(), description, s, status == null ? EquipmentStatus.OPERATIONAL : status,
                     location);
+            e.setRequiredSpecialty(blankToNull(requiredSpecialty));
             e.setPurchaseDate(purchaseDate);
             equipment.save(e);
             history.save(new MaintenanceHistory(e, "Equipment registered", "Initial status " + e.getStatus(), actingUserId));
@@ -59,8 +63,8 @@ public class EquipmentService {
     }
 
     public Equipment update(Long id, String name, String description, String serial, EquipmentStatus status,
-                            String location, LocalDate purchaseDate, Long actingUserId) {
-        validate(name, location);
+                            String location, String requiredSpecialty, LocalDate purchaseDate, Long actingUserId) {
+        validate(name, location, requiredSpecialty);
         return Db.tx(() -> {
             Equipment e = equipment.findById(id);
             if (e == null) {
@@ -75,6 +79,7 @@ public class EquipmentService {
             e.setDescription(description);
             e.setSerialNumber(s);
             e.setLocation(location);
+            e.setRequiredSpecialty(blankToNull(requiredSpecialty));
             e.setPurchaseDate(purchaseDate);
             if (status != null && status != old) {
                 e.setStatus(status);
@@ -82,6 +87,10 @@ public class EquipmentService {
             }
             return e;
         });
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     /** Deletes equipment only if no maintenance request references it. */

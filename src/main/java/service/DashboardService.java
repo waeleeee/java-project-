@@ -9,6 +9,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 import repository.EquipmentRepository;
 import repository.MaintenanceHistoryRepository;
@@ -47,6 +48,9 @@ public class DashboardService {
             d.cards.put("Pending review", by.getOrDefault(RequestStatus.NEW, 0L) + by.getOrDefault(RequestStatus.PENDING, 0L));
             d.cards.put("In progress", by.getOrDefault(RequestStatus.ASSIGNED, 0L) + by.getOrDefault(RequestStatus.IN_PROGRESS, 0L));
             d.cards.put("Completed", by.getOrDefault(RequestStatus.COMPLETED, 0L));
+            d.cards.put("Overdue SLA", requests.countOverdue(LocalDateTime.now(),
+                    role == RoleName.EMPLOYEE ? userId : null,
+                    role == RoleName.TECHNICIAN ? userId : null));
             d.recentRequests = mine.stream().limit(6).collect(Collectors.toList());
             if (AccessPolicy.isStaff(role)) {
                 d.equipmentOverview = new EnumMap<>(EquipmentStatus.class);

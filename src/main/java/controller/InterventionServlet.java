@@ -8,12 +8,17 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.LocalDateTime;
+import repository.MaintenanceHistoryRepository;
+import repository.UserRepository;
 import service.InterventionService;
+import service.PlanningService;
 
 /** Interventions: staff see all, technicians see and update only their own. */
 @WebServlet(name = "InterventionServlet", urlPatterns = "/interventions/*")
 public class InterventionServlet extends BaseServlet {
     private final InterventionService interventions = new InterventionService();
+    private final MaintenanceHistoryRepository history = new MaintenanceHistoryRepository();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -31,6 +36,19 @@ public class InterventionServlet extends BaseServlet {
                 req.setAttribute("i", i);
                 req.setAttribute("canAct", role(req) == RoleName.TECHNICIAN
                         && (i.getStatus() == RequestStatus.ASSIGNED || i.getStatus() == RequestStatus.IN_PROGRESS));
+                boolean canManageSchedule = (role(req) == RoleName.ADMIN || role(req) == RoleName.MANAGER)
+                        && (i.getStatus() == RequestStatus.ASSIGNED || i.getStatus() == RequestStatus.IN_PROGRESS);
+                req.setAttribute("canManageSchedule", canManageSchedule);
+                req.setAttribute("scheduleHistory", util.Db.read(() -> history.findByIntervention(i.getId())));
+                if (canManageSchedule) {
+                    req.setAttribute("technicians", util.Db.read(() -> new UserRepository()
+                            .findByRole(RoleName.TECHNICIAN).stream().filter(entity.User::isEnabled).toList()));
+                    LocalDateTime defaultStart = i.getScheduledDate();
+                    if (defaultStart == null || defaultStart.isBefore(LocalDateTime.now())) {
+                        defaultStart = LocalDateTime.now().plusHours(1).withSecond(0).withNano(0);
+                    }
+                    req.setAttribute("scheduleStart", util.Dates.formatLocalInput(defaultStart));
+                }
                 render(req, resp, "interventions/view", "Intervention #" + i.getId(), "interventions");
                 break;
             default:
@@ -40,6 +58,16 @@ public class InterventionServlet extends BaseServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if ("/plan".equals(sub(req))) {
+            require(req, RoleName.ADMIN, RoleName.MANAGER);
+            Long id = idParam(req, "id");
+            interventions.plan(id, idParam(req, "technicianId"), util.Dates.parseLocal(str(req, "scheduledDate")),
+                    intParam(req, "durationMinutes", PlanningService.DEFAULT_DURATION_MINUTES),
+                    str(req, "reason"), userId(req));
+            flash(req, "success", "Intervention plan updated");
+            redirect(req, resp, "/interventions/view?id=" + id);
+            return;
+        }
         require(req, RoleName.TECHNICIAN);
         if (!"/update".equals(sub(req))) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);

@@ -17,28 +17,31 @@ INSERT INTO users (id, username, email, password, first_name, last_name, role, s
  (6,'employee2','employee2@maintenix.local','$2a$10$Cw80qEP7ntEqFmNQbg6WneMHpgb/xUdDgtNCguNi3Ngt3atlOCqN.','Yassine','Hamdi','EMPLOYEE',NULL,TRUE),
  (7,'employee3','employee3@maintenix.local','$2a$10$Cw80qEP7ntEqFmNQbg6WneMHpgb/xUdDgtNCguNi3Ngt3atlOCqN.','Rim','Dridi','EMPLOYEE',NULL,TRUE);
 
-INSERT INTO equipment (id, name, description, serial_number, status, location, purchase_date) VALUES
- (1,'Conveyor Line A','Main packaging conveyor','CNV-A-001','OPERATIONAL','Workshop 1','2021-03-15'),
- (2,'HVAC Unit 2','Rooftop air-conditioning unit','HVAC-002','OPERATIONAL','Building B roof','2020-06-01'),
- (3,'Office Printer HP','Floor 2 shared printer','PRN-HP-203','OPERATIONAL','Office floor 2','2022-09-10'),
- (4,'Backup Generator','Diesel generator 60kVA','GEN-060','OPERATIONAL','Technical room','2019-11-20'),
- (5,'Air Compressor','Workshop compressor 10 bar','CMP-010','UNDER_MAINTENANCE','Workshop 2','2018-02-05'),
- (6,'Forklift F-12','Electric forklift 2.5t','FLT-F12','OPERATIONAL','Warehouse','2021-12-01');
+INSERT INTO equipment (id, name, description, serial_number, status, location, purchase_date, required_specialty) VALUES
+ (1,'Conveyor Line A','Main packaging conveyor','CNV-A-001','OPERATIONAL','Workshop 1','2021-03-15','Mechanical'),
+ (2,'HVAC Unit 2','Rooftop air-conditioning unit','HVAC-002','OPERATIONAL','Building B roof','2020-06-01','Electrical & HVAC'),
+ (3,'Office Printer HP','Floor 2 shared printer','PRN-HP-203','OPERATIONAL','Office floor 2','2022-09-10','Electrical'),
+ (4,'Backup Generator','Diesel generator 60kVA','GEN-060','OPERATIONAL','Technical room','2019-11-20','Electrical'),
+ (5,'Air Compressor','Workshop compressor 10 bar','CMP-010','UNDER_MAINTENANCE','Workshop 2','2018-02-05','Mechanical'),
+ (6,'Forklift F-12','Electric forklift 2.5t','FLT-F12','OPERATIONAL','Warehouse','2021-12-01','Mechanical');
 
-INSERT INTO maintenance_requests (id, title, description, equipment_id, requester_id, priority, status, assigned_technician_id, version) VALUES
- (1,'Conveyor belt noise','Loud grinding noise from the belt motor since this morning.',1,5,'HIGH','NEW',NULL,0),
- (2,'Printer paper jam','Paper jams every time duplex printing is used.',3,6,'LOW','PENDING',NULL,0),
- (3,'Air conditioning not cooling','Unit runs but the offices stay warm.',2,5,'MEDIUM','APPROVED',NULL,0),
- (4,'Generator oil leak','Oil visible under the generator after the last test.',4,7,'CRITICAL','ASSIGNED',3,0),
- (5,'Compressor pressure drop','Pressure drops below 6 bar after a few minutes.',5,6,'HIGH','IN_PROGRESS',4,0),
- (6,'Forklift brake check','Brake pedal feels soft.',6,7,'MEDIUM','COMPLETED',3,0),
- (7,'Broken lamp','Desk lamp flickers.',3,5,'LOW','REJECTED',NULL,0),
- (8,'Server room fan noise','Fan noise louder than usual.',2,6,'MEDIUM','CANCELLED',NULL,0);
+INSERT INTO maintenance_requests (id, title, description, equipment_id, requester_id, priority, status, assigned_technician_id, version, sla_due_at) VALUES
+ (1,'Conveyor belt noise','Loud grinding noise from the belt motor since this morning.',1,5,'HIGH','NEW',NULL,0,CURRENT_TIMESTAMP + INTERVAL '24 hours'),
+ (2,'Printer paper jam','Paper jams every time duplex printing is used.',3,6,'LOW','PENDING',NULL,0,CURRENT_TIMESTAMP + INTERVAL '7 days'),
+ (3,'Air conditioning not cooling','Unit runs but the offices stay warm.',2,5,'MEDIUM','APPROVED',NULL,0,CURRENT_TIMESTAMP + INTERVAL '72 hours'),
+ (4,'Generator oil leak','Oil visible under the generator after the last test.',4,7,'CRITICAL','ASSIGNED',3,0,CURRENT_TIMESTAMP + INTERVAL '4 hours'),
+ (5,'Compressor pressure drop','Pressure drops below 6 bar after a few minutes.',5,6,'HIGH','IN_PROGRESS',4,0,CURRENT_TIMESTAMP + INTERVAL '24 hours'),
+ (6,'Forklift brake check','Brake pedal feels soft.',6,7,'MEDIUM','COMPLETED',3,0,CURRENT_TIMESTAMP + INTERVAL '72 hours'),
+ (7,'Broken lamp','Desk lamp flickers.',3,5,'LOW','REJECTED',NULL,0,CURRENT_TIMESTAMP + INTERVAL '7 days'),
+ (8,'Server room fan noise','Fan noise louder than usual.',2,6,'MEDIUM','CANCELLED',NULL,0,CURRENT_TIMESTAMP + INTERVAL '72 hours');
 
-INSERT INTO interventions (id, maintenance_request_id, technician_id, assigned_by_id, priority, work_performed, progress_percent, notes, scheduled_date, start_date, completion_date, status, version) VALUES
- (1,4,3,2,'CRITICAL',NULL,0,NULL,CURRENT_TIMESTAMP + INTERVAL '1 day',NULL,NULL,'ASSIGNED',0),
- (2,5,4,2,'HIGH',NULL,40,'Checked the intake valve, waiting for a replacement gasket.',CURRENT_TIMESTAMP - INTERVAL '1 day',CURRENT_TIMESTAMP - INTERVAL '1 day',NULL,'IN_PROGRESS',0),
- (3,6,3,2,'MEDIUM','Replaced brake fluid and bled the circuit; pedal firm after test.',100,NULL,CURRENT_TIMESTAMP - INTERVAL '5 days',CURRENT_TIMESTAMP - INTERVAL '5 days',CURRENT_TIMESTAMP - INTERVAL '4 days','COMPLETED',0);
+INSERT INTO interventions (id, maintenance_request_id, technician_id, assigned_by_id, priority, work_performed, progress_percent, notes, scheduled_date, estimated_duration_minutes, planned_end_date, start_date, completion_date, status, version) VALUES
+ (1,4,3,2,'CRITICAL',NULL,0,NULL,CURRENT_TIMESTAMP + INTERVAL '1 day',120,CURRENT_TIMESTAMP + INTERVAL '1 day 2 hours',NULL,NULL,'ASSIGNED',0),
+ (2,5,4,2,'HIGH',NULL,40,'Checked the intake valve, waiting for a replacement gasket.',CURRENT_TIMESTAMP - INTERVAL '1 day',120,CURRENT_TIMESTAMP - INTERVAL '22 hours',CURRENT_TIMESTAMP - INTERVAL '1 day',NULL,'IN_PROGRESS',0),
+ (3,6,3,2,'MEDIUM','Replaced brake fluid and bled the circuit; pedal firm after test.',100,NULL,CURRENT_TIMESTAMP - INTERVAL '5 days',120,CURRENT_TIMESTAMP - INTERVAL '4 days 22 hours',CURRENT_TIMESTAMP - INTERVAL '5 days',CURRENT_TIMESTAMP - INTERVAL '4 days','COMPLETED',0);
+
+INSERT INTO application_settings (setting_key, setting_value) VALUES
+ ('sla_hours_critical','4'),('sla_hours_high','24'),('sla_hours_medium','72'),('sla_hours_low','168');
 
 INSERT INTO maintenance_history (equipment_id, intervention_id, action, details, changed_by_user_id) VALUES
  (5,2,'Intervention started','Compressor pressure drop',4),

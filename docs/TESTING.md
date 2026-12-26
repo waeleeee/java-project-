@@ -1,56 +1,40 @@
 # Testing
 
-## Automated (`mvn test`) — 34 JUnit 5 tests
-* `RequestWorkflowTest` — allowed/forbidden status transitions.
-* `SecurityServiceTest` — BCrypt hashing/verification, demo hash, CSRF token uniqueness, role checks.
-* `NotificationUpdatesServletTest` — notification update authorization and response behavior.
-* `NotificationTest` — notification target-path validation.
-* `DatesTest` — date formatting/parsing.
-* `ApplicationSettingsServiceTest` — organization name, support email, and default-priority validation.
-* `PageTest` — page slicing, empty/out-of-range pages, and invalid page numbers.
-* `AuthFilterTest` — authenticated session role refresh and disabled-account invalidation.
-* `LoginAttemptPolicyTest` — threshold, lock duration, expiry, and username-key normalization.
-* `UserServiceActiveInterventionsTest` — role/deactivation guard lists active intervention IDs and request titles.
-* `InterventionPhase1Test` — completion equipment status, optimistic version metadata, and history linkage.
-* `PersistenceConflictTest` — stale-write and duplicate-active-assignment conflicts are mapped to clear messages.
+## Automated unit tests
+Run `mvn test`. The current suite has **44 JUnit 5 tests** covering:
 
-The Phase 1 regression tests exercise the policy and persistence-conflict mapping in-process. The PostgreSQL migration,
-partial unique index, and concurrent transaction behavior are also covered by the opt-in PostgreSQL integration suite.
+* Request workflow transitions, access policies, CSRF behavior, and refreshed authentication state.
+* Login lockout policy, active-intervention user deactivation/role-change guards, and persistence conflict mapping.
+* Intervention completion status/history behavior and optimistic version metadata.
+* Schedule overlap and technician-unavailability rules, mandatory planning reasons, and SLA target/date calculations.
+* Settings validation, notifications, date utilities, and database pagination.
 
 ## PostgreSQL integration tests
-Run `.\scripts\run-postgres-integration-tests.ps1` from PowerShell. The script creates a uniquely named
-`maintenix_phase1_it_*` database, initializes only that new database, saves and validates a pre-V4 backup, applies V4
-in one transaction, and runs `mvn -Ppostgres-integration verify`. It refuses to use the `maintenix` database and
-does not drop the test database afterward. The PostgreSQL password is requested with hidden input unless
-`MAINTENIX_TEST_DB_PASSWORD` is already set in the PowerShell process.
+Run `.\scripts\run-postgres-integration-tests.ps1` from PowerShell. It creates a uniquely named
+`maintenix_phase1_it_*` database and refuses to use the local `maintenix` database. Only that new test database is
+initialized. The script saves and validates a pre-V4 custom-format backup, applies V4 and V5 separately in
+single transactions, and runs `mvn -Ppostgres-integration verify`. It intentionally retains the test database and
+backup for inspection. The PostgreSQL password is requested with hidden input unless
+`MAINTENIX_TEST_DB_PASSWORD` is set for the current PowerShell process.
 
-* `Phase1PostgresIT.concurrentAssignmentsProduceOneSuccessAndOneClearConflict` — races two calls to the real
-  assignment service and verifies one commit, one user-facing conflict, and only one active intervention.
-* `Phase1PostgresIT.v4PartialUniqueIndexRejectsASecondActiveIntervention` — verifies the V4 partial unique index
-  allows completed history but rejects a second active intervention with PostgreSQL constraint `23505`.
+The integration suite currently has **9 tests**:
 
-## Manual test script (needs PostgreSQL + Tomcat)
-1. Log in as `employee1` → create a request → it appears as NEW; log out.
-2. `manager` → notification badge shows → approve it (set priority) → assign `tech1` with a date.
-3. `tech1` → intervention → Start → progress 50 + note → Complete without "work performed" must be refused → fill it → Complete.
-4. `employee1` → request COMPLETED + notification. `admin` → equipment history shows assignment, start, and completion; Reports shows the completed intervention.
-5. Permissions: as `employee1` open `/maintenix/users` and `/maintenix/reports` → 403. As `tech2` open `tech1`'s intervention URL → 403.
-6. Submit any POST form without the hidden `_csrf` field (e.g. with curl) → 403.
+* Concurrent assignment requests for one maintenance request yield exactly one successful active intervention and one clear conflict.
+* The V4 partial unique index allows completed history but rejects a second active intervention (`23505`).
+* V5 backfills legacy intervention durations to 2 hours and SLA deadlines from request creation/priority without rejecting old overlapping bookings.
+* New overlapping bookings and bookings during technician unavailability are rejected.
+* Technician suggestions prioritize availability and equipment-specialty match.
+* In-progress reassignment keeps recorded work/history and notifies both technicians.
+* Request creation, priority changes, configurable targets, and overdue notifications use the configured SLA deadline.
 
-## What has been verified in this iteration
-* `mvn package` succeeds and all 34 unit tests pass.
-* PostgreSQL 17 and Tomcat 10.1 run with the demo schema/data; admin, manager, technician, and employee accounts can log in.
-* Administrator dashboard, requests, request form, interventions, equipment, reports, technicians, notifications, users, and settings pages return HTTP 200.
-* Employee access to `/settings` is denied with HTTP 403.
-* Saving a non-default priority updates the new-request form; settings were then restored to demo defaults.
-* A duplicate username is rejected while the submitted name, username, email, and role remain in the form; the password is cleared.
-* HTTP end-to-end lifecycle passed: employee created a request; manager approved it and assigned `tech1`; `tech1` started work, saved 50% progress, was blocked from completing without work details, then completed it; employee saw the completion status and notification.
-* The completed request appeared in HVAC Unit 2 maintenance history and Reports; the equipment returned to `OPERATIONAL`.
-* An unassigned technician and an employee were denied restricted pages with HTTP 403; a POST without `_csrf` was rejected; admin user management returned HTTP 200.
+## Manual UI verification (local Tomcat + PostgreSQL)
+Use the demo accounts documented in `PROJECT_AND_ROLE_GUIDE.md` only on a local demo database.
 
-This HTTP workflow was run successfully once; it is not yet a repeatable automated PostgreSQL integration test. The local demo database retains one clearly titled, completed `HTTP-Lifecycle-*` test request for inspection. See `PROJECT_PROGRESS.md` for current status.
+1. As `employee1`, create a request. As `manager`, review it and change its priority; confirm the SLA deadline reflects the new priority.
+2. From the request page, open planning, assign a technician and a future start time/duration. Try an overlapping time or a technician with recorded unavailability; both should be blocked with a clear message.
+3. As `admin` or `manager`, open **Planning** and **Workload**. Switch week/month views and filter by technician, equipment, and priority. Check scheduled hours and ranked suggestions.
+4. Open an assigned intervention and change its technician or schedule. Supply a reason. For in-progress work, verify the old notes/work remain in history and both technicians receive notifications.
+5. As `admin`, open **Settings** and change SLA hours. Verify new requests use the configured values and overdue requests produce an alert.
+6. As a technician, open **My calendar** and confirm another technician's calendar cannot be selected or accessed. Verify employee access to planning/settings is denied and POST requests without `_csrf` receive HTTP 403.
 
-## PostgreSQL integration results
-* `mvn -Ppostgres-integration verify` passed: 34 unit tests and 2 PostgreSQL integration tests, with no failures.
-* The runner validated a 30,708-byte pre-V4 backup for its isolated test database, then applied V4 transactionally. The database and backup are retained for inspection.
-* PostgreSQL integration coverage does not currently exercise persisted login-lockout counters or equipment status after multiple concurrent interventions.
+See `PROJECT_PROGRESS.md` for the latest executed test and deployment status. Do not run `schema.sql` or `sample-data.sql` against an existing installation.

@@ -14,6 +14,7 @@ import service.ApplicationSettingsService;
 import service.EquipmentService;
 import service.InterventionService;
 import service.MaintenanceRequestService;
+import service.PlanningService;
 import service.ReportService;
 import util.Dates;
 
@@ -61,7 +62,13 @@ public class RequestServlet extends BaseServlet {
                         || (owner && (r.getStatus() == RequestStatus.NEW || r.getStatus() == RequestStatus.PENDING)));
                 if (staff && r.getStatus() == RequestStatus.APPROVED) {
                     req.setAttribute("workload", reports.technicianWorkload());
+                    req.setAttribute("estimatedDurationDefault", PlanningService.DEFAULT_DURATION_MINUTES);
+                    req.setAttribute("scheduledDateDefault",
+                            Dates.formatLocalInput(java.time.LocalDateTime.now().plusHours(1)));
                 }
+                req.setAttribute("suggestedTechnicianId", str(req, "technicianId"));
+                req.setAttribute("suggestedScheduledDate", str(req, "scheduledDate"));
+                req.setAttribute("suggestedDuration", str(req, "durationMinutes"));
                 render(req, resp, "requests/view", "Request #" + r.getId(), "requests");
                 break;
             default:
@@ -93,7 +100,8 @@ public class RequestServlet extends BaseServlet {
             case "/assign":
                 require(req, RoleName.ADMIN, RoleName.MANAGER);
                 Long rid = idParam(req, "id");
-                interventions.assign(rid, idParam(req, "technicianId"), Dates.parseLocal(str(req, "scheduledDate")), me);
+                interventions.assign(rid, idParam(req, "technicianId"), Dates.parseLocal(str(req, "scheduledDate")),
+                        intParam(req, "durationMinutes", PlanningService.DEFAULT_DURATION_MINUTES), me);
                 flash(req, "success", "Technician assigned and intervention scheduled");
                 redirect(req, resp, "/requests/view?id=" + rid);
                 break;
