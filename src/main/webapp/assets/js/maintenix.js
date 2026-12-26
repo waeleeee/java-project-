@@ -1,0 +1,186 @@
+(function () {
+    document.addEventListener('submit', function (e) {
+        var msg = e.target.getAttribute && e.target.getAttribute('data-confirm');
+        if (msg && !window.confirm(msg)) {
+            e.preventDefault();
+        }
+    });
+
+    document.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('[data-toggle-sidebar]')) {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+    });
+
+    var stack = document.getElementById('toast-stack');
+    if (!stack) {
+        return;
+    }
+
+    function dismissToast(toast) {
+        if (toast.classList.contains('is-leaving')) {
+            return;
+        }
+        window.clearTimeout(toast.dismissTimer);
+        toast.classList.add('is-leaving');
+        window.setTimeout(function () {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 240);
+    }
+
+    function showToast(kind, title, message, linkUrl, duration, linkText) {
+        var toast = document.createElement('article');
+        toast.className = 'toast toast-' + kind;
+        toast.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+        toast.style.setProperty('--toast-duration', duration + 'ms');
+
+        var icon = document.createElement('span');
+        icon.className = 'toast-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = kind === 'success' ? '✓' : (kind === 'error' ? '!' : '✦');
+
+        var copy = document.createElement('div');
+        copy.className = 'toast-copy';
+        var heading = document.createElement('strong');
+        heading.textContent = title;
+        copy.appendChild(heading);
+
+        if (message) {
+            var detail = document.createElement('p');
+            detail.textContent = message;
+            copy.appendChild(detail);
+        }
+
+        if (linkUrl) {
+            var action = document.createElement('a');
+            action.className = 'toast-action';
+            action.href = linkUrl;
+            action.textContent = linkText || 'Open notification center';
+            copy.appendChild(action);
+        }
+
+        var close = document.createElement('button');
+        close.className = 'toast-close';
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Dismiss notification');
+        close.textContent = '×';
+        close.addEventListener('click', function () {
+            dismissToast(toast);
+        });
+
+        var progress = document.createElement('div');
+        progress.className = 'toast-progress';
+        progress.setAttribute('aria-hidden', 'true');
+        progress.appendChild(document.createElement('span'));
+
+        toast.appendChild(icon);
+        toast.appendChild(copy);
+        toast.appendChild(close);
+        toast.appendChild(progress);
+        stack.appendChild(toast);
+        toast.dismissTimer = window.setTimeout(function () {
+            dismissToast(toast);
+        }, duration);
+    }
+
+    document.querySelectorAll('.alert[data-toast-kind]').forEach(function (alert) {
+        var kind = alert.getAttribute('data-toast-kind');
+        showToast(kind, kind === 'success' ? 'All set' : 'Please check this', alert.textContent.trim(), null,
+            kind === 'error' ? 9000 : 6500, null);
+        alert.parentNode.removeChild(alert);
+    });
+
+    var initialCursor = Number(stack.getAttribute('data-initial-cursor'));
+    if (!Number.isSafeInteger(initialCursor) || initialCursor < 0) {
+        initialCursor = 0;
+    }
+    var cursor = initialCursor;
+    var storageKey = 'maintenix.notificationCursor.' + stack.getAttribute('data-user-id');
+    try {
+        var storedCursor = window.localStorage.getItem(storageKey);
+        if (storedCursor !== null) {
+            var parsedCursor = Number(storedCursor);
+            if (Number.isSafeInteger(parsedCursor) && parsedCursor >= 0) {
+                cursor = parsedCursor;
+            }
+        } else {
+            window.localStorage.setItem(storageKey, String(cursor));
+        }
+    } catch (error) {
+        console.error('Notification cursor storage is unavailable.', error);
+    }
+
+    var polling = false;
+    var lastPollErrorAt = 0;
+    function pollNotifications() {
+        if (polling || document.hidden) {
+            return;
+        }
+        polling = true;
+        fetch(stack.getAttribute('data-poll-url') + '?afterId=' + encodeURIComponent(cursor), {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { Accept: 'application/json' }
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('Notification update request failed with HTTP ' + response.status);
+            }
+            if (!(response.headers.get('Content-Type') || '').toLowerCase().includes('application/json')) {
+                throw new Error('Notification update endpoint returned a non-JSON response.');
+            }
+            return response.json();
+        }).then(function (data) {
+            if (!data || !Array.isArray(data.items)) {
+                throw new Error('Notification update response has an invalid shape.');
+            }
+            data.items.forEach(function (item) {
+                var id = Number(item.id);
+                if (Number.isSafeInteger(id) && id > cursor) {
+                    var targetPath = item.targetPath;
+                    var validTarget = typeof targetPath === 'string'
+                        && /^\/(?:requests|interventions)\/view\?id=[1-9][0-9]*$/.test(targetPath);
+                    var targetUrl = validTarget
+                        ? stack.getAttribute('data-context-path') + targetPath
+                        : stack.getAttribute('data-notifications-url');
+                    var linkText = validTarget
+                        ? (targetPath.indexOf('/interventions/') === 0 ? 'View intervention' : 'Open request')
+                        : 'Open notification center';
+                    showToast('notification', item.title || 'New notification', item.message || '',
+                        targetUrl, 9000, linkText);
+                    cursor = id;
+                }
+            });
+            var unreadCount = Number(data.unreadCount);
+            if (Number.isSafeInteger(unreadCount) && unreadCount >= 0) {
+                var badge = document.querySelector('[data-notification-count]');
+                if (badge) {
+                    badge.textContent = String(unreadCount);
+                    badge.hidden = unreadCount === 0;
+                    badge.setAttribute('aria-label', unreadCount + ' unread notifications');
+                }
+            }
+            try {
+                window.localStorage.setItem(storageKey, String(cursor));
+            } catch (error) {
+                console.error('Notification cursor could not be saved.', error);
+            }
+        }).catch(function (error) {
+            if (Date.now() - lastPollErrorAt > 30000) {
+                console.error('Could not check for new notifications.', error);
+                lastPollErrorAt = Date.now();
+            }
+        }).finally(function () {
+            polling = false;
+        });
+    }
+
+    pollNotifications();
+    window.setInterval(pollNotifications, 5000);
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+            pollNotifications();
+        }
+    });
+})();

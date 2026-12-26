@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS application_settings (
+    setting_key   VARCHAR(50) PRIMARY KEY,
+    setting_value VARCHAR(200) NOT NULL,
+    created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

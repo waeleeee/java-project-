@@ -1,0 +1,141 @@
+-- MAINTENIX database schema (PostgreSQL 13+)
+-- Usage:  createdb maintenix && psql -d maintenix -f database/schema.sql
+-- The application does NOT create or alter tables (hibernate.hbm2ddl.auto=none).
+
+DROP TABLE IF EXISTS maintenance_history CASCADE;
+DROP TABLE IF EXISTS notifications CASCADE;
+DROP TABLE IF EXISTS interventions CASCADE;
+DROP TABLE IF EXISTS maintenance_requests CASCADE;
+DROP TABLE IF EXISTS login_attempts CASCADE;
+DROP TABLE IF EXISTS equipment CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS roles CASCADE;
+DROP TABLE IF EXISTS application_settings CASCADE;
+
+-- Reference table of role names (users.role stores the same value as an enum string)
+CREATE TABLE roles (
+    id          BIGSERIAL PRIMARY KEY,
+    name        VARCHAR(20)  NOT NULL UNIQUE CHECK (name IN ('ADMIN','MANAGER','TECHNICIAN','EMPLOYEE')),
+    description VARCHAR(255),
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE users (
+    id         BIGSERIAL PRIMARY KEY,
+    username   VARCHAR(50)  NOT NULL UNIQUE,
+    email      VARCHAR(100) NOT NULL UNIQUE,
+    password   VARCHAR(255) NOT NULL,              -- BCrypt hash, never plaintext
+    first_name VARCHAR(50),
+    last_name  VARCHAR(50),
+    role       VARCHAR(20)  NOT NULL REFERENCES roles(name),
+    enabled    BOOLEAN      NOT NULL DEFAULT TRUE,
+    specialty  VARCHAR(100),                       -- technicians
+    available  BOOLEAN      NOT NULL DEFAULT TRUE, -- technicians
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_users_role ON users(role);
+
+CREATE TABLE equipment (
+    id                  BIGSERIAL PRIMARY KEY,
+    name                VARCHAR(100) NOT NULL,
+    description         VARCHAR(500),
+    serial_number       VARCHAR(50) UNIQUE,
+    status              VARCHAR(30) NOT NULL DEFAULT 'OPERATIONAL'
+                        CHECK (status IN ('OPERATIONAL','UNDER_MAINTENANCE','OUT_OF_SERVICE')),
+    location            VARCHAR(100),
+    purchase_date       DATE,
+    assigned_to_user_id BIGINT REFERENCES users(id),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_equipment_status ON equipment(status);
+
+CREATE TABLE maintenance_requests (
+    id                     BIGSERIAL PRIMARY KEY,
+    title                  VARCHAR(200) NOT NULL,
+    description            TEXT,
+    equipment_id           BIGINT NOT NULL REFERENCES equipment(id),
+    requester_id           BIGINT NOT NULL REFERENCES users(id),
+    priority               VARCHAR(20) NOT NULL DEFAULT 'MEDIUM' CHECK (priority IN ('LOW','MEDIUM','HIGH','CRITICAL')),
+    status                 VARCHAR(30) NOT NULL DEFAULT 'NEW'
+                           CHECK (status IN ('NEW','PENDING','APPROVED','ASSIGNED','IN_PROGRESS','COMPLETED','REJECTED','CANCELLED')),
+    assigned_technician_id BIGINT REFERENCES users(id),
+    version                INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_requests_equipment ON maintenance_requests(equipment_id);
+CREATE INDEX idx_requests_requester ON maintenance_requests(requester_id);
+CREATE INDEX idx_requests_status    ON maintenance_requests(status);
+CREATE INDEX idx_requests_priority  ON maintenance_requests(priority);
+CREATE INDEX idx_requests_tech      ON maintenance_requests(assigned_technician_id);
+
+CREATE TABLE interventions (
+    id                     BIGSERIAL PRIMARY KEY,
+    maintenance_request_id BIGINT NOT NULL REFERENCES maintenance_requests(id),
+    technician_id          BIGINT NOT NULL REFERENCES users(id),
+    assigned_by_id         BIGINT REFERENCES users(id),
+    priority               VARCHAR(20) NOT NULL DEFAULT 'MEDIUM',
+    work_performed         TEXT,
+    progress_percent       INT NOT NULL DEFAULT 0 CHECK (progress_percent BETWEEN 0 AND 100),
+    notes                  TEXT,
+    scheduled_date         TIMESTAMP,
+    start_date             TIMESTAMP,
+    completion_date        TIMESTAMP,
+    status                 VARCHAR(30) NOT NULL DEFAULT 'ASSIGNED',
+    version                INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_interventions_request ON interventions(maintenance_request_id);
+CREATE INDEX idx_interventions_tech    ON interventions(technician_id);
+CREATE INDEX idx_interventions_status  ON interventions(status);
+CREATE UNIQUE INDEX uq_interventions_one_active_per_request
+    ON interventions(maintenance_request_id)
+    WHERE status IN ('ASSIGNED','IN_PROGRESS');
+
+CREATE TABLE login_attempts (
+    username_key      CHAR(64) NOT NULL,
+    remote_address    VARCHAR(45) NOT NULL,
+    failed_attempts   SMALLINT NOT NULL DEFAULT 0 CHECK (failed_attempts BETWEEN 0 AND 5),
+    window_started_at TIMESTAMP NOT NULL,
+    locked_until      TIMESTAMP,
+    created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (username_key, remote_address)
+);
+CREATE INDEX idx_login_attempts_locked_until ON login_attempts(locked_until);
+
+CREATE TABLE notifications (
+    id         BIGSERIAL PRIMARY KEY,
+    user_id    BIGINT NOT NULL REFERENCES users(id),
+    title      VARCHAR(200) NOT NULL,
+    message    TEXT,
+    target_path VARCHAR(300),
+    is_read    BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_notifications_user ON notifications(user_id, is_read);
+
+CREATE TABLE maintenance_history (
+    id                 BIGSERIAL PRIMARY KEY,
+    equipment_id       BIGINT NOT NULL REFERENCES equipment(id),
+    intervention_id    BIGINT REFERENCES interventions(id),
+    action             VARCHAR(200) NOT NULL,
+    details            TEXT,
+    changed_by_user_id BIGINT NOT NULL REFERENCES users(id),
+    changed_at         TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_history_equipment ON maintenance_history(equipment_id);
+
+CREATE TABLE application_settings (
+    setting_key   VARCHAR(50) PRIMARY KEY,
+    setting_value VARCHAR(200) NOT NULL,
+    created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

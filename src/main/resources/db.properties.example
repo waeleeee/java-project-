@@ -1,0 +1,4 @@
+# Copy to db.properties (git-ignored) OR use environment variables instead.
+db.url=jdbc:postgresql://localhost:5432/maintenix
+db.user=postgres
+db.password=CHANGE_ME

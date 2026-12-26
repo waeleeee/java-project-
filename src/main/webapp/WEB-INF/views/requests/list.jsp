@@ -1,0 +1,31 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ include file="/WEB-INF/views/_header.jspf" %>
+<div class="page-head">
+    <form class="filters" method="get" action="${ctx}/requests">
+        <input name="q" placeholder="Search title or equipment" value="<c:out value='${q}'/>">
+        <select name="status"><option value="">All statuses</option>
+            <c:forEach items="${statuses}" var="s"><option value="${s}" ${statusFilter == s ? 'selected' : ''}>${s}</option></c:forEach></select>
+        <select name="priority"><option value="">All priorities</option>
+            <c:forEach items="${priorities}" var="p"><option value="${p}" ${priorityFilter == p ? 'selected' : ''}>${p}</option></c:forEach></select>
+        <button class="btn btn-outline" type="submit">Filter</button>
+    </form>
+    <a class="btn btn-primary" href="${ctx}/requests/create">+ New request</a>
+</div>
+<section class="card">
+<c:choose><c:when test="${empty items}"><div class="empty">No maintenance requests found.</div></c:when>
+<c:otherwise>
+<div class="table-wrap"><table class="table">
+    <thead><tr><th>#</th><th>Title</th><th>Equipment</th><th>Requester</th><th>Priority</th><th>Status</th><th>Created</th></tr></thead>
+    <tbody>
+    <c:forEach items="${items}" var="r">
+        <tr><td>${r.id}</td><td><a href="${ctx}/requests/view?id=${r.id}"><c:out value="${r.title}"/></a></td>
+            <td><c:out value="${r.equipment.name}"/></td><td><c:out value="${r.requester.fullName}"/></td>
+            <td><span class="badge pr-${r.priority}">${r.priority}</span></td>
+            <td><span class="badge st-${r.status}">${r.status}</span></td><td>${r.createdAtText}</td></tr>
+    </c:forEach>
+    </tbody>
+</table></div>
+</c:otherwise></c:choose>
+<%@ include file="/WEB-INF/views/_pagination.jspf" %>
+</section>
+<%@ include file="/WEB-INF/views/_footer.jspf" %>

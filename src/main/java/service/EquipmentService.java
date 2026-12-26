@@ -1,0 +1,102 @@
+package service;
+
+import entity.Equipment;
+import entity.MaintenanceHistory;
+import enums.EquipmentStatus;
+import java.time.LocalDate;
+import java.util.List;
+import repository.EquipmentRepository;
+import repository.MaintenanceHistoryRepository;
+import repository.UserRepository;
+import util.Db;
+import util.NotFoundException;
+
+public class EquipmentService {
+    private final EquipmentRepository equipment = new EquipmentRepository();
+    private final MaintenanceHistoryRepository history = new MaintenanceHistoryRepository();
+    private final UserRepository users = new UserRepository();
+
+    public List<Equipment> search(String q, EquipmentStatus status) {
+        return Db.read(() -> equipment.search(q, status));
+    }
+
+    public Equipment get(Long id) {
+        Equipment e = Db.read(() -> equipment.findById(id));
+        if (e == null) {
+            throw new NotFoundException("Equipment not found");
+        }
+        return e;
+    }
+
+    public List<MaintenanceHistory> historyOf(Long equipmentId) {
+        return Db.read(() -> history.findByEquipment(equipmentId));
+    }
+
+    private static void validate(String name, String location) {
+        if (name == null || name.trim().length() < 2 || name.length() > 100) {
+            throw new IllegalArgumentException("Equipment name is required (2-100 characters)");
+        }
+        if (location != null && location.length() > 100) {
+            throw new IllegalArgumentException("Location is too long");
+        }
+    }
+
+    public Equipment create(String name, String description, String serial, EquipmentStatus status, String location,
+                            LocalDate purchaseDate, Long actingUserId) {
+        validate(name, location);
+        return Db.tx(() -> {
+            String s = (serial == null || serial.isBlank()) ? null : serial.trim();
+            if (s != null && equipment.serialExists(s, null)) {
+                throw new IllegalArgumentException("Serial number already exists");
+            }
+            Equipment e = new Equipment(name.trim(), description, s, status == null ? EquipmentStatus.OPERATIONAL : status,
+                    location);
+            e.setPurchaseDate(purchaseDate);
+            equipment.save(e);
+            history.save(new MaintenanceHistory(e, "Equipment registered", "Initial status " + e.getStatus(), actingUserId));
+            return e;
+        });
+    }
+
+    public Equipment update(Long id, String name, String description, String serial, EquipmentStatus status,
+                            String location, LocalDate purchaseDate, Long actingUserId) {
+        validate(name, location);
+        return Db.tx(() -> {
+            Equipment e = equipment.findById(id);
+            if (e == null) {
+                throw new NotFoundException("Equipment not found");
+            }
+            String s = (serial == null || serial.isBlank()) ? null : serial.trim();
+            if (s != null && equipment.serialExists(s, id)) {
+                throw new IllegalArgumentException("Serial number already exists");
+            }
+            EquipmentStatus old = e.getStatus();
+            e.setName(name.trim());
+            e.setDescription(description);
+            e.setSerialNumber(s);
+            e.setLocation(location);
+            e.setPurchaseDate(purchaseDate);
+            if (status != null && status != old) {
+                e.setStatus(status);
+                history.save(new MaintenanceHistory(e, "Status changed", old + " -> " + status, actingUserId));
+            }
+            return e;
+        });
+    }
+
+    /** Deletes equipment only if no maintenance request references it. */
+    public void delete(Long id) {
+        Db.tx(() -> {
+            Equipment e = equipment.findById(id);
+            if (e == null) {
+                throw new NotFoundException("Equipment not found");
+            }
+            if (equipment.countRequests(id) > 0) {
+                throw new IllegalArgumentException(
+                        "This equipment has maintenance requests. Set it to OUT_OF_SERVICE instead of deleting it.");
+            }
+            history.deleteByEquipment(id);
+            equipment.delete(e);
+        });
+    }
+}

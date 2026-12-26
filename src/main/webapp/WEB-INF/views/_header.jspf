@@ -1,0 +1,63 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${pageTitle}"/> · MAINTENIX</title>
+    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=notification-center-20261217">
+    <script src="${ctx}/assets/js/maintenix.js?v=notification-links-20261217" defer></script>
+</head>
+<body>
+<div class="toast-stack" id="toast-stack" role="status" aria-live="polite" aria-relevant="additions text"
+     data-poll-url="${ctx}/notifications/updates" data-notifications-url="${ctx}/notifications"
+     data-context-path="${ctx}" data-user-id="${currentUserId}" data-initial-cursor="${notificationCursor}"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand"><span class="logo" aria-hidden="true">M</span><span>MAINTENIX</span></div>
+        <div class="sidebar-organization">
+            <c:out value="${applicationSettings.organizationName}"/>
+            <c:if test="${not empty applicationSettings.supportEmail}">
+                <small><c:out value="${applicationSettings.supportEmail}"/></small>
+            </c:if>
+        </div>
+        <div class="nav-caption">Workspace</div>
+        <nav aria-label="Main navigation">
+            <a href="${ctx}/dashboard" class="${active == 'dashboard' ? 'active' : ''}">Dashboard</a>
+            <a href="${ctx}/requests" class="${active == 'requests' ? 'active' : ''}">${roleName == 'EMPLOYEE' ? 'My requests' : 'Requests'}</a>
+            <c:if test="${roleName != 'EMPLOYEE'}">
+                <a href="${ctx}/interventions" class="${active == 'interventions' ? 'active' : ''}">Interventions</a>
+                <a href="${ctx}/equipment" class="${active == 'equipment' ? 'active' : ''}">Equipment</a>
+            </c:if>
+            <c:if test="${roleName == 'ADMIN' || roleName == 'MANAGER'}">
+                <a href="${ctx}/technicians" class="${active == 'technicians' ? 'active' : ''}">Technicians</a>
+                <a href="${ctx}/reports" class="${active == 'reports' ? 'active' : ''}">Reports</a>
+            </c:if>
+            <c:if test="${roleName == 'ADMIN'}">
+                <a href="${ctx}/users" class="${active == 'users' ? 'active' : ''}">Users</a>
+                <a href="${ctx}/settings" class="${active == 'settings' ? 'active' : ''}">Settings</a>
+            </c:if>
+            <a href="${ctx}/notifications" class="${active == 'notifications' ? 'active' : ''}">Notifications
+                <span class="pill" data-notification-count aria-label="${unreadCount} unread notifications"<c:if test="${unreadCount == 0}"> hidden</c:if>><c:out value="${unreadCount}"/></span></a>
+        </nav>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <button class="menu-btn" type="button" data-toggle-sidebar aria-label="Toggle navigation">&#9776;</button>
+            <h1><c:out value="${pageTitle}"/></h1>
+            <div class="user">
+                <div class="user-meta">
+                    <span class="user-name"><c:out value="${fullName}"/></span>
+                    <small class="badge role-${roleName}">${roleName}</small>
+                </div>
+                <form method="post" action="${ctx}/logout">
+                    <input type="hidden" name="_csrf" value="${csrf}">
+                    <button class="btn btn-outline btn-sm" type="submit">Logout</button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+            <c:if test="${not empty flash_success}"><div class="alert alert-success" data-toast-kind="success" role="status"><c:out value="${flash_success}"/></div></c:if>
+            <c:if test="${not empty flash_error}"><div class="alert alert-error" data-toast-kind="error" role="alert"><c:out value="${flash_error}"/></div></c:if>
