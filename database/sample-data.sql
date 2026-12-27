@@ -45,6 +45,18 @@ INSERT INTO maintenance_requests (id, title, description, equipment_id, requeste
  (7,'Broken lamp','Desk lamp flickers.',3,5,'LOW','REJECTED',NULL,0,CURRENT_TIMESTAMP + INTERVAL '7 days'),
  (8,'Server room fan noise','Fan noise louder than usual.',2,6,'MEDIUM','CANCELLED',NULL,0,CURRENT_TIMESTAMP + INTERVAL '72 hours');
 
+-- Keep seeded intervention starts after their request creation timestamps.
+UPDATE maintenance_requests
+SET created_at = CASE id
+        WHEN 5 THEN CURRENT_TIMESTAMP - INTERVAL '2 days'
+        WHEN 6 THEN CURRENT_TIMESTAMP - INTERVAL '6 days'
+    END,
+    sla_due_at = CASE id
+        WHEN 5 THEN CURRENT_TIMESTAMP - INTERVAL '1 day'
+        WHEN 6 THEN CURRENT_TIMESTAMP - INTERVAL '3 days'
+    END
+WHERE id IN (5, 6);
+
 INSERT INTO interventions (id, maintenance_request_id, technician_id, assigned_by_id, priority, work_performed, progress_percent, notes, scheduled_date, estimated_duration_minutes, planned_end_date, start_date, completion_date, status, version) VALUES
  (1,4,3,2,'CRITICAL',NULL,0,NULL,CURRENT_TIMESTAMP + INTERVAL '1 day',120,CURRENT_TIMESTAMP + INTERVAL '1 day 2 hours',NULL,NULL,'ASSIGNED',0),
  (2,5,4,2,'HIGH',NULL,40,'Checked the intake valve, waiting for a replacement gasket.',CURRENT_TIMESTAMP - INTERVAL '1 day',120,CURRENT_TIMESTAMP - INTERVAL '22 hours',CURRENT_TIMESTAMP - INTERVAL '1 day',NULL,'IN_PROGRESS',0),

@@ -16,6 +16,30 @@ public record ReportFilter(LocalDate fromDate, LocalDate toDate, Long equipmentI
         }
     }
 
+    public LocalDate getFromDate() {
+        return fromDate;
+    }
+
+    public LocalDate getToDate() {
+        return toDate;
+    }
+
+    public Long getEquipmentId() {
+        return equipmentId;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public Long getTechnicianId() {
+        return technicianId;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
     public LocalDateTime startAt() {
         return fromDate.atStartOfDay();
     }

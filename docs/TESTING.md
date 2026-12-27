@@ -14,7 +14,7 @@ database from `database/test-pre-v4-schema.sql`, creates and validates a pre-mig
 applies V4 through V7 in single transactions before running `mvn -Ppostgres-integration verify`. The database and
 backup are retained for inspection; the script never drops or resets them.
 
-The latest successful run used `maintenix_phase1_it_20261227_005533_5728` and passed **15 PostgreSQL integration tests**
+The latest successful run used `maintenix_phase1_it_20261227_010857_3805` and passed **15 PostgreSQL integration tests**
 and **49 unit tests**:
 
 * V4 concurrency constraint and concurrent active-intervention assignment.
@@ -41,3 +41,8 @@ flows. Do not run `schema.sql` or `sample-data.sql` against an existing installa
    Confirm employee access is denied and POST requests without `_csrf` receive HTTP 403.
 
 See `PROJECT_PROGRESS.md` for the latest executed local build, integration, migration, and UI checks.
+
+The latest browser smoke test used the separate local database `maintenix_ui_it_20261227_010300_7421`, not the
+existing `maintenix` database. Admin and manager accessed preventive plans and reports; the technician checklist
+blocked early completion, then allowed completion after both labeled test items were checked. Filtered reports
+returned the labeled test request, and CSV/PDF exports returned HTTP 200.

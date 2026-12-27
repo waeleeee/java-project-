@@ -80,7 +80,7 @@ public class ReportRepository {
                 .append("COALESCE((SELECT SUM(EXTRACT(EPOCH FROM (i.completion_date - i.start_date)) / 60) ")
                 .append("FROM interventions i JOIN cohort c ON c.id = i.maintenance_request_id ")
                 .append("WHERE c.preventive_plan_id IS NULL AND i.status = 'COMPLETED' AND i.start_date IS NOT NULL ")
-                .append("AND i.completion_date IS NOT NULL");
+                .append("AND i.completion_date IS NOT NULL AND i.completion_date >= i.start_date");
         if (filter.technicianId() != null) {
             statement.append(" AND i.technician_id = ?");
         }
@@ -101,7 +101,7 @@ public class ReportRepository {
                 + "FROM interventions i JOIN maintenance_requests r ON r.id = i.maintenance_request_id "
                 + "JOIN equipment e ON e.id = r.equipment_id WHERE i.status = 'COMPLETED' "
                 + "AND r.preventive_plan_id IS NULL AND i.start_date IS NOT NULL "
-                + "AND i.completion_date IS NOT NULL AND ");
+                + "AND i.completion_date IS NOT NULL AND i.completion_date >= i.start_date AND ");
         appendRequestPredicates(sql, filter, false);
         if (filter.technicianId() != null) {
             sql.append(" AND i.technician_id = ?");
@@ -119,7 +119,7 @@ public class ReportRepository {
         StringBuilder sql = new StringBuilder("SELECT AVG(EXTRACT(EPOCH FROM (started.first_start - r.created_at)) / 60) "
                 + "FROM maintenance_requests r JOIN equipment e ON e.id = r.equipment_id "
                 + "JOIN LATERAL (SELECT MIN(i.start_date) AS first_start FROM interventions i "
-                + "WHERE i.maintenance_request_id = r.id");
+                + "WHERE i.maintenance_request_id = r.id AND i.start_date >= r.created_at");
         if (filter.technicianId() != null) {
             sql.append(" AND i.technician_id = ?");
         }
@@ -145,7 +145,8 @@ public class ReportRepository {
                 .append("FILTER (WHERE c.preventive_plan_id IS NULL), 0) ")
                 .append("FROM cohort c JOIN equipment e ON e.id = c.equipment_id ")
                 .append("LEFT JOIN interventions i ON i.maintenance_request_id = c.id ")
-                .append("AND i.status = 'COMPLETED' AND i.start_date IS NOT NULL AND i.completion_date IS NOT NULL");
+                .append("AND i.status = 'COMPLETED' AND i.start_date IS NOT NULL AND i.completion_date IS NOT NULL ")
+                .append("AND i.completion_date >= i.start_date");
         if (filter.technicianId() != null) {
             sql.append(" AND i.technician_id = ?");
         }

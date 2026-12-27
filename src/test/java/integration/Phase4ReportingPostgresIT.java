@@ -53,6 +53,7 @@ class Phase4ReportingPostgresIT {
             planId = insertPlan(connection);
             completedRequestTitle = "Critical \"bearing\" failure " + UUID.randomUUID();
             insertCompletedCorrectiveRequest(connection);
+            insertInvalidDurationCorrectiveRequest(connection);
             insertPreventiveRequest(connection);
             for (int i = 0; i < 28; i++) {
                 insertOpenRequest(connection, "LOW", "Pagination fixture " + i);
@@ -80,6 +81,14 @@ class Phase4ReportingPostgresIT {
         assertEquals(1, report.getEquipmentMetrics().get(0).getFailures());
         assertEquals(1.0, report.getEquipmentMetrics().get(0).getDowntimeHours());
         assertTrue(report.getMetrics().getTechnicianUtilizationPercent() > 0);
+
+        ReportFilter multiDayFilter = new ReportFilter(today.minusDays(1), today, equipmentId,
+                "Reporting Bay", technicianId, null);
+        ReportService.ReportData validTimes = reports.report(multiDayFilter, 1);
+        assertEquals(60.0, validTimes.getMetrics().getMttrMinutes());
+        assertEquals(30.0, validTimes.getMetrics().getResponseMinutes());
+        assertEquals(1.0, validTimes.getMetrics().getDowntimeHours());
+        assertEquals(1.0, validTimes.getEquipmentMetrics().get(0).getDowntimeHours());
 
         StringWriter csv = new StringWriter();
         reports.writeCsv(csv, filter);
@@ -184,6 +193,32 @@ class Phase4ReportingPostgresIT {
                     intervention.executeUpdate();
                 }
                 return requestId;
+            }
+        }
+    }
+
+    private void insertInvalidDurationCorrectiveRequest(Connection connection) throws SQLException {
+        try (PreparedStatement insert = connection.prepareStatement(
+                "INSERT INTO maintenance_requests(title, description, equipment_id, requester_id, priority, status, "
+                        + "created_at, sla_due_at) VALUES ('Invalid timestamp fixture', 'report fixture', ?, ?, "
+                        + "'HIGH', 'COMPLETED', CURRENT_DATE - INTERVAL '1 day' + INTERVAL '12 hours', "
+                        + "CURRENT_DATE - INTERVAL '1 day' + INTERVAL '15 hours') RETURNING id")) {
+            insert.setLong(1, equipmentId);
+            insert.setLong(2, requesterId);
+            try (ResultSet result = insert.executeQuery()) {
+                assertTrue(result.next());
+                long requestId = result.getLong(1);
+                try (PreparedStatement intervention = connection.prepareStatement(
+                        "INSERT INTO interventions(maintenance_request_id, technician_id, assigned_by_id, priority, "
+                                + "scheduled_date, estimated_duration_minutes, start_date, completion_date, status) "
+                                + "VALUES (?, ?, ?, 'HIGH', CURRENT_DATE - INTERVAL '1 day' + INTERVAL '11 hours', "
+                                + "120, CURRENT_DATE - INTERVAL '1 day' + INTERVAL '11 hours', "
+                                + "CURRENT_DATE - INTERVAL '1 day' + INTERVAL '10 hours', 'COMPLETED')")) {
+                    intervention.setLong(1, requestId);
+                    intervention.setLong(2, technicianId);
+                    intervention.setLong(3, managerId);
+                    intervention.executeUpdate();
+                }
             }
         }
     }
