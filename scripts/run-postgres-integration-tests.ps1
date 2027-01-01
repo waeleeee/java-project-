@@ -16,7 +16,7 @@ $databaseUrl = 'jdbc:postgresql://localhost:5432/' + $databaseName
 $psql = 'C:\Program Files\PostgreSQL\17\bin\psql.exe'
 $pgDump = 'C:\Program Files\PostgreSQL\17\bin\pg_dump.exe'
 $pgRestore = 'C:\Program Files\PostgreSQL\17\bin\pg_restore.exe'
-$backupDirectory = Join-Path $env:USERPROFILE 'Documents\MAINTENIX-backups'
+$backupDirectory = Join-Path $projectRoot '.local\backups'
 $backupPath = Join-Path $backupDirectory ($databaseName + '-before-v4.dump')
 
 Write-Output "Using isolated integration database: $databaseName"

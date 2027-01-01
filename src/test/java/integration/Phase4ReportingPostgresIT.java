@@ -145,6 +145,7 @@ class Phase4ReportingPostgresIT {
     void pdfAndXlsxExportsAreStructuredPagedAndUnicodeSafe() throws Exception {
         try (Connection connection = open()) {
             insertInProgressRequest(connection, "In progress sample", "HIGH", 35, true);
+            insertOpenRequest(connection, "LOW", "صيانة المضخة الرئيسية");
             for (int i = 0; i < 65; i++) {
                 insertOpenRequest(connection, "LOW", "Équipement sample " + i + " - courroie de transmission");
             }

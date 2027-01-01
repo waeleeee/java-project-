@@ -1,0 +1,7 @@
+-- Legacy rows inserted between V4 and V5 so the integration tests can check the V5 backfill.
+-- Isolated maintenix_phase1_it_* databases only.
+INSERT INTO roles(name) VALUES ('ADMIN'),('MANAGER'),('TECHNICIAN'),('EMPLOYEE') ON CONFLICT (name) DO NOTHING;
+INSERT INTO users(id,username,email,password,first_name,last_name,role) VALUES (9001,'v5-admin','v5-admin@example.test','test-only','Planning','Admin','ADMIN'),(9002,'v5-manager','v5-manager@example.test','test-only','Planning','Manager','MANAGER'),(9003,'v5-tech','v5-tech@example.test','test-only','Legacy','Technician','TECHNICIAN'),(9004,'v5-requester','v5-requester@example.test','test-only','Legacy','Requester','EMPLOYEE');
+INSERT INTO equipment(id,name,status,location) VALUES (9001,'V5 overlap fixture','OPERATIONAL','Integration test');
+INSERT INTO maintenance_requests(id,title,description,equipment_id,requester_id,priority,status,assigned_technician_id,version,created_at,updated_at) VALUES (9001,'V5 legacy critical','Legacy overlap fixture',9001,9004,'CRITICAL','ASSIGNED',9003,0,CURRENT_TIMESTAMP - INTERVAL '2 days',CURRENT_TIMESTAMP),(9002,'V5 legacy high','Legacy overlap fixture',9001,9004,'HIGH','ASSIGNED',9003,0,CURRENT_TIMESTAMP - INTERVAL '2 days',CURRENT_TIMESTAMP);
+INSERT INTO interventions(id,maintenance_request_id,technician_id,assigned_by_id,priority,scheduled_date,status,version) VALUES (9001,9001,9003,9002,'CRITICAL',CURRENT_TIMESTAMP + INTERVAL '2 days','ASSIGNED',0),(9002,9002,9003,9002,'HIGH',CURRENT_TIMESTAMP + INTERVAL '2 days 1 hour','ASSIGNED',0);
