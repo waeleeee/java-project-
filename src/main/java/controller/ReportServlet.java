@@ -36,20 +36,20 @@ public class ReportServlet extends BaseServlet {
             if (path.equals("/export.csv")) {
                 resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
                 resp.setContentType("text/csv; charset=UTF-8");
-                resp.setHeader("Content-Disposition", "attachment; filename=\"maintenix-report.csv\"");
+                resp.setHeader("Content-Disposition", attachment(filter, "csv"));
                 resp.getWriter().write('\ufeff');
                 reports.writeCsv(resp.getWriter(), filter);
                 return;
             }
             if (path.equals("/export.pdf")) {
                 resp.setContentType("application/pdf");
-                resp.setHeader("Content-Disposition", "attachment; filename=\"maintenix-report.pdf\"");
+                resp.setHeader("Content-Disposition", attachment(filter, "pdf"));
                 reports.writePdf(resp.getOutputStream(), filter);
                 return;
             }
             if (path.equals("/export.xlsx")) {
                 resp.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-                resp.setHeader("Content-Disposition", "attachment; filename=\"maintenix-report.xlsx\"");
+                resp.setHeader("Content-Disposition", attachment(filter, "xlsx"));
                 reports.writeXlsx(resp.getOutputStream(), filter);
                 return;
             }
@@ -76,6 +76,11 @@ public class ReportServlet extends BaseServlet {
         req.setAttribute("pdfUrl", req.getContextPath() + "/reports/export.pdf?" + query);
         req.setAttribute("xlsxUrl", req.getContextPath() + "/reports/export.xlsx?" + query);
         render(req, resp, "reports", "Maintenance reports", "reports");
+    }
+
+    private static String attachment(ReportFilter filter, String extension) {
+        return "attachment; filename=\"maintenix-report-" + filter.fromDate() + "-to-" + filter.toDate() + "." + extension
+                + "\"";
     }
 
     private ReportFilter reportFilter(HttpServletRequest req) {

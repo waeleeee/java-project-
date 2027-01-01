@@ -3,7 +3,6 @@ package service;
 import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
-import entity.MaintenanceRequest;
 import java.awt.Color;
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,38 +16,41 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
+import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
 import repository.ReportRepository;
 
 final class ReportPdfExporter {
     private static final float PAGE_WIDTH = PDRectangle.A4.getHeight();
     private static final float PAGE_HEIGHT = PDRectangle.A4.getWidth();
     private static final PDRectangle LANDSCAPE_A4 = new PDRectangle(PAGE_WIDTH, PAGE_HEIGHT);
-    private static final float MARGIN = 32;
+    private static final float MARGIN = 36;
     private static final float CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
-    private static final float BOTTOM = 34;
-    private static final Color NAVY = new Color(28, 48, 75);
-    private static final Color BLUE = new Color(56, 112, 170);
-    private static final Color TEAL = new Color(48, 143, 144);
-    private static final Color PALE_BLUE = new Color(232, 240, 248);
-    private static final Color PALE_GRAY = new Color(246, 248, 250);
-    private static final Color BORDER = new Color(196, 207, 218);
-    private static final Color TEXT = new Color(38, 48, 59);
-    private static final Color MUTED = new Color(94, 108, 123);
-    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT);
-    private static final float BODY_SIZE = 8;
-    private static final float BODY_LEADING = 10;
+    private static final float BOTTOM = 44;
+    private static final Color INK = new Color(0x14181b);
+    private static final Color TEXT = new Color(0x2f383f);
+    private static final Color MUTED = new Color(0x5d6870);
+    private static final Color LINE = new Color(0xd3d8dc);
+    private static final Color SOFT = new Color(0xf1f3f4);
+    private static final Color PAST = new Color(0xaab2b9);
+    private static final Color SIGNAL = new Color(0xff5a1f);
+    private static final Color GOOD = new Color(0x1f7a4d);
+    private static final Color BAD = new Color(0xb3232a);
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH);
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
+    private static final List<String> PRIORITIES = List.of("low", "medium", "high", "critical");
+    private static final float BODY_SIZE = 8.5f;
+    private static final float BODY_LEADING = 11;
 
     private final PDDocument document;
     private final PDType0Font font;
     private PDPageContentStream content;
     private float y;
-    private String organizationName;
+    private String runningTitle;
     private String tableTitle;
     private String[] tableHeaders;
     private float[] columnWidths;
     private boolean[] rightAligned;
     private boolean tableHasRows;
-    private int rowNumber;
 
     ReportPdfExporter(PDDocument document) throws IOException {
         this.document = document;
@@ -63,27 +65,42 @@ final class ReportPdfExporter {
 
     void writeOverview(ReportExportMetadata metadata, ReportFilter filter, ReportService.ReportData report)
             throws IOException {
-        organizationName = metadata.organizationName();
-        newPage("Summary");
+        String period = DATE.format(filter.fromDate()) + " to " + DATE.format(filter.toDate());
+        runningTitle = metadata.organizationName() + "    " + period;
+        closePage();
+        PDPage page = new PDPage(LANDSCAPE_A4);
+        document.addPage(page);
+        content = new PDPageContentStream(document, page);
 
-        drawText("Period: " + filter.fromDate() + " to " + filter.toDate(),
-                MARGIN, y, 9, TEXT, Alignment.LEFT, CONTENT_WIDTH * 0.62f);
-        drawText("Generated: " + DATE_TIME.format(metadata.generatedAt()),
-                MARGIN + CONTENT_WIDTH * 0.62f, y, 9, TEXT, Alignment.RIGHT, CONTENT_WIDTH * 0.38f);
-        y -= 15;
-        drawText("Equipment: " + metadata.equipmentName()
-                        + "    Location: " + metadata.location(),
-                MARGIN, y, 8, TEXT, Alignment.AUTO, CONTENT_WIDTH);
-        y -= 13;
-        drawText("Technician: " + metadata.technicianName()
-                        + "    Priority: " + metadata.priorityName(),
-                MARGIN, y, 8, TEXT, Alignment.AUTO, CONTENT_WIDTH);
-        y -= 21;
+        fill(INK, 0, PAGE_HEIGHT - 104, PAGE_WIDTH, 104);
+        drawMark(MARGIN, PAGE_HEIGHT - 78, 48, Color.WHITE, INK);
+        bold("Maintenance report", MARGIN + 66, PAGE_HEIGHT - 52, 25, Color.WHITE, Alignment.LEFT, 380);
+        drawText(ellipsize(metadata.organizationName(), 380, 11), MARGIN + 66, PAGE_HEIGHT - 72, 11, PAST,
+                Alignment.LEFT, 380);
+        bold(period, PAGE_WIDTH - MARGIN - 300, PAGE_HEIGHT - 50, 13, Color.WHITE, Alignment.RIGHT, 300);
+        drawText("Created " + DATE_TIME.format(metadata.generatedAt()), PAGE_WIDTH - MARGIN - 300, PAGE_HEIGHT - 72,
+                9, PAST, Alignment.RIGHT, 300);
 
-        drawText("Key performance indicators", MARGIN, y, 11, NAVY, Alignment.LEFT, CONTENT_WIDTH);
+        y = PAGE_HEIGHT - 124;
+        String[][] filters = {{"Machine", metadata.equipmentName()}, {"Location", metadata.location()},
+                {"Technician", metadata.technicianName()}, {"Priority", metadata.priorityName()}};
+        for (int i = 0; i < filters.length; i++) {
+            float x = MARGIN + i * CONTENT_WIDTH / 4;
+            drawText(filters[i][0] + ":  " + ellipsize(filters[i][1], 130, 9), x, y, 9, MUTED, Alignment.LEFT, 180);
+        }
+
+        y -= 30;
+        bold("What stands out", MARGIN, y, 13, INK, Alignment.LEFT, CONTENT_WIDTH);
+        y -= 18;
+        for (String finding : ReportFindings.of(report.getMetrics(), report.getPreviousMetrics(),
+                report.getEquipmentMetrics())) {
+            fill(SIGNAL, MARGIN, y + 1.5f, 5, 5);
+            drawText(ellipsize(finding, CONTENT_WIDTH - 20, 10.5f), MARGIN + 14, y, 10.5f, TEXT, Alignment.LEFT,
+                    CONTENT_WIDTH - 20);
+            y -= 16;
+        }
         y -= 10;
-        drawKpiCards(report.getMetrics(), report.getPreviousMetrics());
-        y -= 10;
+        drawKpis(report.getMetrics(), report.getPreviousMetrics());
         drawCharts(report.getMetrics(), report.getPreviousMetrics(), report.getEquipmentMetrics());
     }
 
@@ -103,8 +120,12 @@ final class ReportPdfExporter {
         columnWidths = widths.clone();
         rightAligned = rightColumns.clone();
         tableHasRows = false;
-        rowNumber = 0;
-        newPage(title);
+        if (y < BOTTOM + 150 || document.getNumberOfPages() < 2) {
+            newPage();
+        } else {
+            y -= 34;
+        }
+        drawTitle(title);
         drawTableHeader();
     }
 
@@ -118,38 +139,30 @@ final class ReportPdfExporter {
         List<List<String>> wrapped = new ArrayList<>(values.length);
         int maxLines = 1;
         for (int i = 0; i < values.length; i++) {
-            List<String> lines = wrap(values[i], columnWidths[i] - 9, BODY_SIZE);
+            List<String> lines = wrap(values[i], columnWidths[i] - 12 - signWidth(tableHeaders[i]), BODY_SIZE);
             wrapped.add(lines);
             maxLines = Math.max(maxLines, lines.size());
         }
-        float rowHeight = maxLines * BODY_LEADING + 7;
+        float rowHeight = maxLines * BODY_LEADING + 9;
         if (y - rowHeight < BOTTOM) {
-            newPage(tableTitle + " (continued)");
+            newPage();
+            drawTitle(tableTitle + ", continued");
             drawTableHeader();
         }
 
         float x = MARGIN;
-        float rowTop = y;
         for (int i = 0; i < values.length; i++) {
-            float cellHeight = rowHeight;
-            content.setNonStrokingColor(rowNumber % 2 == 0 ? Color.WHITE : PALE_GRAY);
-            content.addRect(x, rowTop - cellHeight, columnWidths[i], cellHeight);
-            content.fill();
-            content.setStrokingColor(BORDER);
-            content.setLineWidth(0.45f);
-            content.addRect(x, rowTop - cellHeight, columnWidths[i], cellHeight);
-            content.stroke();
-
-            float baseline = rowTop - 12;
+            float baseline = y - 13;
+            float indent = drawSign(tableHeaders[i], values[i], x, baseline);
             for (String line : wrapped.get(i)) {
-                drawText(line, x + 4, baseline, BODY_SIZE, TEXT,
-                        rightAligned[i] ? Alignment.RIGHT : Alignment.AUTO, columnWidths[i] - 8);
+                drawText(line, x + indent, baseline, BODY_SIZE, i == keyColumn() ? INK : TEXT,
+                        rightAligned[i] ? Alignment.RIGHT : Alignment.AUTO, columnWidths[i] - 12 - indent);
                 baseline -= BODY_LEADING;
             }
             x += columnWidths[i];
         }
+        rule(LINE, 0.5f, MARGIN, y - rowHeight, x - MARGIN);
         y -= rowHeight;
-        rowNumber++;
         tableHasRows = true;
     }
 
@@ -174,171 +187,203 @@ final class ReportPdfExporter {
             PDPage page = document.getPage(pageIndex);
             try (PDPageContentStream footer = new PDPageContentStream(document, page,
                     PDPageContentStream.AppendMode.APPEND, true, true)) {
+                drawText(footer, pageIndex == 0 ? "Each figure is compared with the period of the same length just before." : runningTitle,
+                        MARGIN, 22, 8, MUTED, Alignment.LEFT, 400);
                 drawText(footer, "Page " + (pageIndex + 1) + " of " + pageCount,
-                        PAGE_WIDTH - MARGIN - 100, 18, 8, MUTED, Alignment.RIGHT, 100);
+                        PAGE_WIDTH - MARGIN - 100, 22, 8, MUTED, Alignment.RIGHT, 100);
             }
         }
     }
 
-    private void drawKpiCards(ReportKpis.Metrics current, ReportKpis.Metrics previous) throws IOException {
-        float gap = 8;
-        float cardWidth = (CONTENT_WIDTH - gap * 3) / 4;
-        float cardHeight = 57;
-        List<KpiCard> cards = List.of(
-                new KpiCard("Backlog", current.getBacklog(), previous.getBacklog(), "requests"),
-                new KpiCard("MTTR", current.getMttrMinutes(), previous.getMttrMinutes(), "minutes"),
-                new KpiCard("Response time", current.getResponseMinutes(), previous.getResponseMinutes(), "minutes"),
-                new KpiCard("SLA compliance", current.getSlaCompliancePercent(),
-                        previous.getSlaCompliancePercent(), "%"),
-                new KpiCard("Preventive requests", current.getPreventiveRatioPercent(),
-                        previous.getPreventiveRatioPercent(), "%"),
-                new KpiCard("Corrective failures", current.getFailures(), previous.getFailures(), "requests"),
-                new KpiCard("Downtime", current.getDowntimeHours(), previous.getDowntimeHours(), "hours"),
-                new KpiCard("Technician utilization", current.getTechnicianUtilizationPercent(),
-                        previous.getTechnicianUtilizationPercent(), "%"));
-
-        for (int index = 0; index < cards.size(); index++) {
-            int row = index / 4;
-            int column = index % 4;
-            float x = MARGIN + column * (cardWidth + gap);
-            float top = y - row * (cardHeight + gap);
-            content.setNonStrokingColor(row == 0 ? PALE_BLUE : PALE_GRAY);
-            content.addRect(x, top - cardHeight, cardWidth, cardHeight);
-            content.fill();
-            content.setStrokingColor(BORDER);
-            content.setLineWidth(0.6f);
-            content.addRect(x, top - cardHeight, cardWidth, cardHeight);
-            content.stroke();
-            KpiCard card = cards.get(index);
-            drawText(card.label(), x + 7, top - 13, 8, NAVY, Alignment.LEFT, cardWidth - 14);
-            drawText(displayWithUnit(card.current(), card.unit()),
-                    x + 7, top - 28, 11, TEXT, Alignment.LEFT, cardWidth - 14);
-            drawText("Previous: " + displayWithUnit(card.previous(), card.unit()),
-                    x + 7, top - 41, 7, MUTED, Alignment.LEFT, cardWidth - 14);
-            drawText(trend(card.current(), card.previous()),
-                    x + 7, top - 52, 7, BLUE, Alignment.LEFT, cardWidth - 14);
+    private void drawKpis(ReportKpis.Metrics now, ReportKpis.Metrics before) throws IOException {
+        List<Kpi> kpis = List.of(
+                new Kpi("Open requests", (double) now.getBacklog(), (double) before.getBacklog(), "", -1),
+                new Kpi("Average repair time", now.getMttrMinutes(), before.getMttrMinutes(), "min", -1),
+                new Kpi("Average response time", now.getResponseMinutes(), before.getResponseMinutes(), "min", -1),
+                new Kpi("Deadlines met", now.getSlaCompliancePercent(), before.getSlaCompliancePercent(), "%", 1),
+                new Kpi("Breakdowns", (double) now.getFailures(), (double) before.getFailures(), "", -1),
+                new Kpi("Downtime", now.getDowntimeHours(), before.getDowntimeHours(), "h", -1),
+                new Kpi("Preventive share", now.getPreventiveRatioPercent(), before.getPreventiveRatioPercent(), "%", 1),
+                new Kpi("Technician utilization", now.getTechnicianUtilizationPercent(),
+                        before.getTechnicianUtilizationPercent(), "%", 0));
+        float width = CONTENT_WIDTH / 4;
+        float height = 64;
+        for (int i = 0; i < kpis.size(); i++) {
+            Kpi kpi = kpis.get(i);
+            float x = MARGIN + i % 4 * width;
+            float top = y - i / 4 * height;
+            rule(i < 4 ? INK : LINE, i < 4 ? 1.2f : 0.6f, x, top, width);
+            drawText(kpi.label(), x, top - 15, 8.5f, MUTED, Alignment.LEFT, width);
+            bold(display(kpi.now(), kpi.unit()), x, top - 37, 19, ReportFindings.known(kpi.now()) ? INK : MUTED,
+                    Alignment.LEFT, width);
+            drawChange(kpi, x, top - 52, width);
         }
-        y -= cardHeight * 2 + gap + 2;
+        y -= height * 2 + 12;
     }
 
-    private void drawCharts(ReportKpis.Metrics current, ReportKpis.Metrics previous,
+    private void drawChange(Kpi kpi, float x, float baseline, float width) throws IOException {
+        if (!ReportFindings.known(kpi.before())) {
+            drawText("No data for the period before", x, baseline, 8, MUTED, Alignment.LEFT, width);
+            return;
+        }
+        String before = "before: " + display(kpi.before(), kpi.unit());
+        int direction = ReportFindings.known(kpi.now()) ? Double.compare(kpi.now(), kpi.before()) : 0;
+        if (direction == 0) {
+            drawText(ReportFindings.known(kpi.now()) ? "Same as before" : before, x, baseline, 8, MUTED, Alignment.LEFT, width);
+            return;
+        }
+        Color color = kpi.better() == 0 ? MUTED : direction == kpi.better() ? GOOD : BAD;
+        content.setNonStrokingColor(color);
+        content.moveTo(x, baseline + (direction > 0 ? 0 : 5.5f));
+        content.lineTo(x + 6, baseline + (direction > 0 ? 0 : 5.5f));
+        content.lineTo(x + 3, baseline + (direction > 0 ? 5.5f : 0));
+        content.fill();
+        drawText((direction > 0 ? "Up" : "Down") + ", " + before, x + 10, baseline, 8, color, Alignment.LEFT, width);
+    }
+
+    private void drawCharts(ReportKpis.Metrics now, ReportKpis.Metrics before,
                             List<ReportRepository.EquipmentAggregate> equipment) throws IOException {
-        float gap = 12;
-        float panelWidth = (CONTENT_WIDTH - gap) / 2;
-        float panelHeight = 111;
+        float gap = 36;
+        float width = (CONTENT_WIDTH - gap) / 2;
         float top = y;
-        drawPanel(MARGIN, top, panelWidth, panelHeight);
-        drawPanel(MARGIN + panelWidth + gap, top, panelWidth, panelHeight);
-        drawText("Period comparison", MARGIN + 8, top - 14, 9, NAVY, Alignment.LEFT, panelWidth - 16);
-        content.setNonStrokingColor(BLUE);
-        content.addRect(MARGIN + 8, top - 30, 8, 4);
-        content.fill();
-        drawText("Current", MARGIN + 20, top - 27, 7, MUTED, Alignment.LEFT, 40);
-        content.setNonStrokingColor(TEAL);
-        content.addRect(MARGIN + 65, top - 30, 8, 4);
-        content.fill();
-        drawText("Previous", MARGIN + 77, top - 27, 7, MUTED, Alignment.LEFT, 50);
-
-        String[] labels = {"SLA compliance", "Preventive requests", "Technician utilization"};
-        Double[] currentValues = {current.getSlaCompliancePercent(), current.getPreventiveRatioPercent(),
-                current.getTechnicianUtilizationPercent()};
-        Double[] previousValues = {previous.getSlaCompliancePercent(), previous.getPreventiveRatioPercent(),
-                previous.getTechnicianUtilizationPercent()};
-        float labelWidth = 112;
-        float barWidth = panelWidth - labelWidth - 40;
+        rule(INK, 1.2f, MARGIN, top, width);
+        bold("Compared with the period before", MARGIN, top - 18, 11, INK, Alignment.LEFT, width);
+        fill(INK, MARGIN + width - 92, top - 18, 7, 7);
+        drawText("Now", MARGIN + width - 82, top - 17.5f, 8, MUTED, Alignment.LEFT, 30);
+        fill(PAST, MARGIN + width - 48, top - 18, 7, 7);
+        drawText("Before", MARGIN + width - 38, top - 17.5f, 8, MUTED, Alignment.LEFT, 38);
+        String[] labels = {"Deadlines met", "Preventive share", "Technician utilization"};
+        Double[][] values = {{now.getSlaCompliancePercent(), before.getSlaCompliancePercent()},
+                {now.getPreventiveRatioPercent(), before.getPreventiveRatioPercent()},
+                {now.getTechnicianUtilizationPercent(), before.getTechnicianUtilizationPercent()}};
         for (int i = 0; i < labels.length; i++) {
-            float rowTop = top - 40 - i * 20;
-            drawText(labels[i], MARGIN + 8, rowTop, 7, TEXT, Alignment.LEFT, labelWidth - 10);
-            drawBar(MARGIN + labelWidth, rowTop - 1, barWidth, currentValues[i], BLUE);
-            drawBar(MARGIN + labelWidth, rowTop - 9, barWidth, previousValues[i], TEAL);
-            drawText(chartValue(currentValues[i]), MARGIN + labelWidth + barWidth + 4, rowTop - 1,
-                    6.5f, MUTED, Alignment.LEFT, 30);
+            float rowTop = top - 36 - i * 30;
+            drawText(labels[i], MARGIN, rowTop - 11, 8.5f, TEXT, Alignment.LEFT, 110);
+            drawBar(MARGIN + 112, rowTop - 9, width - 152, values[i][0], INK);
+            drawBar(MARGIN + 112, rowTop - 20, width - 152, values[i][1], PAST);
         }
 
-        float secondX = MARGIN + panelWidth + gap;
-        drawText("Corrective failures by equipment", secondX + 8, top - 14, 9, NAVY,
-                Alignment.LEFT, panelWidth - 16);
-        List<ReportRepository.EquipmentAggregate> topEquipment = equipment.stream().limit(5).toList();
-        long maxFailures = topEquipment.stream().mapToLong(ReportRepository.EquipmentAggregate::getFailures)
-                .max().orElse(0);
-        if (topEquipment.isEmpty() || maxFailures == 0) {
-            drawText("No data", secondX + 8, top - 43, 8, MUTED, Alignment.LEFT, panelWidth - 16);
-        } else {
-            float chartLabelWidth = 116;
-            float chartBarWidth = panelWidth - chartLabelWidth - 35;
-            for (int i = 0; i < topEquipment.size(); i++) {
-                ReportRepository.EquipmentAggregate row = topEquipment.get(i);
-                float rowTop = top - 32 - i * 15;
-                drawText(ellipsize(row.getName(), chartLabelWidth - 8, 7),
-                        secondX + 8, rowTop, 7, TEXT, Alignment.AUTO, chartLabelWidth - 8);
-                float width = chartBarWidth * row.getFailures() / maxFailures;
-                content.setNonStrokingColor(BLUE);
-                content.addRect(secondX + chartLabelWidth, rowTop - 6, width, 6);
-                content.fill();
-                drawText(Long.toString(row.getFailures()), secondX + chartLabelWidth + chartBarWidth + 3,
-                        rowTop, 7, MUTED, Alignment.LEFT, 25);
-            }
+        float x = MARGIN + width + gap;
+        rule(INK, 1.2f, x, top, width);
+        bold("Breakdowns by machine", x, top - 18, 11, INK, Alignment.LEFT, width);
+        List<ReportRepository.EquipmentAggregate> worst = equipment.stream().filter(e -> e.getFailures() > 0)
+                .sorted(ReportFindings.WORST_LAST.reversed())
+                .limit(5).toList();
+        if (worst.isEmpty()) {
+            drawText("No breakdown was reported in this period.", x, top - 44, 9, MUTED, Alignment.LEFT, width);
         }
-        y = top - panelHeight - 5;
+        for (int i = 0; i < worst.size(); i++) {
+            float baseline = top - 42 - i * 18;
+            float bar = (width - 176) * worst.get(i).getFailures() / worst.get(0).getFailures();
+            drawText(ellipsize(worst.get(i).getName(), 142, 8.5f), x, baseline, 8.5f, TEXT, Alignment.LEFT, 142);
+            fill(i == 0 ? SIGNAL : INK, x + 150, baseline - 2, bar, 9);
+            drawText(Long.toString(worst.get(i).getFailures()), x + 155 + bar, baseline, 8.5f, INK, Alignment.LEFT, 20);
+        }
+        y = top - 126;
     }
 
-    private void drawBar(float x, float baseline, float maxWidth, Double value, Color color) throws IOException {
-        if (value == null || !Double.isFinite(value)) {
-            drawText("No data", x, baseline, 6.5f, MUTED, Alignment.LEFT, maxWidth);
+    private void drawBar(float x, float bottom, float maxWidth, Double value, Color color) throws IOException {
+        if (!ReportFindings.known(value)) {
+            drawText("No data", x, bottom + 1.5f, 8, MUTED, Alignment.LEFT, maxWidth);
             return;
         }
         float width = maxWidth * (float) Math.max(0, Math.min(100, value)) / 100f;
-        content.setNonStrokingColor(color);
-        content.addRect(x, baseline - 4, width, 4);
-        content.fill();
+        fill(SOFT, x, bottom, maxWidth, 9);
+        fill(color, x, bottom, width, 9);
+        drawText(ReportFindings.number(value) + "%", x + maxWidth + 5, bottom + 1.5f, 8, MUTED, Alignment.LEFT, 35);
+    }
+
+    private void drawTitle(String title) throws IOException {
+        bold(title, MARGIN, y, 17, INK, Alignment.LEFT, CONTENT_WIDTH);
+        y -= 16;
     }
 
     private void drawTableHeader() throws IOException {
-        float rowHeight = 23;
         float x = MARGIN;
         for (int i = 0; i < tableHeaders.length; i++) {
-            content.setNonStrokingColor(NAVY);
-            content.addRect(x, y - rowHeight, columnWidths[i], rowHeight);
-            content.fill();
-            content.setStrokingColor(Color.WHITE);
-            content.setLineWidth(0.5f);
-            content.addRect(x, y - rowHeight, columnWidths[i], rowHeight);
-            content.stroke();
-            drawText(tableHeaders[i], x + 4, y - 15, 7.5f, Color.WHITE,
-                    rightAligned[i] ? Alignment.RIGHT : Alignment.LEFT, columnWidths[i] - 8);
+            bold(tableHeaders[i], x, y - 12, 8, MUTED, rightAligned[i] ? Alignment.RIGHT : Alignment.LEFT,
+                    columnWidths[i] - 12);
             x += columnWidths[i];
         }
-        y -= rowHeight;
+        y -= 19;
+        rule(INK, 1.2f, MARGIN, y, x - MARGIN);
     }
 
-    private void drawPanel(float x, float top, float width, float height) throws IOException {
-        content.setNonStrokingColor(PALE_GRAY);
-        content.addRect(x, top - height, width, height);
+    /** The column that names the row: the first one that is not a number. */
+    private int keyColumn() {
+        return rightAligned[0] && rightAligned.length > 1 ? 1 : 0;
+    }
+
+    private static float signWidth(String header) {
+        return "Priority".equals(header) ? 17 : "Status".equals(header) ? 10 : 0;
+    }
+
+    /** Same signs as in the application: signal bars for the priority, a dot for the status. */
+    private float drawSign(String header, String value, float x, float baseline) throws IOException {
+        int level = value == null ? -1 : PRIORITIES.indexOf(value.toLowerCase(Locale.ROOT));
+        if ("Priority".equals(header) && level >= 0) {
+            for (int i = 0; i < 4; i++) {
+                fill(i > level ? LINE : level == 3 ? BAD : INK, x + i * 3.2f, baseline - 0.5f, 2.2f, 3 + i * 1.7f);
+            }
+        } else if ("Status".equals(header) && value != null && !value.isBlank()) {
+            content.setNonStrokingColor("In progress".equals(value) ? SIGNAL : "Completed".equals(value) ? GOOD
+                    : "Rejected".equals(value) ? BAD : PAST);
+            circle(x + 2.6f, baseline + 2.8f, 2.6f);
+            content.fill();
+        }
+        return signWidth(header);
+    }
+
+    /** The MAINTENIX mark: an M built from two levers around one pivot. */
+    private void drawMark(float x, float bottom, float size, Color color, Color ground) throws IOException {
+        float unit = size / 32;
+        content.setStrokingColor(color);
+        content.setLineWidth(5 * unit);
+        content.setLineJoinStyle(0);
+        content.moveTo(x + 5 * unit, bottom + 5 * unit);
+        content.lineTo(x + 5 * unit, bottom + 25.5f * unit);
+        content.lineTo(x + 16 * unit, bottom + 14.5f * unit);
+        content.lineTo(x + 27 * unit, bottom + 25.5f * unit);
+        content.lineTo(x + 27 * unit, bottom + 5 * unit);
+        content.stroke();
+        content.setNonStrokingColor(SIGNAL);
+        content.setStrokingColor(ground);
+        content.setLineWidth(1.8f * unit);
+        circle(x + 16 * unit, bottom + 14.5f * unit, 4.6f * unit);
+        content.fillAndStroke();
+    }
+
+    private void circle(float x, float centre, float radius) throws IOException {
+        float k = radius * 0.5523f;
+        content.moveTo(x - radius, centre);
+        content.curveTo(x - radius, centre + k, x - k, centre + radius, x, centre + radius);
+        content.curveTo(x + k, centre + radius, x + radius, centre + k, x + radius, centre);
+        content.curveTo(x + radius, centre - k, x + k, centre - radius, x, centre - radius);
+        content.curveTo(x - k, centre - radius, x - radius, centre - k, x - radius, centre);
+        content.closePath();
+    }
+
+    private void fill(Color color, float x, float bottom, float width, float height) throws IOException {
+        content.setNonStrokingColor(color);
+        content.addRect(x, bottom, width, height);
         content.fill();
-        content.setStrokingColor(BORDER);
-        content.setLineWidth(0.6f);
-        content.addRect(x, top - height, width, height);
+    }
+
+    private void rule(Color color, float thickness, float x, float at, float width) throws IOException {
+        content.setStrokingColor(color);
+        content.setLineWidth(thickness);
+        content.moveTo(x, at);
+        content.lineTo(x + width, at);
         content.stroke();
     }
 
-    private void newPage(String section) throws IOException {
+    private void newPage() throws IOException {
         closePage();
         PDPage page = new PDPage(LANDSCAPE_A4);
         document.addPage(page);
         content = new PDPageContentStream(document, page);
-        y = PAGE_HEIGHT - 27;
-        drawText(organizationName == null ? "MAINTENIX" : organizationName,
-                MARGIN, y, 14, NAVY, Alignment.AUTO, CONTENT_WIDTH * 0.62f);
-        drawText("Maintenance report", MARGIN + CONTENT_WIDTH * 0.64f,
-                y, 12, NAVY, Alignment.RIGHT, CONTENT_WIDTH * 0.36f);
-        y -= 15;
-        drawText(section, MARGIN, y, 8, MUTED, Alignment.LEFT, CONTENT_WIDTH);
-        content.setStrokingColor(BORDER);
-        content.setLineWidth(0.8f);
-        content.moveTo(MARGIN, y - 7);
-        content.lineTo(PAGE_WIDTH - MARGIN, y - 7);
-        content.stroke();
-        y -= 20;
+        drawMark(PAGE_WIDTH - MARGIN - 20, PAGE_HEIGHT - 48, 20, INK, Color.WHITE);
+        y = PAGE_HEIGHT - 46;
     }
 
     private void closePage() throws IOException {
@@ -346,6 +391,16 @@ final class ReportPdfExporter {
             content.close();
             content = null;
         }
+    }
+
+    /** The bundled font has one weight, so bold text is drawn with a thin outline of the same colour. */
+    private void bold(String value, float x, float baseline, float size, Color color, Alignment alignment,
+                      float maxWidth) throws IOException {
+        content.setRenderingMode(RenderingMode.FILL_STROKE);
+        content.setStrokingColor(color);
+        content.setLineWidth(size * 0.032f);
+        drawText(value, x, baseline, size, color, alignment, maxWidth);
+        content.setRenderingMode(RenderingMode.FILL);
     }
 
     private void drawText(String value, float x, float baseline, float size, Color color,
@@ -444,46 +499,15 @@ final class ReportPdfExporter {
                 Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.ARABIC);
     }
 
-    private String displayValue(Number value) {
-        if (value == null || (value instanceof Double number && !Double.isFinite(number))) {
+    private static String display(Double value, String unit) {
+        if (!ReportFindings.known(value)) {
             return "No data";
         }
-        if (value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long) {
-            return value.toString();
-        }
-        return String.format(Locale.ROOT, "%.2f", value.doubleValue());
-    }
-
-    private String displayWithUnit(Number value, String unit) {
-        if (!hasNumber(value)) {
-            return "No data";
-        }
-        return "%".equals(unit) ? displayValue(value) + "%" : displayValue(value) + " " + unit;
-    }
-
-    private String trend(Number current, Number previous) {
-        if (!hasNumber(current) || !hasNumber(previous)) {
-            return "No data";
-        }
-        double now = current.doubleValue();
-        double before = previous.doubleValue();
-        if (Double.compare(now, before) == 0) {
-            return "No change";
-        }
-        if (before == 0) {
-            return "New";
-        }
-        String direction = now > before ? "Up " : "Down ";
-        return direction + String.format(Locale.ROOT, "%.1f%% vs previous", Math.abs(now - before) * 100 / Math.abs(before));
-    }
-
-    private static boolean hasNumber(Number value) {
-        return value != null && (!(value instanceof Double number) || Double.isFinite(number));
-    }
-
-    private static String chartValue(Double value) {
-        return value == null || !Double.isFinite(value)
-                ? "No data" : String.format(Locale.ROOT, "%.0f%%", value);
+        return switch (unit) {
+            case "min" -> ReportFindings.duration(value);
+            case "%" -> ReportFindings.number(value) + "%";
+            default -> (ReportFindings.number(value) + " " + unit).strip();
+        };
     }
 
     private String ellipsize(String value, float width, float size) throws IOException {
@@ -501,6 +525,7 @@ final class ReportPdfExporter {
         LEFT, RIGHT, CENTER, AUTO
     }
 
-    private record KpiCard(String label, Number current, Number previous, String unit) {
+    /** @param better 1 when a higher figure is better, -1 when a lower one is, 0 when neither */
+    private record Kpi(String label, Double now, Double before, String unit, int better) {
     }
 }

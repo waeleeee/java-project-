@@ -1,11 +1,17 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ include file="/WEB-INF/views/_header.jspf" %>
 <section class="card form-card">
-<form method="post" action="${ctx}/equipment/${empty e ? 'create' : 'edit'}">
+<form method="post" action="${ctx}/equipment/${empty e ? 'create' : 'edit'}" enctype="multipart/form-data">
     <c:set var="selectedStatus" value="${empty e ? 'OPERATIONAL' : e.status}"/>
     <c:if test="${not empty formValues}"><c:set var="selectedStatus" value="${formValues.status}"/></c:if>
     <input type="hidden" name="_csrf" value="${csrf}">
     <c:if test="${not empty e}"><input type="hidden" name="id" value="${e.id}"></c:if>
+    <div class="photo-field" id="photo">
+        <img src="${ctx}${empty e ? '/assets/img/machines/machine.jpg' : e.picturePath}" alt="" data-photo-preview>
+        <div><strong>Photo of the machine</strong><p class="muted">Technicians see it on every job. JPG or PNG, 10 MB at most. Without a photo, an illustration of this type of machine is shown.</p>
+            <label class="drop"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>${e.photographed ? 'Replace the photo' : 'Choose a photo'}</span><input type="file" name="photo" accept="image/jpeg,image/png" data-photo-input></label>
+            <c:if test="${e.photographed}"><label class="check"><input type="checkbox" name="removePhoto" value="true"> Remove the current photo</label></c:if></div>
+    </div>
     <div class="form-grid">
         <div class="form-group"><label>Name *</label><input name="name" required maxlength="100" value="<c:out value='${not empty formValues ? formValues.name : e.name}'/>"></div>
         <div class="form-group"><label>Serial number</label><input name="serialNumber" maxlength="50" value="<c:out value='${not empty formValues ? formValues.serialNumber : e.serialNumber}'/>"></div>

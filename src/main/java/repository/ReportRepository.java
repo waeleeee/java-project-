@@ -217,6 +217,13 @@ public class ReportRepository {
         return query.setFirstResult(offset).setMaxResults(limit).getResultList();
     }
 
+    /** Interventions of these requests, oldest first. */
+    public List<entity.Intervention> findWork(List<Long> requestIds) {
+        return requestIds.isEmpty() ? List.of() : util.Db.em().createQuery("SELECT i FROM Intervention i "
+                        + "WHERE i.maintenanceRequest.id IN :ids ORDER BY i.id", entity.Intervention.class)
+                .setParameter("ids", requestIds).getResultList();
+    }
+
     public List<String> locations() {
         return util.Db.em().createQuery("SELECT DISTINCT e.location FROM Equipment e "
                         + "WHERE e.location IS NOT NULL AND e.location <> '' ORDER BY e.location", String.class)

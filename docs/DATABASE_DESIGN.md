@@ -35,6 +35,10 @@ recurrences(id, repair_attempt_id, new_request_id→maintenance_requests, occurr
 outcome_decisions(id, repair_attempt_id, outcome, basis, supporting_feedback_id, supporting_recurrence_id,
       decided_by_id, decided_at, reason, superseded_at)                               one current row per attempt
 expert_reviews(id, solution_id, reviewer_id, stance, reason, superseded_at)           one current row per expert
+
+-- photos (V12 and V13), always re-encoded as JPEG by util/PhotoFile.java
+equipment_photos(equipment_id PK→equipment, image, thumbnail)      equipment.photo_updated_at is set when a photo exists
+intervention_photos(id, intervention_id→interventions, stage BEFORE|DURING|AFTER, caption, image, thumbnail)
 ```
 Every table also has `created_at`, `updated_at`. Enums (`status`, `priority`) are stored as strings with `CHECK` constraints.
 

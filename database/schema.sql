@@ -14,6 +14,8 @@ DROP TABLE IF EXISTS causes CASCADE;
 DROP TABLE IF EXISTS symptoms CASCADE;
 DROP TABLE IF EXISTS expert_qualifications CASCADE;
 DROP TABLE IF EXISTS equipment_types CASCADE;
+DROP TABLE IF EXISTS equipment_photos CASCADE;
+DROP TABLE IF EXISTS intervention_photos CASCADE;
 DROP FUNCTION IF EXISTS enforce_outcome_decision();
 DROP FUNCTION IF EXISTS protect_evidence();
 DROP FUNCTION IF EXISTS protect_attempt();
@@ -78,10 +80,18 @@ CREATE TABLE equipment (
     required_specialty  VARCHAR(100),
     equipment_type_id   BIGINT REFERENCES equipment_types(id),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    photo_updated_at    TIMESTAMP
 );
 CREATE INDEX idx_equipment_status ON equipment(status);
 CREATE INDEX idx_equipment_type ON equipment(equipment_type_id);
+
+CREATE TABLE equipment_photos (
+    equipment_id BIGINT PRIMARY KEY REFERENCES equipment(id) ON DELETE CASCADE,
+    image        BYTEA NOT NULL,
+    thumbnail    BYTEA NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
 CREATE TABLE preventive_maintenance_plans (
     id BIGSERIAL PRIMARY KEY,
@@ -561,3 +571,16 @@ END
 $$;
 CREATE TRIGGER trg_used_solution_frozen BEFORE UPDATE ON solutions
     FOR EACH ROW EXECUTE FUNCTION protect_used_solution();
+
+-- Photos taken by the technician during the work.
+CREATE TABLE intervention_photos (
+    id              BIGSERIAL PRIMARY KEY,
+    intervention_id BIGINT NOT NULL REFERENCES interventions(id),
+    stage           VARCHAR(10) NOT NULL CHECK (stage IN ('BEFORE','DURING','AFTER')),
+    caption         VARCHAR(200),
+    image           BYTEA NOT NULL,
+    thumbnail       BYTEA NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_intervention_photos ON intervention_photos(intervention_id);

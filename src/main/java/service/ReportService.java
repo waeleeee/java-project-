@@ -1,5 +1,6 @@
 package service;
 
+import entity.Intervention;
 import entity.MaintenanceRequest;
 import entity.Equipment;
 import entity.User;
@@ -17,6 +18,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import repository.EquipmentRepository;
 import repository.ReportRepository;
 import repository.UserRepository;
+import util.Dates;
 import util.Db;
 
 public class ReportService {
@@ -99,6 +101,7 @@ public class ReportService {
         public List<ReportRepository.EquipmentAggregate> getEquipmentMetrics() { return equipmentMetrics; }
         public List<TechnicianUtilization> getTechnicianMetrics() { return technicianMetrics; }
         public List<MaintenanceRequest> getRequests() { return requests; }
+        public List<String> getFindings() { return ReportFindings.of(metrics, previousMetrics, equipmentMetrics); }
         public long getTotalRequests() { return totalRequests; }
         public int getPageNumber() { return pageNumber; }
         public int getTotalPages() { return totalPages; }
@@ -146,16 +149,23 @@ public class ReportService {
     }
 
     public void writeCsv(Writer output, ReportFilter filter) throws IOException {
-        writeCsvRow(output, "Request ID", "Title", "Equipment", "Location", "Priority",
-                "Status", "Requester", "Created", "Maintenance type", "SLA due");
+        writeCsvRow(output, "Request ID", "Title", "Machine", "Serial number", "Location", "Type", "Priority", "Status",
+                "Requested by", "Created", "Deadline", "Technician", "Started", "Finished", "Work done");
         for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
             List<MaintenanceRequest> page = requestPage(filter, offset, EXPORT_BATCH_SIZE);
+            Map<Long, Intervention> work = latestWork(page);
             for (MaintenanceRequest request : page) {
+                Intervention done = work.get(request.getId());
                 writeCsvRow(output, Long.toString(request.getId()), request.getTitle(),
-                        request.getEquipment().getName(), request.getEquipment().getLocation(),
+                        request.getEquipment().getName(), request.getEquipment().getSerialNumber(),
+                        request.getEquipment().getLocation(), request.isPreventive() ? "Preventive" : "Corrective",
                         priorityLabel(request.getPriority()), statusLabel(request.getStatus()),
-                        request.getRequester().getFullName(), request.getCreatedAtText(),
-                        request.isPreventive() ? "Preventive" : "Corrective", request.getSlaDueAtText());
+                        request.getRequester().getFullName(), request.getCreatedAtText(), request.getSlaDueAtText(),
+                        done == null ? "" : done.getTechnician().getFullName(),
+                        done == null ? "" : Dates.format(done.getStartDate()),
+                        done == null ? "" : Dates.format(done.getCompletionDate()),
+                        done == null || done.getWorkPerformed() == null ? ""
+                                : done.getWorkPerformed().replaceAll("\\s*\\R\\s*", "; "));
             }
             if (page.size() < EXPORT_BATCH_SIZE) {
                 break;
@@ -170,8 +180,8 @@ public class ReportService {
         try (PDDocument document = new PDDocument()) {
             ReportPdfExporter pages = new ReportPdfExporter(document);
             pages.writeOverview(metadata, filter, summary);
-            pages.beginTable("Equipment", new String[]{"Equipment", "Location", "Failures", "Downtime (hours)"},
-                    new float[]{215, 225, 125, 145}, new boolean[]{false, false, true, true});
+            pages.beginTable("Machines", new String[]{"Machine", "Location", "Breakdowns", "Downtime (hours)"},
+                    new float[]{269, 240, 120, 140}, new boolean[]{false, false, true, true});
             for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
                 int pageOffset = offset;
                 List<ReportRepository.EquipmentAggregate> equipmentPage = Db.read(
@@ -186,9 +196,9 @@ public class ReportService {
             }
             pages.finishTable();
 
-            pages.beginTable("Technicians", new String[]{"Technician", "Scheduled hours",
-                            "Utilization (%)", "Previous utilization (%)"},
-                    new float[]{250, 160, 155, 145}, new boolean[]{false, true, true, true});
+            pages.beginTable("Technicians", new String[]{"Technician", "Planned hours",
+                            "Utilization (%)", "Period before (%)"},
+                    new float[]{269, 160, 170, 170}, new boolean[]{false, true, true, true});
             for (TechnicianUtilization metric : summary.getTechnicianMetrics()) {
                 pages.addTableRow(metric.getTechnician().getFullName(), decimal(metric.getScheduledHours()),
                         decimal(metric.getUtilizationPercent()), decimal(metric.getPreviousUtilizationPercent()));
@@ -196,9 +206,9 @@ public class ReportService {
             pages.finishTable();
 
             pages.beginTable("Requests (" + summary.getTotalRequests() + ")",
-                    new String[]{"ID", "Title", "Equipment", "Location", "Priority", "Status",
-                            "Requester", "Created", "Type", "SLA due"},
-                    new float[]{32, 150, 98, 80, 60, 65, 95, 85, 52, 53},
+                    new String[]{"ID", "Title", "Machine", "Location", "Priority", "Status",
+                            "Requested by", "Created", "Type", "Deadline"},
+                    new float[]{34, 141, 104, 76, 68, 80, 82, 62, 64, 58},
                     new boolean[]{true, false, false, false, false, false, false, false, false, false});
             for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
                 List<MaintenanceRequest> page = requestPage(filter, offset, EXPORT_BATCH_SIZE);
@@ -206,8 +216,8 @@ public class ReportService {
                     pages.addTableRow(Long.toString(request.getId()), request.getTitle(),
                             request.getEquipment().getName(), request.getEquipment().getLocation(),
                             priorityLabel(request.getPriority()), statusLabel(request.getStatus()),
-                            request.getRequester().getFullName(), request.getCreatedAtText(),
-                            request.isPreventive() ? "Preventive" : "Corrective", request.getSlaDueAtText());
+                            request.getRequester().getFullName(), day(request.getCreatedAt()),
+                            request.isPreventive() ? "Preventive" : "Corrective", day(request.getSlaDueAt()));
                 }
                 if (page.size() < EXPORT_BATCH_SIZE) {
                     break;
@@ -236,7 +246,7 @@ public class ReportService {
             for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
                 int pageOffset = offset;
                 List<MaintenanceRequest> page = requestPage(filter, pageOffset, EXPORT_BATCH_SIZE);
-                workbook.addRequestRows(page);
+                workbook.addRequestRows(page, latestWork(page));
                 if (page.size() < EXPORT_BATCH_SIZE) {
                     break;
                 }
@@ -290,6 +300,18 @@ public class ReportService {
         return Db.read(() -> repository.findRequestPage(filter, offset, limit));
     }
 
+    /** The last intervention of each request: a request that was replanned keeps only its final work. */
+    private Map<Long, Intervention> latestWork(List<MaintenanceRequest> page) {
+        Map<Long, Intervention> latest = new HashMap<>();
+        Db.read(() -> repository.findWork(page.stream().map(MaintenanceRequest::getId).toList()))
+                .forEach(i -> latest.put(i.getMaintenanceRequest().getId(), i));
+        return latest;
+    }
+
+    private static String day(LocalDateTime value) {
+        return value == null ? "" : value.toLocalDate().toString();
+    }
+
     private ReportExportMetadata exportMetadata(ReportFilter filter) {
         String organization = settings.current().get("organizationName");
         String equipmentName = filter.equipmentId() == null ? "All" : Db.read(() -> {
@@ -313,7 +335,7 @@ public class ReportService {
     }
 
     private static String decimal(Double value) {
-        return value == null || !Double.isFinite(value) ? "No data" : String.format(Locale.ROOT, "%.2f", value);
+        return value == null || !Double.isFinite(value) ? "No data" : ReportFindings.number(value);
     }
 
     private static String priorityLabel(enums.Priority priority) {

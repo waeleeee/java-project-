@@ -151,6 +151,7 @@ public class DiagnosisService {
         private int caseCount;
         private int minimumCases;
         private String nextCheck;
+        private Long nextCheckSymptomId;
 
         public MaintenanceRequest getRequest() { return request; }
         public EquipmentType getType() { return type; }
@@ -168,6 +169,7 @@ public class DiagnosisService {
         /** In the evaluation (docs/evaluation), scores learned from fewer than 50 cases were clearly too confident. */
         public boolean isEarlyEstimate() { return caseCount < 50; }
         public String getNextCheck() { return nextCheck; }
+        public Long getNextCheckSymptomId() { return nextCheckSymptomId; }
         public boolean isOtherSymptoms() {
             return symptoms.stream().anyMatch(s -> !s.usual);
         }
@@ -240,6 +242,7 @@ public class DiagnosisService {
                 Long symptom = ranking.bestNextCheck(observed.keySet(), scores.get(0).getCauseId(),
                         scores.get(1).getCauseId());
                 if (symptom != null) {
+                    view.nextCheckSymptomId = symptom;
                     view.nextCheck = "Check for \"" + symptomById.get(symptom).getName() + "\": it best separates \""
                             + causeById.get(scores.get(0).getCauseId()).getName() + "\" from \""
                             + causeById.get(scores.get(1).getCauseId()).getName() + "\".";
@@ -276,7 +279,8 @@ public class DiagnosisService {
                 .map(c -> symptomById.get(c.symptomId()).getName() + (c.present() ? " (present)" : " (absent)")).toList();
     }
 
-    private List<AttemptRow> attemptRows(Long requestId) {
+    /** Must be called inside a unit of work. */
+    List<AttemptRow> attemptRows(Long requestId) {
         Set<Long> disputed = attempts.recurrencesOfRequest(requestId).stream()
                 .filter(r -> r.getAssessment() == enums.RecurrenceAssessment.PENDING)
                 .map(r -> r.getRepairAttempt().getId()).collect(Collectors.toSet());
@@ -313,6 +317,23 @@ public class DiagnosisService {
                     observe(request, symptomId, present, observer);
                 }
             });
+        });
+    }
+
+    /** Answers one question of the assistant and leaves the other symptoms as they are. */
+    public void saveObservation(Long requestId, Long symptomId, boolean present, Long userId) {
+        Db.tx(() -> {
+            MaintenanceRequest request = existing(requestId);
+            requireOwnWork(request, userId, RequestStatus.ASSIGNED, RequestStatus.IN_PROGRESS);
+            User observer = users.findById(userId);
+            SymptomObservation current = diagnosis.observations(requestId).stream()
+                    .filter(o -> o.getSymptom().getId().equals(symptomId)).findFirst().orElse(null);
+            if (current == null) {
+                observe(request, symptomId, present, observer);
+            } else {
+                current.setPresent(present);
+                current.setObservedBy(observer);
+            }
         });
     }
 
@@ -419,6 +440,23 @@ public class DiagnosisService {
             attempts.save(attempt);
             if (hypothesis(requestId, solution.getCause()) == null) {
                 suspect(request, solution.getCause(), technician);
+            }
+        });
+    }
+
+    /**
+     * Saves the explanation given at the end of a repair: the solution that was used (a new one is added to the
+     * knowledge base as a draft) and, when the repair helped, its cause as confirmed by the check.
+     */
+    void record(MaintenanceRequest request, RepairReport report, Long userId) {
+        Db.tx(() -> {
+            Solution known = report.solutionId() == null ? null : solutions.findById(report.solutionId());
+            Long causeId = known != null ? known.getCause().getId() : cause(null, report.cause()).getId();
+            recordAttempt(request.getId(), report.solutionId(), causeId, report.title(), report.steps(), report.result(),
+                    report.check(), userId, RoleName.TECHNICIAN);
+            if (report.result() == ImmediateResult.FULL || report.result() == ImmediateResult.PARTIAL) {
+                concludeCause(hypothesis(request.getId(), causes.findById(causeId)).getId(), HypothesisStatus.CONFIRMED,
+                        report.check(), true, userId);
             }
         });
     }

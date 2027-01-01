@@ -90,7 +90,7 @@ public class PlanningServlet extends BaseServlet {
             req.setAttribute("selectedDuration", duration);
             req.setAttribute("suggestions", planning.suggestions(requestId, scheduledDate, duration));
         }
-        render(req, resp, "planning/workload", "Technician workload", "planning");
+        render(req, resp, "planning/workload", "Technician workload", "workload");
     }
 
     private List<entity.User> enabledTechnicians() {

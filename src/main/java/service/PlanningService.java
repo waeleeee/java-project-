@@ -81,9 +81,13 @@ public class PlanningService {
         LocalDateTime end = until.plusDays(1).atStartOfDay();
         return Db.read(() -> {
             Map<Long, Long> minutes = interventions.scheduledMinutesByTechnician(start, end);
+            Map<Long, List<Intervention>> jobs = interventions.findCalendarEvents(null, null, null, start, end, 500)
+                    .stream().filter(i -> i.getStatus() != RequestStatus.COMPLETED)
+                    .collect(java.util.stream.Collectors.groupingBy(i -> i.getTechnician().getId()));
             List<TechnicianWorkload> result = new ArrayList<>();
             for (User technician : users.findEnabledByRoles(RoleName.TECHNICIAN)) {
-                result.add(new TechnicianWorkload(technician, minutes.getOrDefault(technician.getId(), 0L)));
+                result.add(new TechnicianWorkload(technician, minutes.getOrDefault(technician.getId(), 0L),
+                        jobs.getOrDefault(technician.getId(), List.of())));
             }
             result.sort(Comparator.comparingLong(TechnicianWorkload::getScheduledMinutes).reversed()
                     .thenComparing(item -> item.getTechnician().getLastName(),
@@ -249,13 +253,19 @@ public class PlanningService {
     public static final class TechnicianWorkload {
         private final User technician;
         private final long scheduledMinutes;
-        TechnicianWorkload(User technician, long scheduledMinutes) {
+        private final List<Intervention> jobs;
+        TechnicianWorkload(User technician, long scheduledMinutes, List<Intervention> jobs) {
             this.technician = technician;
+            this.jobs = jobs;
             this.scheduledMinutes = scheduledMinutes;
         }
         public User getTechnician() { return technician; }
         public long getScheduledMinutes() { return scheduledMinutes; }
         public long getScheduledHours() { return (scheduledMinutes + 59) / 60; }
+        /** Open work planned in the week, earliest first. */
+        public List<Intervention> getJobs() { return jobs; }
+        /** Share of a 40-hour week that is already planned. */
+        public long getLoadPercent() { return Math.round(scheduledMinutes * 100.0 / (40 * 60)); }
     }
 
     public static final class TechnicianSuggestion {

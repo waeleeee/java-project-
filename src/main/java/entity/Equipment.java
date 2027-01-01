@@ -50,6 +50,10 @@ public class Equipment extends BaseEntity {
     @Column(name = "assigned_to_user_id")
     private Long assignedToUserId;
 
+    /** When the photo was last changed; null when the machine has no photo. */
+    @Column(name = "photo_updated_at")
+    private java.time.LocalDateTime photoUpdatedAt;
+
     public Equipment() {
     }
 
@@ -87,4 +91,22 @@ public class Equipment extends BaseEntity {
 
     public Long getAssignedToUserId() { return assignedToUserId; }
     public void setAssignedToUserId(Long assignedToUserId) { this.assignedToUserId = assignedToUserId; }
+
+    public java.time.LocalDateTime getPhotoUpdatedAt() { return photoUpdatedAt; }
+    public void setPhotoUpdatedAt(java.time.LocalDateTime photoUpdatedAt) { this.photoUpdatedAt = photoUpdatedAt; }
+
+    public boolean isPhotographed() { return photoUpdatedAt != null; }
+
+    /** Address of the photo, or of the illustration for this type of machine, inside the application. */
+    public String getPicturePath() {
+        if (photoUpdatedAt == null) {
+            return "/assets/img/machines/" + util.MachinePicture.illustration(
+                    equipmentType == null ? null : equipmentType.getName(), name) + ".jpg";
+        }
+        return "/equipment/photo?id=" + getId() + "&v=" + java.sql.Timestamp.valueOf(photoUpdatedAt).getTime();
+    }
+
+    public String getThumbnailPath() {
+        return photoUpdatedAt == null ? getPicturePath() : getPicturePath() + "&size=small";
+    }
 }

@@ -18,6 +18,8 @@
         <class>entity.PreventivePlanChecklistItem</class>
         <class>entity.MaintenanceRequestChecklistItem</class>
         <class>entity.EquipmentType</class>
+        <class>entity.EquipmentPhoto</class>
+        <class>entity.InterventionPhoto</class>
         <class>entity.ExpertQualification</class>
         <class>entity.Symptom</class>
         <class>entity.Cause</class>

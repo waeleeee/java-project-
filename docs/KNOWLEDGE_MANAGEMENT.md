@@ -56,6 +56,21 @@ causes can be confirmed on one request; each case counts once per model, so scor
 * Causes are ranked only from 10 solved cases (setting). Similar cases (Case-Based Reasoning,
   `knowledge/CaseSimilarity.java`) are shown without a minimum.
 
+## Repair assistant (`service/RepairAssistant.java`)
+
+Shown on the intervention. It works on the local database only: it is not a language model and no data leaves the server.
+
+* Once at least one symptom is checked and enough cases exist, causes are ranked by the model above.
+* Before that, the words of the problem are compared with past problems on the same type of equipment (TF-IDF and cosine,
+  `knowledge/ProblemText.java`; common French words are understood). Each close case votes for its cause, with 15% more weight on
+  the same machine. The page says that this is a first idea; "Likely" needs three agreeing cases and half of the votes.
+* A repair that failed, or whose problem returned, on this very machine is named, and another one is proposed when it exists.
+* A fault found at least twice in 12 months on the machine raises a warning to look for the root cause.
+* Nothing is proposed when no past problem is close enough.
+
+Every finished repair feeds it. `InterventionService.finish` saves the cause, the solution (a new one starts as a draft), the result
+and the end of the work in one transaction. The result stays under observation until someone confirms it, as described above.
+
 ## Who can do what
 
 | | Employee | Technician | Designated expert (per equipment type) | Manager | Admin |
@@ -103,6 +118,7 @@ What it shows, including what it does not:
 
 ## Known limits
 
+* The assistant's word comparison was checked with unit and integration tests, not measured on real repairs.
 * All figures above, and `database/sample-knowledge.sql`, are simulated. No real plant was measured.
 * When two fixes are combined, both receive the same result; the evidence list marks them as combined.
 * People answer more often when something went wrong, so unanswered follow-ups may hide successes.

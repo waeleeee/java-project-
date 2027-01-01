@@ -10,28 +10,21 @@
     </form>
     <c:if test="${roleName == 'ADMIN'}"><a class="btn btn-primary" href="${ctx}/equipment/create"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Add equipment</a></c:if>
 </div>
-<section class="card">
-<c:choose><c:when test="${empty items}"><div class="empty">No equipment found.</div></c:when>
-<c:otherwise>
-<div class="table-wrap"><table class="table">
-    <thead><tr><th>Name</th><th>Serial</th><th>Location</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    <c:forEach items="${items}" var="e">
-        <tr><td><a href="${ctx}/equipment/view?id=${e.id}"><c:out value="${e.name}"/></a></td>
-            <td><c:out value="${e.serialNumber}"/></td><td><c:out value="${e.location}"/></td>
-            <td><span class="badge eq-${e.status}">${e.status.label}</span></td>
-            <td class="actions">
-                <a class="btn btn-outline btn-sm" href="${ctx}/equipment/view?id=${e.id}">Details</a>
-                <c:if test="${roleName == 'ADMIN'}">
-                    <a class="btn btn-outline btn-sm" href="${ctx}/equipment/edit?id=${e.id}">Edit</a>
-                    <form method="post" action="${ctx}/equipment/delete" data-confirm="Delete this equipment permanently?">
-                        <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${e.id}">
-                        <button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
-                </c:if></td></tr>
-    </c:forEach>
-    </tbody>
-</table></div>
-</c:otherwise></c:choose>
+<c:if test="${empty items}"><section class="card"><div class="empty">No equipment found.</div></section></c:if>
+<ul class="machines">
+    <c:forEach items="${items}" var="e"><li class="machine">
+        <a class="machine-link" href="${ctx}/equipment/view?id=${e.id}">
+            <img src="${ctx}${e.picturePath}" alt="" loading="lazy">
+            <strong><c:out value="${e.name}"/></strong>
+            <span><c:out value="${e.location}" default="No location"/></span>
+            <span><c:out value="${e.serialNumber}" default="No serial number"/></span></a>
+        <div class="machine-foot"><span class="badge eq-${e.status}">${e.status.label}</span>
+        <c:if test="${roleName == 'ADMIN'}"><span>
+            <a class="link-btn" href="${ctx}/equipment/edit?id=${e.id}" aria-label="Edit <c:out value='${e.name}'/>">Edit</a>
+            <form method="post" action="${ctx}/equipment/delete" data-confirm="Delete this equipment permanently?">
+                <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${e.id}">
+                <button class="link-btn" type="submit" aria-label="Delete <c:out value='${e.name}'/>">Delete</button></form></span></c:if></div>
+    </li></c:forEach>
+</ul>
 <%@ include file="/WEB-INF/views/_pagination.jspf" %>
-</section>
 <%@ include file="/WEB-INF/views/_footer.jspf" %>

@@ -4,10 +4,11 @@
 <c:if test="${empty equipmentList}"><div class="alert alert-error">No equipment is registered yet. Ask an administrator to add equipment first.</div></c:if>
 <form method="post" action="${ctx}/requests/create">
     <input type="hidden" name="_csrf" value="${csrf}">
+    <img class="request-picture" id="requestPicture" alt="" hidden>
     <div class="form-grid">
         <div class="form-group"><label>Equipment *</label>
-            <select name="equipmentId" required><option value="">Select equipment…</option>
-                <c:forEach items="${equipmentList}" var="e"><option value="${e.id}" ${(not empty formValues ? formValues.equipmentId : selectedEquipment) == e.id.toString() ? 'selected' : ''}><c:out value="${e.name}"/> — <c:out value="${e.location}"/></option></c:forEach>
+            <select name="equipmentId" required data-picture-choice="requestPicture"><option value="">Select equipment…</option>
+                <c:forEach items="${equipmentList}" var="e"><option value="${e.id}" data-picture="${ctx}${e.picturePath}" ${(not empty formValues ? formValues.equipmentId : selectedEquipment) == e.id.toString() ? 'selected' : ''}><c:out value="${e.name}"/> — <c:out value="${e.location}"/></option></c:forEach>
             </select></div>
         <div class="form-group"><label>Priority</label>
             <select name="priority"><c:forEach items="${priorities}" var="p"><option value="${p}" ${(not empty formValues ? formValues.priority : selectedPriority) == p ? 'selected' : ''}>${p.label}</option></c:forEach></select></div>

@@ -75,9 +75,9 @@ class ReportExportPreviewTest {
         try (PDDocument document = new PDDocument()) {
             ReportPdfExporter exporter = new ReportPdfExporter(document);
             exporter.writeOverview(exportMetadata, filter, report);
-            exporter.beginTable("Equipment",
+            exporter.beginTable("Machines",
                     new String[]{"Equipment", "Location", "Failures", "Downtime (hours)"},
-                    new float[]{215, 225, 125, 145}, new boolean[]{false, false, true, true});
+                    new float[]{269, 240, 120, 140}, new boolean[]{false, false, true, true});
             for (ReportRepository.EquipmentAggregate row : equipmentRows) {
                 exporter.addTableRow(row.getName(), row.getLocation(), Long.toString(row.getFailures()),
                         String.format(java.util.Locale.ROOT, "%.2f", row.getDowntimeHours()));
@@ -85,7 +85,7 @@ class ReportExportPreviewTest {
             exporter.finishTable();
             exporter.beginTable("Technicians",
                     new String[]{"Technician", "Scheduled hours", "Utilization (%)", "Previous utilization (%)"},
-                    new float[]{250, 160, 155, 145}, new boolean[]{false, true, true, true});
+                    new float[]{269, 160, 170, 170}, new boolean[]{false, true, true, true});
             for (ReportService.TechnicianUtilization row : technicianRows) {
                 exporter.addTableRow(row.getTechnician().getFullName(),
                         String.format(java.util.Locale.ROOT, "%.2f", row.getScheduledHours()),
@@ -94,16 +94,16 @@ class ReportExportPreviewTest {
             }
             exporter.finishTable();
             exporter.beginTable("Requests (" + requests.size() + ")",
-                    new String[]{"ID", "Title", "Equipment", "Location", "Priority", "Status",
-                            "Requester", "Created", "Type", "SLA due"},
-                    new float[]{32, 150, 98, 80, 60, 65, 95, 85, 52, 53},
+                    new String[]{"ID", "Title", "Machine", "Location", "Priority", "Status",
+                            "Requested by", "Created", "Type", "Deadline"},
+                    new float[]{34, 141, 104, 76, 68, 80, 82, 62, 64, 58},
                     new boolean[]{true, false, false, false, false, false, false, false, false, false});
             for (MaintenanceRequest request : requests) {
                 exporter.addTableRow(Long.toString(request.getId()), request.getTitle(),
                         request.getEquipment().getName(), request.getEquipment().getLocation(),
-                        request.getPriority().name(), statusLabel(request.getStatus()),
-                        request.getRequester().getFullName(), request.getCreatedAtText(),
-                        "Corrective", request.getSlaDueAtText());
+                        request.getPriority().getLabel(), statusLabel(request.getStatus()),
+                        request.getRequester().getFullName(), request.getCreatedAt().toLocalDate().toString(),
+                        "Corrective", request.getSlaDueAt().toLocalDate().toString());
             }
             exporter.finishTable();
             exporter.finish();
@@ -125,7 +125,7 @@ class ReportExportPreviewTest {
             assertTrue(allText.contains("Équipement"));
             assertTrue(allText.contains("In progress"));
             assertTrue(allText.contains("No data"));
-            assertTrue(allText.contains("86.67%"));
+            assertTrue(allText.contains("86.7%"));
             assertFalse(allText.contains("No data minutes"));
             assertFalse(containsArabic(allText));
             assertFalse(allText.contains("n/a"));
@@ -144,7 +144,7 @@ class ReportExportPreviewTest {
         try (ReportXlsxExporter exporter = new ReportXlsxExporter(exportMetadata, filter, report)) {
             exporter.addEquipmentRows(equipmentRows);
             exporter.addTechnicianRows(technicianRows);
-            exporter.addRequestRows(requests);
+            exporter.addRequestRows(requests, java.util.Map.of());
             exporter.write(xlsxOutput);
         }
         byte[] xlsxBytes = xlsxOutput.toByteArray();
@@ -162,6 +162,7 @@ class ReportExportPreviewTest {
             assertTrue(title.contains("Équipement") && title.contains("inspection du moteur"));
             assertFalse(containsArabic(title));
             assertFalse(requestSheet.isRightToLeft());
+            assertEquals(0.7325, workbook.getSheet("Technicians").getRow(1).getCell(2).getNumericCellValue(), 1e-9);
             assertEquals("No data", workbook.getSheet("Summary").getRow(11).getCell(3).getStringCellValue());
         }
         writePreviewFiles(pdfBytes, xlsxBytes);
@@ -208,7 +209,7 @@ class ReportExportPreviewTest {
                 StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
         try (PDDocument document = Loader.loadPDF(pdf)) {
             PDFRenderer renderer = new PDFRenderer(document);
-            for (int pageIndex : new int[]{0, Math.min(3, document.getNumberOfPages() - 1)}) {
+            for (int pageIndex : new int[]{0, 1, 2}) {
                 BufferedImage image = renderer.renderImageWithDPI(pageIndex, 120);
                 Path imagePath = output.resolve("maintenix-report-preview-page-" + (pageIndex + 1) + ".png");
                 if (!ImageIO.write(image, "png", imagePath.toFile())) {

@@ -1,10 +1,13 @@
 package service;
 
 import entity.Equipment;
+import entity.EquipmentPhoto;
 import entity.EquipmentType;
 import entity.MaintenanceHistory;
 import enums.EquipmentStatus;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import repository.CatalogueRepository;
 import repository.EquipmentRepository;
@@ -12,6 +15,7 @@ import repository.MaintenanceHistoryRepository;
 import repository.UserRepository;
 import util.Db;
 import util.NotFoundException;
+import util.PhotoFile;
 
 public class EquipmentService {
     private final EquipmentRepository equipment = new EquipmentRepository();
@@ -93,6 +97,44 @@ public class EquipmentService {
             }
             return e;
         });
+    }
+
+    /** Returns the picture as JPEG bytes. */
+    public byte[] photo(Long id, boolean small) {
+        EquipmentPhoto photo = Db.read(() -> equipment.findPhoto(id));
+        if (photo == null) {
+            throw new NotFoundException("This equipment has no photo");
+        }
+        return small ? photo.getThumbnail() : photo.getImage();
+    }
+
+    /** Adds or replaces the photo. */
+    public void savePhoto(Long id, PhotoFile file, Long actingUserId) {
+        Db.tx(() -> {
+            Equipment e = locked(id);
+            equipment.savePhoto(new EquipmentPhoto(id, file.image(), file.thumbnail()));
+            history.save(new MaintenanceHistory(e, e.isPhotographed() ? "Photo replaced" : "Photo added", null, actingUserId));
+            e.setPhotoUpdatedAt(LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
+        });
+    }
+
+    public void removePhoto(Long id, Long actingUserId) {
+        Db.tx(() -> {
+            Equipment e = locked(id);
+            if (e.isPhotographed()) {
+                equipment.deletePhoto(id);
+                e.setPhotoUpdatedAt(null);
+                history.save(new MaintenanceHistory(e, "Photo removed", null, actingUserId));
+            }
+        });
+    }
+
+    private Equipment locked(Long id) {
+        Equipment e = equipment.findByIdForUpdate(id);
+        if (e == null) {
+            throw new NotFoundException("Equipment not found");
+        }
+        return e;
     }
 
     private static String blankToNull(String value) {

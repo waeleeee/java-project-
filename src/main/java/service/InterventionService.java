@@ -4,6 +4,7 @@ import entity.Equipment;
 import entity.Intervention;
 import entity.MaintenanceHistory;
 import entity.MaintenanceRequest;
+import entity.RepairAttempt;
 import entity.User;
 import enums.EquipmentStatus;
 import enums.RequestStatus;
@@ -15,6 +16,7 @@ import repository.InterventionRepository;
 import repository.MaintenanceHistoryRepository;
 import repository.MaintenanceRequestRepository;
 import repository.MaintenanceRequestChecklistRepository;
+import repository.RepairAttemptRepository;
 import repository.TechnicianUnavailabilityRepository;
 import repository.UserRepository;
 import util.AccessDeniedException;
@@ -33,6 +35,8 @@ public class InterventionService {
     private final TechnicianUnavailabilityRepository unavailability = new TechnicianUnavailabilityRepository();
     private final NotificationService notifications = new NotificationService();
     private final OutcomeService outcomes = new OutcomeService();
+    private final RepairAttemptRepository attempts = new RepairAttemptRepository();
+    private final DiagnosisService diagnosis = new DiagnosisService();
 
     public List<Intervention> list(Long userId, RoleName role, RequestStatus status) {
         Long tech = role == RoleName.TECHNICIAN ? userId : null;
@@ -48,6 +52,12 @@ public class InterventionService {
             throw new AccessDeniedException("You cannot access this intervention");
         }
         return i;
+    }
+
+    /** The latest finished work on the same machine: what the next technician wants to know first. */
+    public List<Intervention> earlierWork(Intervention current, int limit) {
+        return Db.read(() -> interventions.findCompletedForEquipment(
+                current.getMaintenanceRequest().getEquipment().getId(), current.getId(), limit));
     }
 
     public long openWorkload(Long technicianId) {
@@ -203,6 +213,46 @@ public class InterventionService {
         return details.toString();
     }
 
+    /**
+     * Finishes a repair together with its explanation, in one transaction. Nothing is completed when the explanation
+     * is missing; repairs already recorded on the diagnosis page count as the explanation.
+     */
+    public Intervention finish(Long id, RepairReport report, Long technicianId) {
+        return Db.tx(() -> {
+            Intervention i = interventions.findById(id);
+            if (i == null) {
+                throw new NotFoundException("Intervention not found");
+            }
+            if (!i.getTechnician().getId().equals(technicianId)) {
+                throw new AccessDeniedException("This intervention is not assigned to you");
+            }
+            MaintenanceRequest r = i.getMaintenanceRequest();
+            if (!feedsKnowledge(r)) {
+                return update(id, technicianId, "complete", 0, null,
+                        KnowledgeText.required(report.steps(), 1000, "What you did"));
+            }
+            if (!report.isEmpty()) {
+                diagnosis.record(r, report, technicianId);
+                notifications.notifyManagers("Repair explained", i.getTechnician().getFullName() + " explained how \""
+                        + r.getTitle() + "\" was repaired.", "/interventions/view?id=" + id);
+            }
+            String summary = attempts.findByIntervention(id).stream().map(InterventionService::summary)
+                    .reduce((a, b) -> a + "\n" + b).orElse("");
+            return update(id, technicianId, "complete", 0, null,
+                    summary.length() > 1000 ? summary.substring(0, 997) + "..." : summary);
+        });
+    }
+
+    private static String summary(RepairAttempt attempt) {
+        return attempt.getSolution().getTitle() + " (" + attempt.getSolution().getCause().getName() + "). "
+                + attempt.getImmediateResult().getLabel() + ": " + attempt.getCheckPerformed();
+    }
+
+    /** Repairs are learned from when there is a fault to explain and a type of machine to attach it to. */
+    private static boolean feedsKnowledge(MaintenanceRequest request) {
+        return !request.isPreventive() && request.getEquipment().getEquipmentType() != null;
+    }
+
     /** Technician actions: start | progress | complete. Only the assigned technician may act. */
     public Intervention update(Long id, Long technicianId, String action, int progress, String notes, String work) {
         return Db.tx(() -> {
@@ -249,6 +299,10 @@ public class InterventionService {
                     break;
                 case "complete":
                     RequestWorkflow.require(i.getStatus(), RequestStatus.COMPLETED);
+                    if (feedsKnowledge(r) && attempts.findByIntervention(id).isEmpty()) {
+                        throw new IllegalArgumentException(
+                                "Explain how you repaired the machine before finishing: the next technician will need it");
+                    }
                     if (i.getWorkPerformed() == null || i.getWorkPerformed().isBlank()) {
                         throw new IllegalArgumentException("Describe the work performed before completing");
                     }

@@ -16,7 +16,7 @@
     <c:forEach items="${items}" var="i">
         <tr><td>${i.id}</td>
             <td><a href="${ctx}/interventions/view?id=${i.id}"><c:out value="${i.maintenanceRequest.title}"/></a></td>
-            <td><c:out value="${i.maintenanceRequest.equipment.name}"/></td>
+            <td><span class="machine-cell"><img class="thumb" src="${ctx}${i.maintenanceRequest.equipment.thumbnailPath}" alt="" loading="lazy"><c:out value="${i.maintenanceRequest.equipment.name}"/></span></td>
             <td><c:out value="${i.technician.fullName}"/></td><td class="when">${i.scheduledDateText}</td>
             <td><div class="with-value"><div class="bar"><span style="width:${i.progressPercent}%"></span></div>${i.progressPercent}%</div></td>
             <td><span class="badge st-${i.status}">${i.status.label}</span></td></tr>

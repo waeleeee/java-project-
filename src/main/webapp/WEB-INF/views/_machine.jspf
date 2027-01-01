@@ -1,0 +1,7 @@
+<%-- Expects "machine" (Equipment): its picture with the facts needed to find it. --%>
+<div class="machine-strip">
+    <img src="${ctx}${machine.picturePath}" alt="" width="176" height="132">
+    <div><strong><c:choose><c:when test="${roleName != 'EMPLOYEE'}"><a href="${ctx}/equipment/view?id=${machine.id}"><c:out value="${machine.name}"/></a></c:when><c:otherwise><c:out value="${machine.name}"/></c:otherwise></c:choose></strong>
+        <span><c:out value="${machine.location}" default="No location"/><c:if test="${not empty machine.serialNumber}"> · <c:out value="${machine.serialNumber}"/></c:if></span>
+        <span class="badge eq-${machine.status}">${machine.status.label}</span></div>
+</div>

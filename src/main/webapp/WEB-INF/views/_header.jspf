@@ -2,7 +2,6 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="isStaff" value="${roleName == 'ADMIN' || roleName == 'MANAGER'}"/>
-<c:set var="onWorkload" value="${requestScope['jakarta.servlet.forward.servlet_path'] == '/planning/workload'}"/>
 <c:set var="initials" value="${fn:substring(fullName, 0, 1)}${fn:substring(fn:substringAfter(fullName, ' '), 0, 1)}"/>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,8 +11,8 @@
     <meta name="theme-color" content="#14181b">
     <title><c:out value="${pageTitle}"/> · MAINTENIX</title>
     <link rel="icon" href="${ctx}/assets/img/mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=instrument-1">
-    <script src="${ctx}/assets/js/maintenix.js?v=instrument-1" defer></script>
+    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=instrument-2">
+    <script src="${ctx}/assets/js/maintenix.js?v=instrument-2" defer></script>
 </head>
 <body>
 <%@ include file="/WEB-INF/views/_icons.jspf" %>
@@ -30,10 +29,10 @@
             <a href="${ctx}/requests" class="${active == 'requests' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-requests"/></svg>${roleName == 'EMPLOYEE' ? 'My requests' : 'Requests'}</a>
             <c:if test="${roleName != 'EMPLOYEE'}">
                 <a href="${ctx}/interventions" class="${active == 'interventions' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-interventions"/></svg>Interventions</a>
-                <a href="${ctx}/planning" class="${active == 'planning' && !onWorkload ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>${isStaff ? 'Planning' : 'My calendar'}</a>
+                <a href="${ctx}/planning" class="${active == 'planning' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>${isStaff ? 'Planning' : 'My calendar'}</a>
             </c:if>
             <c:if test="${isStaff}">
-                <a href="${ctx}/planning/workload" class="${onWorkload ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-workload"/></svg>Workload</a>
+                <a href="${ctx}/planning/workload" class="${active == 'workload' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-workload"/></svg>Workload</a>
             </c:if>
             <c:if test="${roleName != 'EMPLOYEE'}">
                 <div class="nav-caption">Machines and know-how</div>

@@ -97,6 +97,15 @@ public class InterventionRepository extends AbstractRepository<Intervention> {
                 .getSingleResult() > 0;
     }
 
+    /** Finished work on one machine, latest first. */
+    public List<Intervention> findCompletedForEquipment(Long equipmentId, Long excludedInterventionId, int limit) {
+        return em().createQuery("SELECT i FROM Intervention i WHERE i.maintenanceRequest.equipment.id = :equipmentId "
+                        + "AND i.id <> :excludedId AND i.status = :done ORDER BY i.completionDate DESC, i.id DESC",
+                        Intervention.class)
+                .setParameter("equipmentId", equipmentId).setParameter("excludedId", excludedInterventionId)
+                .setParameter("done", RequestStatus.COMPLETED).setMaxResults(limit).getResultList();
+    }
+
     public long countOpenForTechnician(Long technicianId) {
         return em().createQuery("SELECT COUNT(i) FROM Intervention i WHERE i.technician.id = :t AND i.status IN :open",
                 Long.class).setParameter("t", technicianId)

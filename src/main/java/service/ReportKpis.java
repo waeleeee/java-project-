@@ -41,6 +41,10 @@ public final class ReportKpis {
         public long getFailures() { return failures; }
         public Double getMttrMinutes() { return mttrMinutes; }
         public Double getResponseMinutes() { return responseMinutes; }
+        public String getMttrText() { return ReportFindings.known(mttrMinutes) ? ReportFindings.duration(mttrMinutes) : null; }
+        public String getResponseText() {
+            return ReportFindings.known(responseMinutes) ? ReportFindings.duration(responseMinutes) : null;
+        }
         public Double getSlaCompliancePercent() { return slaCompliancePercent; }
         public Double getPreventiveRatioPercent() { return preventiveRatioPercent; }
         public double getDowntimeHours() { return downtimeHours; }

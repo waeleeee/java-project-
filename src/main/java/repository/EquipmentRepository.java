@@ -1,6 +1,7 @@
 package repository;
 
 import entity.Equipment;
+import entity.EquipmentPhoto;
 import enums.EquipmentStatus;
 import jakarta.persistence.LockModeType;
 import java.util.List;
@@ -45,6 +46,18 @@ public class EquipmentRepository extends AbstractRepository<Equipment> {
             em().refresh(found, LockModeType.PESSIMISTIC_WRITE);
         }
         return found;
+    }
+
+    public EquipmentPhoto findPhoto(Long equipmentId) {
+        return equipmentId == null ? null : em().find(EquipmentPhoto.class, equipmentId);
+    }
+
+    public void savePhoto(EquipmentPhoto photo) {
+        em().merge(photo);
+    }
+
+    public void deletePhoto(Long equipmentId) {
+        em().remove(findPhoto(equipmentId));
     }
 
     public boolean serialExists(String serial, Long excludeId) {

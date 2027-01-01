@@ -1,33 +1,45 @@
 package service;
 
+import entity.Intervention;
 import entity.MaintenanceRequest;
 import enums.Priority;
 import enums.RequestStatus;
+import java.awt.Color;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.DataFormat;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
-import org.apache.poi.ss.usermodel.IndexedColors;
+import org.apache.poi.ss.usermodel.PrintSetup;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFCellStyle;
+import org.apache.poi.xssf.usermodel.XSSFColor;
+import org.apache.poi.xssf.usermodel.XSSFFont;
 import repository.ReportRepository;
 
 final class ReportXlsxExporter implements AutoCloseable {
     private static final String NO_DATA = "No data";
     private static final int SUMMARY_HEADER_ROW = 8;
+    private static final Color INK = new Color(0x14181b);
+    private static final Color MUTED = new Color(0x5d6870);
+    private static final Color LINE = new Color(0xd3d8dc);
+    private static final Color PAST = new Color(0xaab2b9);
+    private static final Color SIGNAL = new Color(0xff5a1f);
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
     private final SXSSFWorkbook workbook = new SXSSFWorkbook(100);
     private final SXSSFSheet summarySheet;
     private final SXSSFSheet equipmentSheet;
@@ -36,15 +48,20 @@ final class ReportXlsxExporter implements AutoCloseable {
     private final ReportExportMetadata metadata;
     private final ReportFilter filter;
     private final ReportService.ReportData report;
-    private final CellStyle titleStyle;
-    private final CellStyle headerStyle;
-    private final CellStyle textStyle;
-    private final CellStyle numberStyle;
-    private final CellStyle integerStyle;
-    private final CellStyle percentStyle;
-    private final CellStyle dateStyle;
-    private final CellStyle dateTimeStyle;
-    private final CellStyle summaryValueStyle;
+    private final XSSFCellStyle titleStyle;
+    private final XSSFCellStyle bandStyle;
+    private final XSSFCellStyle sectionStyle;
+    private final XSSFCellStyle labelStyle;
+    private final XSSFCellStyle headerStyle;
+    private final XSSFCellStyle textStyle;
+    private final XSSFCellStyle strongStyle;
+    private final XSSFCellStyle goodStyle;
+    private final XSSFCellStyle badStyle;
+    private final XSSFCellStyle numberStyle;
+    private final XSSFCellStyle integerStyle;
+    private final XSSFCellStyle percentStyle;
+    private final XSSFCellStyle dateStyle;
+    private final XSSFCellStyle dateTimeStyle;
 
     ReportXlsxExporter(ReportExportMetadata metadata, ReportFilter filter, ReportService.ReportData report) {
         this.metadata = metadata;
@@ -55,45 +72,33 @@ final class ReportXlsxExporter implements AutoCloseable {
         technicianSheet = workbook.createSheet("Technicians");
         requestSheet = workbook.createSheet("Requests");
 
-        Font titleFont = workbook.createFont();
-        titleFont.setBold(true);
-        titleFont.setFontHeightInPoints((short) 16);
-        titleFont.setColor(IndexedColors.DARK_BLUE.getIndex());
-        titleStyle = style(titleFont, IndexedColors.WHITE.getIndex(), false, HorizontalAlignment.LEFT);
-
-        Font headerFont = workbook.createFont();
-        headerFont.setBold(true);
-        headerFont.setColor(IndexedColors.WHITE.getIndex());
-        headerStyle = style(headerFont, IndexedColors.DARK_BLUE.getIndex(), true, HorizontalAlignment.LEFT);
-
-        Font bodyFont = workbook.createFont();
-        textStyle = style(bodyFont, IndexedColors.WHITE.getIndex(), true, HorizontalAlignment.LEFT);
-        numberStyle = style(bodyFont, IndexedColors.WHITE.getIndex(), true, HorizontalAlignment.RIGHT);
-        integerStyle = style(bodyFont, IndexedColors.WHITE.getIndex(), true, HorizontalAlignment.RIGHT);
-        percentStyle = style(bodyFont, IndexedColors.WHITE.getIndex(), true, HorizontalAlignment.RIGHT);
-        summaryValueStyle = style(bodyFont, IndexedColors.LIGHT_BLUE.getIndex(), true, HorizontalAlignment.LEFT);
-
-        DataFormat formats = workbook.createDataFormat();
-        numberStyle.setDataFormat(formats.getFormat("#,##0.00"));
-        integerStyle.setDataFormat(formats.getFormat("#,##0"));
-        percentStyle.setDataFormat(formats.getFormat("0.00\"%\""));
-        summaryValueStyle.setDataFormat(formats.getFormat("#,##0.00"));
-
-        dateStyle = style(bodyFont, IndexedColors.WHITE.getIndex(), true, HorizontalAlignment.LEFT);
-        dateStyle.setDataFormat(formats.getFormat("yyyy-mm-dd"));
-        dateTimeStyle = style(bodyFont, IndexedColors.WHITE.getIndex(), true, HorizontalAlignment.LEFT);
-        dateTimeStyle.setDataFormat(formats.getFormat("yyyy-mm-dd hh:mm"));
+        titleStyle = style(font(20, true, Color.WHITE), INK, null);
+        bandStyle = style(font(11, false, PAST), INK, null);
+        sectionStyle = style(font(13, true, INK), null, null);
+        labelStyle = style(font(11, false, MUTED), null, null);
+        headerStyle = style(font(11, true, Color.WHITE), INK, null);
+        textStyle = style(font(11, false, INK), null, LINE);
+        strongStyle = style(font(11, true, INK), null, LINE);
+        goodStyle = style(font(11, true, new Color(0x1f7a4d)), null, LINE);
+        badStyle = style(font(11, true, new Color(0xb3232a)), null, LINE);
+        numberStyle = number("#,##0.0");
+        integerStyle = number("#,##0");
+        percentStyle = number("0.0%");
+        dateStyle = style(font(11, false, INK), null, null);
+        dateStyle.setDataFormat(workbook.createDataFormat().getFormat("d mmm yyyy"));
+        dateTimeStyle = style(font(11, false, INK), null, LINE);
+        dateTimeStyle.setDataFormat(workbook.createDataFormat().getFormat("d mmm yyyy, hh:mm"));
 
         writeSummary();
-        writeTableHeader(equipmentSheet, new String[]{"Equipment", "Location", "Failures", "Downtime (hours)"},
-                new int[]{34, 28, 15, 22});
+        writeTableHeader(equipmentSheet, new String[]{"Machine", "Location", "Breakdowns", "Downtime (hours)"},
+                new int[]{36, 28, 20, 20});
         writeTableHeader(technicianSheet,
-                new String[]{"Technician", "Scheduled hours", "Utilization (%)", "Previous utilization (%)"},
-                new int[]{32, 20, 20, 27});
+                new String[]{"Technician", "Planned hours", "Utilization", "Period before"},
+                new int[]{32, 18, 22, 18});
         writeTableHeader(requestSheet,
-                new String[]{"Request ID", "Title", "Equipment", "Location", "Priority", "Status",
-                        "Requester", "Created", "Type", "SLA due"},
-                new int[]{14, 44, 30, 27, 15, 20, 30, 23, 16, 23});
+                new String[]{"ID", "Title", "Machine", "Location", "Priority", "Status", "Requested by", "Created",
+                        "Type", "Deadline", "Technician", "Finished", "Work done"},
+                new int[]{9, 42, 26, 20, 12, 14, 24, 21, 14, 21, 24, 21, 60});
         if (containsArabic(metadata.organizationName())) {
             for (SXSSFSheet sheet : List.of(summarySheet, equipmentSheet, technicianSheet, requestSheet)) {
                 sheet.setRightToLeft(true);
@@ -104,7 +109,7 @@ final class ReportXlsxExporter implements AutoCloseable {
     void addEquipmentRows(List<ReportRepository.EquipmentAggregate> rows) {
         for (ReportRepository.EquipmentAggregate row : rows) {
             Row excelRow = equipmentSheet.createRow(equipmentSheet.getLastRowNum() + 1);
-            stringCell(excelRow, 0, row.getName(), textStyle);
+            stringCell(excelRow, 0, row.getName(), strongStyle);
             stringCell(excelRow, 1, row.getLocation(), textStyle);
             numberCell(excelRow, 2, row.getFailures(), integerStyle);
             numberCell(excelRow, 3, row.getDowntimeHours(), numberStyle);
@@ -115,7 +120,7 @@ final class ReportXlsxExporter implements AutoCloseable {
     void addTechnicianRows(List<ReportService.TechnicianUtilization> rows) {
         for (ReportService.TechnicianUtilization row : rows) {
             Row excelRow = technicianSheet.createRow(technicianSheet.getLastRowNum() + 1);
-            stringCell(excelRow, 0, row.getTechnician().getFullName(), textStyle);
+            stringCell(excelRow, 0, row.getTechnician().getFullName(), strongStyle);
             numberCell(excelRow, 1, row.getScheduledHours(), numberStyle);
             numberCell(excelRow, 2, row.getUtilizationPercent(), percentStyle);
             numberCell(excelRow, 3, row.getPreviousUtilizationPercent(), percentStyle);
@@ -123,11 +128,12 @@ final class ReportXlsxExporter implements AutoCloseable {
         }
     }
 
-    void addRequestRows(List<MaintenanceRequest> rows) {
+    /** @param work latest intervention of each request, by request id */
+    void addRequestRows(List<MaintenanceRequest> rows, Map<Long, Intervention> work) {
         for (MaintenanceRequest request : rows) {
             Row excelRow = requestSheet.createRow(requestSheet.getLastRowNum() + 1);
             numberCell(excelRow, 0, request.getId(), integerStyle);
-            stringCell(excelRow, 1, request.getTitle(), textStyle);
+            stringCell(excelRow, 1, request.getTitle(), strongStyle);
             stringCell(excelRow, 2, request.getEquipment().getName(), textStyle);
             stringCell(excelRow, 3, request.getEquipment().getLocation(), textStyle);
             stringCell(excelRow, 4, priorityLabel(request.getPriority()), textStyle);
@@ -136,6 +142,15 @@ final class ReportXlsxExporter implements AutoCloseable {
             dateTimeCell(excelRow, 7, request.getCreatedAt(), dateTimeStyle);
             stringCell(excelRow, 8, request.isPreventive() ? "Preventive" : "Corrective", textStyle);
             dateTimeCell(excelRow, 9, request.getSlaDueAt(), dateTimeStyle);
+            Intervention done = work.get(request.getId());
+            stringCell(excelRow, 10, done == null ? "Not assigned" : done.getTechnician().getFullName(), textStyle);
+            if (done == null || done.getCompletionDate() == null) {
+                stringCell(excelRow, 11, "Not finished", textStyle);
+            } else {
+                dateTimeCell(excelRow, 11, done.getCompletionDate(), dateTimeStyle);
+            }
+            stringCell(excelRow, 12, done == null || done.getWorkPerformed() == null ? "-" : done.getWorkPerformed(),
+                    textStyle);
             maybeSetRtl(requestSheet, request.getTitle(), request.getEquipment().getName(),
                     request.getEquipment().getLocation(), request.getRequester().getFullName());
         }
@@ -144,7 +159,16 @@ final class ReportXlsxExporter implements AutoCloseable {
     void write(OutputStream output) throws IOException {
         addAutoFilter(equipmentSheet, 4);
         addAutoFilter(technicianSheet, 4);
-        addAutoFilter(requestSheet, 10);
+        addAutoFilter(requestSheet, 13);
+        dataBar(equipmentSheet, 2);
+        dataBar(technicianSheet, 2);
+        for (SXSSFSheet sheet : List.of(summarySheet, equipmentSheet, technicianSheet, requestSheet)) {
+            sheet.setFitToPage(true);
+            sheet.getPrintSetup().setLandscape(true);
+            sheet.getPrintSetup().setPaperSize(PrintSetup.A4_PAPERSIZE);
+            sheet.getPrintSetup().setFitHeight((short) 0);
+            sheet.getFooter().setRight("Page &P of &N");
+        }
         workbook.write(output);
         output.flush();
     }
@@ -159,31 +183,23 @@ final class ReportXlsxExporter implements AutoCloseable {
     }
 
     private void writeSummary() {
-        Row title = summarySheet.createRow(0);
-        stringCell(title, 0, metadata.organizationName(), titleStyle);
-        summarySheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 4));
-        summarySheet.setColumnWidth(0, 31 * 256);
-        summarySheet.setColumnWidth(1, 21 * 256);
-        summarySheet.setColumnWidth(2, 17 * 256);
-        summarySheet.setColumnWidth(3, 21 * 256);
-        summarySheet.setColumnWidth(4, 31 * 256);
-
-        Row period = summarySheet.createRow(1);
-        stringCell(period, 0, "Period from", textStyle);
-        dateCell(period, 1, filter.fromDate(), dateStyle);
-        stringCell(period, 2, "through", textStyle);
-        dateCell(period, 3, filter.toDate(), dateStyle);
-        Row generated = summarySheet.createRow(2);
-        stringCell(generated, 0, "Generated", textStyle);
-        dateTimeCell(generated, 1, metadata.generatedAt(), dateTimeStyle);
-
-        writeFilterRow(3, "Equipment", metadata.equipmentName());
+        summarySheet.setDisplayGridlines(false);
+        int[] widths = {34, 20, 14, 20, 28};
+        for (int i = 0; i < widths.length; i++) {
+            summarySheet.setColumnWidth(i, widths[i] * 256);
+        }
+        band(0, metadata.organizationName() + "  |  Maintenance report", titleStyle, 42);
+        band(1, DATE.format(filter.fromDate()) + " to " + DATE.format(filter.toDate()) + "  |  Created "
+                + DATE.format(metadata.generatedAt()), bandStyle, 24);
+        summarySheet.createRow(2).setHeightInPoints(10);
+        writeFilterRow(3, "Machine", metadata.equipmentName());
         writeFilterRow(4, "Location", metadata.location());
         writeFilterRow(5, "Technician", metadata.technicianName());
         writeFilterRow(6, "Priority", metadata.priorityName());
 
         Row header = summarySheet.createRow(SUMMARY_HEADER_ROW);
-        String[] headers = {"Metric", "Current value", "Unit", "Previous period", "Trend"};
+        header.setHeightInPoints(24);
+        String[] headers = {"Figure", "This period", "Unit", "Period before", "Change"};
         for (int i = 0; i < headers.length; i++) {
             stringCell(header, i, headers[i], headerStyle);
         }
@@ -191,49 +207,69 @@ final class ReportXlsxExporter implements AutoCloseable {
         for (int i = 0; i < metrics.size(); i++) {
             MetricRow metric = metrics.get(i);
             Row row = summarySheet.createRow(SUMMARY_HEADER_ROW + 1 + i);
-            stringCell(row, 0, metric.label(), textStyle);
-            numberCell(row, 1, metric.current(), metric.valueStyle());
+            row.setHeightInPoints(21);
+            stringCell(row, 0, metric.label(), strongStyle);
+            numberCell(row, 1, metric.current(), metric.style());
             stringCell(row, 2, metric.unit(), textStyle);
-            numberCell(row, 3, metric.previous(), metric.valueStyle());
-            stringCell(row, 4, metric.trend(), summaryValueStyle);
+            numberCell(row, 3, metric.previous(), metric.style());
+            stringCell(row, 4, trend(metric.current(), metric.previous()), changeStyle(metric));
         }
-        summarySheet.createFreezePane(0, SUMMARY_HEADER_ROW + 1);
-        summarySheet.setAutoFilter(new CellRangeAddress(SUMMARY_HEADER_ROW,
-                SUMMARY_HEADER_ROW + metrics.size(), 0, headers.length - 1));
+
+        int next = SUMMARY_HEADER_ROW + metrics.size() + 2;
+        stringCell(summarySheet.createRow(next), 0, "What stands out", sectionStyle);
+        for (String finding : ReportFindings.of(report.getMetrics(), report.getPreviousMetrics(),
+                report.getEquipmentMetrics())) {
+            stringCell(summarySheet.createRow(++next), 0, finding, dateStyle);
+            summarySheet.addMergedRegion(new CellRangeAddress(next, next, 0, widths.length - 1));
+        }
+    }
+
+    private void band(int rowNumber, String text, XSSFCellStyle style, int height) {
+        Row row = summarySheet.createRow(rowNumber);
+        row.setHeightInPoints(height);
+        for (int i = 0; i < 5; i++) {
+            row.createCell(i).setCellStyle(style);
+        }
+        row.getCell(0).setCellValue("  " + text);
+        summarySheet.addMergedRegion(new CellRangeAddress(rowNumber, rowNumber, 0, 4));
     }
 
     private void writeFilterRow(int rowNumber, String label, String value) {
         Row row = summarySheet.createRow(rowNumber);
-        stringCell(row, 0, label, textStyle);
-        stringCell(row, 1, value, textStyle);
+        stringCell(row, 0, label, labelStyle);
+        stringCell(row, 1, value, dateStyle);
         if (containsArabic(value)) {
             summarySheet.setRightToLeft(true);
         }
     }
 
-    private List<MetricRow> metricRows(ReportKpis.Metrics current, ReportKpis.Metrics previous) {
+    private List<MetricRow> metricRows(ReportKpis.Metrics now, ReportKpis.Metrics before) {
         return List.of(
-                metric("Backlog", current.getBacklog(), previous.getBacklog(), "requests", integerStyle),
-                metric("MTTR", current.getMttrMinutes(), previous.getMttrMinutes(), "minutes", numberStyle),
-                metric("Response time", current.getResponseMinutes(), previous.getResponseMinutes(),
-                        "minutes", numberStyle),
-                metric("SLA compliance", current.getSlaCompliancePercent(), previous.getSlaCompliancePercent(),
-                        "%", percentStyle),
-                metric("Preventive requests", current.getPreventiveRatioPercent(),
-                        previous.getPreventiveRatioPercent(), "%", percentStyle),
-                metric("Corrective failures", current.getFailures(), previous.getFailures(), "requests", integerStyle),
-                metric("Downtime", current.getDowntimeHours(), previous.getDowntimeHours(), "hours", numberStyle),
-                metric("Technician utilization", current.getTechnicianUtilizationPercent(),
-                        previous.getTechnicianUtilizationPercent(), "%", percentStyle));
+                new MetricRow("Open requests", now.getBacklog(), before.getBacklog(), "requests", -1, integerStyle),
+                new MetricRow("Average repair time", hours(now.getMttrMinutes()), hours(before.getMttrMinutes()),
+                        "hours", -1, numberStyle),
+                new MetricRow("Average response time", hours(now.getResponseMinutes()),
+                        hours(before.getResponseMinutes()), "hours", -1, numberStyle),
+                new MetricRow("Deadlines met", now.getSlaCompliancePercent(), before.getSlaCompliancePercent(),
+                        "%", 1, percentStyle),
+                new MetricRow("Breakdowns", now.getFailures(), before.getFailures(), "requests", -1, integerStyle),
+                new MetricRow("Downtime", now.getDowntimeHours(), before.getDowntimeHours(), "hours", -1, numberStyle),
+                new MetricRow("Preventive share", now.getPreventiveRatioPercent(), before.getPreventiveRatioPercent(),
+                        "%", 1, percentStyle),
+                new MetricRow("Technician utilization", now.getTechnicianUtilizationPercent(),
+                        before.getTechnicianUtilizationPercent(), "%", 0, percentStyle));
     }
 
-    private MetricRow metric(String label, Number current, Number previous, String unit, CellStyle style) {
-        return new MetricRow(label, exportValue(current), exportValue(previous), unit, trend(current, previous), style);
+    private static Double hours(Double minutes) {
+        return ReportFindings.known(minutes) ? (Double) (minutes / 60) : null;
     }
 
-    private Object exportValue(Number value) {
-        return value == null || (value instanceof Double number && !Double.isFinite(number))
-                ? NO_DATA : value;
+    private XSSFCellStyle changeStyle(MetricRow metric) {
+        if (metric.better() == 0 || !hasNumber(metric.current()) || !hasNumber(metric.previous())) {
+            return textStyle;
+        }
+        int direction = Double.compare(metric.current().doubleValue(), metric.previous().doubleValue());
+        return direction == 0 ? textStyle : direction == metric.better() ? goodStyle : badStyle;
     }
 
     private String trend(Number current, Number previous) {
@@ -258,6 +294,8 @@ final class ReportXlsxExporter implements AutoCloseable {
 
     private void writeTableHeader(SXSSFSheet sheet, String[] headers, int[] widths) {
         Row header = sheet.createRow(0);
+        header.setHeightInPoints(26);
+        sheet.setRepeatingRows(new CellRangeAddress(0, 0, -1, -1));
         for (int i = 0; i < headers.length; i++) {
             sheet.setColumnWidth(i, widths[i] * 256);
             stringCell(header, i, headers[i], headerStyle);
@@ -271,22 +309,46 @@ final class ReportXlsxExporter implements AutoCloseable {
         sheet.setAutoFilter(new CellRangeAddress(0, lastRow, 0, columns - 1));
     }
 
-    private CellStyle style(Font font, short fill, boolean wrap, HorizontalAlignment alignment) {
-        CellStyle style = workbook.createCellStyle();
+    private void dataBar(SXSSFSheet sheet, int column) {
+        if (sheet.getLastRowNum() < 1) {
+            return;
+        }
+        var formatting = sheet.getSheetConditionalFormatting();
+        formatting.addConditionalFormatting(
+                new CellRangeAddress[]{new CellRangeAddress(1, sheet.getLastRowNum(), column, column)},
+                formatting.createConditionalFormattingRule(new XSSFColor(new byte[]{
+                        (byte) SIGNAL.getRed(), (byte) SIGNAL.getGreen(), (byte) SIGNAL.getBlue()}, null)));
+    }
+
+    private Font font(int size, boolean bold, Color color) {
+        XSSFFont font = (XSSFFont) workbook.createFont();
+        font.setFontHeightInPoints((short) size);
+        font.setBold(bold);
+        font.setColor(new XSSFColor(color, null));
+        return font;
+    }
+
+    private XSSFCellStyle number(String format) {
+        XSSFCellStyle style = style(font(11, false, INK), null, LINE);
+        style.setAlignment(HorizontalAlignment.RIGHT);
+        style.setDataFormat(workbook.createDataFormat().getFormat(format));
+        return style;
+    }
+
+    private XSSFCellStyle style(Font font, Color fill, Color line) {
+        XSSFCellStyle style = (XSSFCellStyle) workbook.createCellStyle();
         style.setFont(font);
-        style.setFillForegroundColor(fill);
-        style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-        style.setAlignment(alignment);
+        style.setAlignment(HorizontalAlignment.LEFT);
         style.setVerticalAlignment(VerticalAlignment.CENTER);
-        style.setWrapText(wrap);
-        style.setBorderBottom(BorderStyle.THIN);
-        style.setBorderTop(BorderStyle.THIN);
-        style.setBorderLeft(BorderStyle.THIN);
-        style.setBorderRight(BorderStyle.THIN);
-        style.setBottomBorderColor(IndexedColors.GREY_50_PERCENT.getIndex());
-        style.setTopBorderColor(IndexedColors.GREY_50_PERCENT.getIndex());
-        style.setLeftBorderColor(IndexedColors.GREY_50_PERCENT.getIndex());
-        style.setRightBorderColor(IndexedColors.GREY_50_PERCENT.getIndex());
+        if (fill != null) {
+            style.setFillForegroundColor(new XSSFColor(fill, null));
+            style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        }
+        if (line != null) {
+            style.setWrapText(true);
+            style.setBorderBottom(BorderStyle.THIN);
+            style.setBottomBorderColor(new XSSFColor(line, null));
+        }
         return style;
     }
 
@@ -300,26 +362,9 @@ final class ReportXlsxExporter implements AutoCloseable {
         Cell cell = row.createCell(index);
         if (value == null || (value instanceof Double number && !Double.isFinite(number))) {
             cell.setCellValue(NO_DATA);
+            cell.setCellStyle(textStyle);
         } else {
-            cell.setCellValue(value.doubleValue());
-            cell.setCellStyle(style);
-        }
-    }
-
-    private void numberCell(Row row, int index, Object value, CellStyle style) {
-        if (value instanceof Number number) {
-            numberCell(row, index, number, style);
-        } else {
-            stringCell(row, index, value == null ? NO_DATA : value.toString(), style);
-        }
-    }
-
-    private void dateCell(Row row, int index, java.time.LocalDate value, CellStyle style) {
-        Cell cell = row.createCell(index);
-        if (value == null) {
-            cell.setCellValue(NO_DATA);
-        } else {
-            cell.setCellValue(Date.from(value.atStartOfDay(ZoneId.systemDefault()).toInstant()));
+            cell.setCellValue(style == percentStyle ? value.doubleValue() / 100 : value.doubleValue());
             cell.setCellStyle(style);
         }
     }
@@ -328,6 +373,7 @@ final class ReportXlsxExporter implements AutoCloseable {
         Cell cell = row.createCell(index);
         if (value == null) {
             cell.setCellValue(NO_DATA);
+            cell.setCellStyle(textStyle);
         } else {
             cell.setCellValue(Date.from(value.atZone(ZoneId.systemDefault()).toInstant()));
             cell.setCellStyle(style);
@@ -361,7 +407,8 @@ final class ReportXlsxExporter implements AutoCloseable {
         return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 
-    private record MetricRow(String label, Object current, Object previous, String unit,
-                             String trend, CellStyle valueStyle) {
+    /** @param better 1 when a higher figure is better, -1 when a lower one is, 0 when neither */
+    private record MetricRow(String label, Number current, Number previous, String unit, int better,
+                             CellStyle style) {
     }
 }

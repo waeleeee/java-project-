@@ -49,6 +49,79 @@
         table.classList.add('table-stack');
     });
 
+    // Choosing a machine shows its picture, so nobody reports a problem on the wrong one.
+    document.querySelectorAll('[data-picture-choice]').forEach(function (select) {
+        var picture = document.getElementById(select.getAttribute('data-picture-choice'));
+        function show() {
+            var path = select.options[select.selectedIndex].getAttribute('data-picture');
+            picture.hidden = !path;
+            if (path) {
+                picture.src = path;
+            }
+        }
+        select.addEventListener('change', show);
+        show();
+    });
+
+    document.querySelectorAll('[data-photo-input]').forEach(function (input) {
+        var label = input.parentNode.querySelector('span');
+        var text = label.textContent;
+        var preview = document.querySelector('[data-photo-preview]');
+        input.addEventListener('change', function () {
+            var files = Array.prototype.slice.call(input.files);
+            var large = files.some(function (file) { return file.size > 10 * 1024 * 1024; });
+            input.setCustomValidity(large ? 'Each photo must be 10 MB at most' : '');
+            label.textContent = files.length === 0 ? text : files.length === 1 ? files[0].name : files.length + ' photos chosen';
+            if (preview && files.length === 1) {
+                preview.src = URL.createObjectURL(files[0]);
+            }
+            if (large) {
+                input.reportValidity();
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-range-output]').forEach(function (range) {
+        range.addEventListener('input', function () {
+            document.getElementById(range.getAttribute('data-range-output')).textContent = range.value + '%';
+        });
+    });
+
+    // Repair report: a known repair needs no new explanation.
+    var repair = document.querySelector('[data-repair-choice]');
+    if (repair) {
+        var explanation = document.querySelector('[data-new-repair]');
+        var fields = explanation.querySelectorAll('[required]');
+        var update = function () {
+            explanation.hidden = repair.value !== '';
+            fields.forEach(function (field) { field.required = repair.value === ''; });
+        };
+        repair.addEventListener('change', update);
+        update();
+        document.querySelectorAll('[data-use-solution]').forEach(function (link) {
+            link.addEventListener('click', function () {
+                repair.value = link.getAttribute('data-use-solution');
+                update();
+                document.getElementById('result').focus({preventScroll: true});
+            });
+        });
+    }
+
+    // Ticked steps stay ticked on this device, even after the page reloads.
+    document.querySelectorAll('[data-steps]').forEach(function (list) {
+        var key = 'maintenix-steps-' + list.getAttribute('data-steps');
+        var boxes = list.querySelectorAll('input');
+        var done = (window.localStorage.getItem(key) || '').split(',');
+        boxes.forEach(function (box, index) {
+            box.checked = done.indexOf(String(index)) >= 0;
+            box.addEventListener('change', function () {
+                window.localStorage.setItem(key, Array.prototype.map.call(boxes, function (b, n) {
+                    return b.checked ? n : '';
+                }).filter(String).join(','));
+            });
+        });
+    });
+
     function createIcon(name) {
         var ns = 'http://www.w3.org/2000/svg';
         var svg = document.createElementNS(ns, 'svg');

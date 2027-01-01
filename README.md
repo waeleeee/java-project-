@@ -12,7 +12,7 @@ psql -U postgres -d maintenix -f database/schema.sql
 psql -U postgres -d maintenix -f database/sample-data.sql      # optional demo data
 psql -U postgres -d maintenix -f database/sample-knowledge.sql # optional simulated repair knowledge
 # for an existing database, apply each new script in database/migrations/
-# in numerical order (V1 to V11), after a backup: see docs/INSTALLATION_GUIDE.md
+# in numerical order (V1 to V13), after a backup: see docs/INSTALLATION_GUIDE.md
 
 # 2. credentials: environment variables (never committed)
 export MAINTENIX_DB_PASSWORD='your-postgres-password'          # Windows PowerShell: $env:MAINTENIX_DB_PASSWORD='...'

@@ -19,7 +19,7 @@
     <tbody>
     <c:forEach items="${items}" var="r">
         <tr><td>${r.id}</td><td><a href="${ctx}/requests/view?id=${r.id}"><c:out value="${r.title}"/></a></td>
-            <td><c:out value="${r.equipment.name}"/></td><td><c:out value="${r.requester.fullName}"/></td>
+            <td><span class="machine-cell"><img class="thumb" src="${ctx}${r.equipment.thumbnailPath}" alt="" loading="lazy"><c:out value="${r.equipment.name}"/></span></td><td><c:out value="${r.requester.fullName}"/></td>
             <td><span class="badge pr-${r.priority}">${r.priority.label}</span></td>
             <td><span class="badge st-${r.status}">${r.status.label}</span></td>
             <td class="when">${r.slaDueAtText}<c:if test="${r.slaOverdue}"> <span class="badge sla-overdue">Overdue</span></c:if></td>

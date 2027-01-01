@@ -12,9 +12,8 @@
 <div class="grid-2 grid-main">
 <section class="card">
     <div class="card-head"><h2><c:out value="${r.title}"/></h2><span class="badge st-${r.status}">${r.status.label}</span></div>
+    <c:set var="machine" value="${r.equipment}"/><%@ include file="/WEB-INF/views/_machine.jspf" %>
     <dl class="details">
-        <dt>Equipment</dt><dd><c:if test="${roleName != 'EMPLOYEE'}"><a href="${ctx}/equipment/view?id=${r.equipment.id}"><c:out value="${r.equipment.name}"/></a></c:if>
-            <c:if test="${roleName == 'EMPLOYEE'}"><c:out value="${r.equipment.name}"/></c:if></dd>
         <dt>Requester</dt><dd><c:out value="${r.requester.fullName}"/></dd>
         <c:if test="${not empty r.reviewReason}"><dt>Review reason</dt><dd class="pre"><c:out value="${r.reviewReason}"/></dd></c:if>
         <dt>Priority</dt><dd><span class="badge pr-${r.priority}">${r.priority.label}</span></dd>

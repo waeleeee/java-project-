@@ -26,38 +26,40 @@
         <div class="form-actions report-filter-actions">
             <button class="btn btn-primary" type="submit">Apply filters</button>
             <a class="btn btn-outline" href="${ctx}/reports">Reset</a>
-            <a class="btn btn-outline push" href="<c:out value='${csvUrl}'/>"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>CSV</a>
-            <a class="btn btn-outline" href="<c:out value='${pdfUrl}'/>"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>PDF</a>
-            <a class="btn btn-outline" href="<c:out value='${xlsxUrl}'/>"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>Excel</a>
+            <a class="btn btn-outline push" href="<c:out value='${csvUrl}'/>"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>Data (CSV)</a>
+            <a class="btn btn-outline" href="<c:out value='${pdfUrl}'/>"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>Report (PDF)</a>
+            <a class="btn btn-outline" href="<c:out value='${xlsxUrl}'/>"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>Workbook (Excel)</a>
         </div>
     </form>
-    <p class="muted">Request KPIs use the request creation date range. Technician utilization uses scheduled dates. Trends compare the immediately preceding period of equal length.</p>
+    <p class="muted">Requests are counted by the day they were created, technician hours by the day they were planned. Each figure is compared with the period of the same length just before.</p>
 </section>
 
 <c:set var="m" value="${report.metrics}"/>
 <c:set var="previous" value="${report.previousMetrics}"/>
+<section class="card findings"><div class="card-head"><h2>What stands out</h2></div>
+    <ul><c:forEach items="${report.findings}" var="x"><li><c:out value="${x}"/></li></c:forEach></ul></section>
 <div class="stats report-stats">
-    <article class="stat"><div class="stat-value">${m.backlog}</div><div class="stat-label">Open backlog</div><small class="muted">Previous: ${previous.backlog}</small></article>
-    <article class="stat"><div class="stat-value"><c:choose><c:when test="${empty m.mttrMinutes}">—</c:when><c:otherwise><fmt:formatNumber value="${m.mttrMinutes}" maxFractionDigits="2"/></c:otherwise></c:choose></div><div class="stat-label">MTTR (minutes)</div><small class="muted">Previous: <c:choose><c:when test="${empty previous.mttrMinutes}">—</c:when><c:otherwise><fmt:formatNumber value="${previous.mttrMinutes}" maxFractionDigits="2"/></c:otherwise></c:choose></small></article>
-    <article class="stat"><div class="stat-value"><c:choose><c:when test="${empty m.responseMinutes}">—</c:when><c:otherwise><fmt:formatNumber value="${m.responseMinutes}" maxFractionDigits="2"/></c:otherwise></c:choose></div><div class="stat-label">Response time (minutes)</div><small class="muted">Previous: <c:choose><c:when test="${empty previous.responseMinutes}">—</c:when><c:otherwise><fmt:formatNumber value="${previous.responseMinutes}" maxFractionDigits="2"/></c:otherwise></c:choose></small></article>
-    <article class="stat"><div class="stat-value"><c:choose><c:when test="${empty m.slaCompliancePercent}">—</c:when><c:otherwise><fmt:formatNumber value="${m.slaCompliancePercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></div><div class="stat-label">SLA compliance</div><small class="muted">Previous: <c:choose><c:when test="${empty previous.slaCompliancePercent}">—</c:when><c:otherwise><fmt:formatNumber value="${previous.slaCompliancePercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></small></article>
-    <article class="stat"><div class="stat-value"><c:choose><c:when test="${empty m.preventiveRatioPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${m.preventiveRatioPercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></div><div class="stat-label">Preventive request ratio</div><small class="muted">Previous: <c:choose><c:when test="${empty previous.preventiveRatioPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${previous.preventiveRatioPercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></small></article>
-    <article class="stat"><div class="stat-value">${m.failures}</div><div class="stat-label">Corrective failures</div><small class="muted">Previous: ${previous.failures}</small></article>
-    <article class="stat"><div class="stat-value"><fmt:formatNumber value="${m.downtimeHours}" maxFractionDigits="2"/></div><div class="stat-label">Downtime (hours)</div><small class="muted">Previous: <fmt:formatNumber value="${previous.downtimeHours}" maxFractionDigits="2"/></small></article>
-    <article class="stat"><div class="stat-value"><c:choose><c:when test="${empty m.technicianUtilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${m.technicianUtilizationPercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></div><div class="stat-label">Average technician utilization</div><small class="muted">Previous: <c:choose><c:when test="${empty previous.technicianUtilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${previous.technicianUtilizationPercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></small></article>
+    <article class="stat"><div class="stat-value">${m.backlog}</div><div class="stat-label">Open requests</div><small class="muted">Before: ${previous.backlog}</small></article>
+    <article class="stat"><div class="stat-value"><c:out value="${m.mttrText}" default="—"/></div><div class="stat-label">Average repair time</div><small class="muted">Before: <c:out value="${previous.mttrText}" default="—"/></small></article>
+    <article class="stat"><div class="stat-value"><c:out value="${m.responseText}" default="—"/></div><div class="stat-label">Average response time</div><small class="muted">Before: <c:out value="${previous.responseText}" default="—"/></small></article>
+    <article class="stat"><div class="stat-value"><c:choose><c:when test="${empty m.slaCompliancePercent}">—</c:when><c:otherwise><fmt:formatNumber value="${m.slaCompliancePercent}" maxFractionDigits="1"/>%</c:otherwise></c:choose></div><div class="stat-label">Deadlines met</div><small class="muted">Before: <c:choose><c:when test="${empty previous.slaCompliancePercent}">—</c:when><c:otherwise><fmt:formatNumber value="${previous.slaCompliancePercent}" maxFractionDigits="1"/>%</c:otherwise></c:choose></small></article>
+    <article class="stat"><div class="stat-value">${m.failures}</div><div class="stat-label">Breakdowns</div><small class="muted">Before: ${previous.failures}</small></article>
+    <article class="stat"><div class="stat-value"><c:choose><c:when test="${empty m.downtimeHours}">—</c:when><c:otherwise><fmt:formatNumber value="${m.downtimeHours}" maxFractionDigits="1"/></c:otherwise></c:choose></div><div class="stat-label">Downtime (hours)</div><small class="muted">Before: <c:choose><c:when test="${empty previous.downtimeHours}">—</c:when><c:otherwise><fmt:formatNumber value="${previous.downtimeHours}" maxFractionDigits="1"/></c:otherwise></c:choose></small></article>
+    <article class="stat"><div class="stat-value"><c:choose><c:when test="${empty m.preventiveRatioPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${m.preventiveRatioPercent}" maxFractionDigits="1"/>%</c:otherwise></c:choose></div><div class="stat-label">Preventive share</div><small class="muted">Before: <c:choose><c:when test="${empty previous.preventiveRatioPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${previous.preventiveRatioPercent}" maxFractionDigits="1"/>%</c:otherwise></c:choose></small></article>
+    <article class="stat"><div class="stat-value"><c:choose><c:when test="${empty m.technicianUtilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${m.technicianUtilizationPercent}" maxFractionDigits="1"/>%</c:otherwise></c:choose></div><div class="stat-label">Technician utilization</div><small class="muted">Before: <c:choose><c:when test="${empty previous.technicianUtilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${previous.technicianUtilizationPercent}" maxFractionDigits="1"/>%</c:otherwise></c:choose></small></article>
 </div>
 
 <div class="grid-2">
     <section class="card">
-        <div class="card-head"><h2>Failures per equipment</h2></div>
-        <c:if test="${empty report.equipmentMetrics}"><div class="empty">No equipment failures match these filters.</div></c:if>
+        <div class="card-head"><h2>Breakdowns by machine</h2></div>
+        <c:if test="${empty report.equipmentMetrics}"><div class="empty">No breakdown matches these filters.</div></c:if>
         <c:if test="${not empty report.equipmentMetrics}">
             <c:set var="maxFailures" value="1"/>
             <c:forEach items="${report.equipmentMetrics}" var="row"><c:if test="${row.failures > maxFailures}"><c:set var="maxFailures" value="${row.failures}"/></c:if></c:forEach>
-            <div class="table-wrap"><table class="table"><thead><tr><th>Equipment</th><th>Location</th><th>Failures</th><th>Downtime (hours)</th></tr></thead>
+            <div class="table-wrap"><table class="table"><thead><tr><th>Machine</th><th>Location</th><th>Breakdowns</th><th>Downtime (hours)</th></tr></thead>
                 <tbody><c:forEach items="${report.equipmentMetrics}" var="row"><tr>
                     <td><a href="${ctx}/equipment/view?id=${row.equipmentId}"><c:out value="${row.name}"/></a></td>
-                    <td><c:out value="${row.location}"/></td><td><div class="with-value"><div class="bar"><span style="width:${row.failures * 100 / maxFailures}%"></span></div>${row.failures}</div></td><td><fmt:formatNumber value="${row.downtimeHours}" maxFractionDigits="2"/></td>
+                    <td><c:out value="${row.location}"/></td><td><div class="with-value"><div class="bar"><span style="width:${row.failures * 100 / maxFailures}%"></span></div>${row.failures}</div></td><td><fmt:formatNumber value="${row.downtimeHours}" maxFractionDigits="1"/></td>
                 </tr></c:forEach></tbody></table></div>
         </c:if>
     </section>
@@ -67,9 +69,9 @@
         <c:if test="${not empty report.technicianMetrics}">
             <div class="table-wrap"><table class="table"><thead><tr><th>Technician</th><th>Scheduled hours</th><th>Utilization</th><th>Previous period</th></tr></thead>
                 <tbody><c:forEach items="${report.technicianMetrics}" var="row"><tr>
-                    <td><c:out value="${row.technician.fullName}"/></td><td><fmt:formatNumber value="${row.scheduledHours}" maxFractionDigits="2"/></td>
-                    <td><div class="with-value"><div class="bar"><span style="width:${empty row.utilizationPercent ? 0 : (row.utilizationPercent > 100 ? 100 : row.utilizationPercent)}%"></span></div><span><c:choose><c:when test="${empty row.utilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${row.utilizationPercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></span></div></td>
-                    <td><c:choose><c:when test="${empty row.previousUtilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${row.previousUtilizationPercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></td>
+                    <td><c:out value="${row.technician.fullName}"/></td><td><fmt:formatNumber value="${row.scheduledHours}" maxFractionDigits="1"/></td>
+                    <td><div class="with-value"><div class="bar"><span style="width:${empty row.utilizationPercent ? 0 : (row.utilizationPercent > 100 ? 100 : row.utilizationPercent)}%"></span></div><span><c:choose><c:when test="${empty row.utilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${row.utilizationPercent}" maxFractionDigits="1"/>%</c:otherwise></c:choose></span></div></td>
+                    <td><c:choose><c:when test="${empty row.previousUtilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${row.previousUtilizationPercent}" maxFractionDigits="1"/>%</c:otherwise></c:choose></td>
                 </tr></c:forEach></tbody></table></div>
         </c:if>
     </section>

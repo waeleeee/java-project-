@@ -3,6 +3,7 @@
 <a class="back-link" href="${ctx}/equipment"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-left"/></svg>Equipment</a>
 <div class="grid-2">
 <section class="card">
+    <figure class="machine-photo"><img src="${ctx}${e.picturePath}" alt="<c:out value='${e.name}'/>"><c:if test="${!e.photographed}"><figcaption>Illustration<c:if test="${roleName == 'ADMIN'}"> · <a href="${ctx}/equipment/edit?id=${e.id}#photo">Add the real photo</a></c:if></figcaption></c:if></figure>
     <div class="card-head"><h2><c:out value="${e.name}"/></h2><span class="badge eq-${e.status}">${e.status.label}</span></div>
     <dl class="details">
         <dt>Serial number</dt><dd><c:out value="${e.serialNumber}" default="—"/></dd>

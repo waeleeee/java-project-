@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Error · MAINTENIX</title>
     <link rel="icon" href="${ctx}/assets/img/mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=instrument-1">
+    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=instrument-2">
 </head>
 <body>
 <%@ include file="/WEB-INF/views/_icons.jspf" %>

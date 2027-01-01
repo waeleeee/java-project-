@@ -33,7 +33,7 @@
                     <tbody>
                     <c:forEach items="${dashboard.recentRequests}" var="r">
                         <tr><td><a href="${ctx}/requests/view?id=${r.id}"><c:out value="${r.title}"/></a></td>
-                            <td><c:out value="${r.equipment.name}"/></td>
+                            <td><span class="machine-cell"><img class="thumb" src="${ctx}${r.equipment.thumbnailPath}" alt="" loading="lazy"><c:out value="${r.equipment.name}"/></span></td>
                             <td><span class="badge pr-${r.priority}">${r.priority.label}</span></td>
                             <td><span class="badge st-${r.status}">${r.status.label}</span></td></tr>
                     </c:forEach>

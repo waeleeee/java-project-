@@ -68,6 +68,19 @@ public class Intervention extends BaseEntity {
     @Column(name = "version", nullable = false)
     private int version;
 
+    /** Planned to have started, or to be finished, before now. */
+    public boolean isLate() {
+        LocalDateTime limit = status == RequestStatus.ASSIGNED ? scheduledDate
+                : status == RequestStatus.IN_PROGRESS ? plannedEndDate : null;
+        return limit != null && limit.isBefore(LocalDateTime.now());
+    }
+
+    public String getScheduledDay() { return util.Dates.friendly(scheduledDate, LocalDateTime.now()); }
+    public String getPlannedEndDay() { return util.Dates.friendly(plannedEndDate, LocalDateTime.now()); }
+    public String getStartDay() { return util.Dates.friendly(startDate, LocalDateTime.now()); }
+    public String getCompletionDay() { return util.Dates.friendly(completionDate, LocalDateTime.now()); }
+    public String getDurationText() { return util.Dates.duration(estimatedDurationMinutes); }
+
     public String getScheduledDateText() { return util.Dates.format(scheduledDate); }
     public String getPlannedEndDateText() { return util.Dates.format(plannedEndDate); }
     public String getStartDateText() { return util.Dates.format(startDate); }

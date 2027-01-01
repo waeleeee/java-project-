@@ -4,7 +4,7 @@
 <a class="back-link" href="${ctx}/requests/view?id=${r.id}"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-left"/></svg>Request #${r.id}</a>
 <section class="card">
     <div class="card-head"><h2><c:out value="${r.title}"/></h2><span class="badge st-${r.status}">${r.status.label}</span></div>
-    <p class="muted"><c:out value="${r.equipment.name}"/><c:if test="${not empty view.type}"> · <c:out value="${view.type.name}"/></c:if></p>
+    <c:set var="machine" value="${r.equipment}"/><%@ include file="/WEB-INF/views/_machine.jspf" %>
     <p class="pre"><c:out value="${r.description}"/></p>
     <c:if test="${empty view.type}"><div class="alert alert-error">This equipment has no type, so nothing can be learned or suggested. Ask an administrator to set its type.</div></c:if>
     <c:if test="${view.canObserve && !view.canRecord}"><div class="alert alert-success">You can record symptoms now. Start the intervention to confirm causes and record repairs.</div></c:if>

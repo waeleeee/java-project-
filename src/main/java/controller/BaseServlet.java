@@ -35,7 +35,7 @@ public abstract class BaseServlet extends HttpServlet {
             "reason", "role", "scheduledDate", "serialNumber", "specialty", "status", "supportEmail",
             "technicianId", "title", "username", "workPerformed", "highSlaHours", "mediumSlaHours",
             "lowSlaHours", "requiredSpecialty", "endDate", "startDate", "active", "checklist", "frequencyDays",
-            "nextDueDate", "causeId", "checkPerformed", "details", "equipmentTypeId", "newCause", "newSteps",
+            "nextDueDate", "cause", "caption", "causeId", "checkPerformed", "details", "equipmentTypeId", "newCause", "newSteps",
             "newTitle", "occurredOn", "result", "solutionId", "steps"
     };
 
@@ -117,7 +117,11 @@ public abstract class BaseServlet extends HttpServlet {
     }
 
     protected <T> void setPaginatedItems(HttpServletRequest req, java.util.List<T> items) {
-        Page<T> page = Page.of(items, req.getParameter("page"), 10);
+        setPaginatedItems(req, items, 10);
+    }
+
+    protected <T> void setPaginatedItems(HttpServletRequest req, java.util.List<T> items, int pageSize) {
+        Page<T> page = Page.of(items, req.getParameter("page"), pageSize);
         req.setAttribute("items", page.getItems());
         req.setAttribute("pageNumber", page.getPageNumber());
         req.setAttribute("totalPages", page.getTotalPages());
