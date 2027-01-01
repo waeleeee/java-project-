@@ -29,6 +29,7 @@
             <a class="btn btn-outline" href="${ctx}/reports">Reset</a>
             <a class="btn btn-outline" href="<c:out value='${csvUrl}'/>">Export CSV</a>
             <a class="btn btn-outline" href="<c:out value='${pdfUrl}'/>">Export PDF</a>
+            <a class="btn btn-outline" href="<c:out value='${xlsxUrl}'/>">Export XLSX</a>
         </div>
     </form>
     <p class="muted">Request KPIs use the request creation date range. Technician utilization uses scheduled dates. Trends compare the immediately preceding period of equal length.</p>

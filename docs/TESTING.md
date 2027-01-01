@@ -2,9 +2,9 @@
 
 ## Automated unit tests
 
-Run `mvn test`. The current suite has **49 JUnit 5 tests** covering request workflows and permissions, authentication and
+Run `mvn test`. The current suite has **50 JUnit 5 tests** covering request workflows and permissions, authentication and
 lockout, intervention concurrency and planning, preventive-plan validation and catch-up rules, reporting KPI formulas,
-settings, notifications, dates, and database pagination.
+settings, notifications, dates, database pagination, and PDF/XLSX export structure.
 
 ## PostgreSQL integration tests
 
@@ -14,14 +14,22 @@ database from `database/test-pre-v4-schema.sql`, creates and validates a pre-mig
 applies V4 through V7 in single transactions before running `mvn -Ppostgres-integration verify`. The database and
 backup are retained for inspection; the script never drops or resets them.
 
-The latest successful run used `maintenix_phase1_it_20261227_010857_3805` and passed **15 PostgreSQL integration tests**
-and **49 unit tests**:
+The latest recorded full integration run used `maintenix_phase1_it_20261227_010857_3805` and passed **15 PostgreSQL
+integration tests** and **49 unit tests**, before the report-specific integration cases below were added. The current
+unit suite passes **50 tests**. Two additional PostgreSQL cases now cover in-progress response time and the complete
+CSV/PDF/XLSX exports; rerun the isolated integration script to execute those cases.
 
 * V4 concurrency constraint and concurrent active-intervention assignment.
 * V5 legacy duration/SLA backfill, booking conflicts, unavailability, reassignment history, and notifications.
 * V6 preventive plan catch-up/idempotency, skipped-date history, checklist snapshots, ownership, completion validation,
   and database constraints.
 * V7 report filters, database aggregates, date-range behavior, pagination, indexes, CSV escaping, and valid PDF output.
+* In-progress response-time calculation, paginated PDF layout/font embedding, and XLSX sheet structure, styles,
+  filters, frozen headers, and typed values.
+
+`ReportExportPreviewTest` is database-independent. If `MAINTENIX_REPORT_SAMPLE_DIR` is set while running `mvn test`,
+it writes a multi-page PDF, an XLSX workbook, and PNG previews of the PDF summary and request-table pages. Its preview
+data uses English/French text only.
 
 The PostgreSQL test password is requested with hidden input unless `MAINTENIX_TEST_DB_PASSWORD` is set only for the
 current PowerShell process.
@@ -36,7 +44,8 @@ flows. Do not run `schema.sql` or `sample-data.sql` against an existing installa
    is present and unfinished items prevent completion.
 3. As the assigned technician, complete the checklist and intervention. Confirm its history links back to the request.
 4. Open **Reports**, set date/equipment/location/technician/priority filters, inspect the KPI trends and drill-down
-   pages, then download CSV and PDF.
+   pages, then download CSV, PDF, and XLSX. CSV should contain only one request table; PDF should be landscape A4 with
+   page numbers and repeated table headings; XLSX should contain Summary, Equipment, Technicians, and Requests.
 5. As a technician, verify that planning/report administration links and other technicians' calendars are not exposed.
    Confirm employee access is denied and POST requests without `_csrf` receive HTTP 403.
 

@@ -47,6 +47,12 @@ public class ReportServlet extends BaseServlet {
                 reports.writePdf(resp.getOutputStream(), filter);
                 return;
             }
+            if (path.equals("/export.xlsx")) {
+                resp.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                resp.setHeader("Content-Disposition", "attachment; filename=\"maintenix-report.xlsx\"");
+                reports.writeXlsx(resp.getOutputStream(), filter);
+                return;
+            }
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
@@ -68,6 +74,7 @@ public class ReportServlet extends BaseServlet {
                 + "&page=" + (report.getPageNumber() + 1));
         req.setAttribute("csvUrl", req.getContextPath() + "/reports/export.csv?" + query);
         req.setAttribute("pdfUrl", req.getContextPath() + "/reports/export.pdf?" + query);
+        req.setAttribute("xlsxUrl", req.getContextPath() + "/reports/export.xlsx?" + query);
         render(req, resp, "reports", "Maintenance reports", "reports");
     }
 

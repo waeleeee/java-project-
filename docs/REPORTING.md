@@ -29,6 +29,19 @@ pagination, and exports read request rows in fixed-size batches.
   mean across the technicians matching the filters.
 
 If a metric has no qualifying observations, the UI displays an em dash instead of treating the missing value as zero.
-Each trend compares the selected range with the immediately preceding range of equal calendar-day length. CSV and PDF
-exports include the selected filters, KPI values for both periods, equipment and technician summaries, and matching
-request records.
+Each trend compares the selected range with the immediately preceding range of equal calendar-day length.
+
+Response time uses the first recorded intervention start at or after request creation, regardless of whether the
+intervention is still `IN_PROGRESS` or has been completed. Therefore, an in-progress request contributes a numeric
+response time when it has a valid recorded start; the metric is unavailable only when the matching requests have no
+qualifying starts.
+
+* **CSV** is plain request data: one matching-request table, one header row, and no report-summary or KPI sections.
+* **PDF** is a landscape A4 report. It includes the organization, report period, generation time, filter names, KPI
+  values and trends, comparison charts, equipment/technician/request tables, repeated table headers, and page numbers.
+  “No data” is shown when a metric is unavailable. Noto Sans Arabic is embedded and ICU4J shapes and lays out Arabic
+  text; the font's OFL license is included alongside the font resource.
+* **XLSX** contains Summary, Equipment, Technicians, and Requests sheets. Tables have styled, frozen, filterable
+  headers, explicit column widths, and numeric/date cell values. Missing summary metrics are labeled “No data”.
+
+Filter names, not database identifiers, are included in report exports.

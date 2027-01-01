@@ -1,12 +1,19 @@
 package integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import enums.Priority;
 import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.StringWriter;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -14,9 +21,17 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
+import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDFont;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import service.ReportFilter;
@@ -92,7 +107,9 @@ class Phase4ReportingPostgresIT {
 
         StringWriter csv = new StringWriter();
         reports.writeCsv(csv, filter);
-        assertTrue(csv.toString().contains("Request ID"));
+        assertTrue(csv.toString().startsWith("\"Request ID\",\"Title\""));
+        assertEquals(1, csv.toString().lines().filter(line -> line.startsWith("\"Request ID\"")).count());
+        assertFalse(csv.toString().contains("\"Metric\""));
         assertTrue(csv.toString().contains(completedRequestTitle.replace("\"", "\"\"")));
 
         ByteArrayOutputStream pdf = new ByteArrayOutputStream();
@@ -102,6 +119,95 @@ class Phase4ReportingPostgresIT {
         try (PDDocument document = Loader.loadPDF(pdf.toByteArray())) {
             assertTrue(document.getNumberOfPages() > 0);
         }
+    }
+
+    @Test
+    void inProgressRequestsWithRecordedStartsContributeToResponseTime() throws SQLException {
+        try (Connection connection = open()) {
+            insertInProgressRequest(connection, "In-progress response fixture", "CRITICAL", 90, true);
+            insertInProgressRequest(connection, "Unstarted response fixture", "HIGH", 0, false);
+        }
+        LocalDate today = LocalDate.now();
+        ReportService reports = new ReportService();
+
+        ReportFilter startedFilter = new ReportFilter(today, today, equipmentId, "Reporting Bay",
+                technicianId, Priority.CRITICAL);
+        ReportService.ReportData started = reports.report(startedFilter, 1);
+        assertEquals(2, started.getTotalRequests());
+        assertEquals(60.0, started.getMetrics().getResponseMinutes(), 0.001);
+
+        ReportFilter unstartedFilter = new ReportFilter(today, today, equipmentId, "Reporting Bay",
+                technicianId, Priority.HIGH);
+        assertNull(reports.report(unstartedFilter, 1).getMetrics().getResponseMinutes());
+    }
+
+    @Test
+    void pdfAndXlsxExportsAreStructuredPagedAndUnicodeSafe() throws Exception {
+        try (Connection connection = open()) {
+            insertInProgressRequest(connection, "In progress sample", "HIGH", 35, true);
+            for (int i = 0; i < 65; i++) {
+                insertOpenRequest(connection, "LOW", "Équipement sample " + i + " - courroie de transmission");
+            }
+        }
+        LocalDate today = LocalDate.now();
+        ReportFilter filter = new ReportFilter(today, today, equipmentId, "Reporting Bay", null, null);
+        ReportService reports = new ReportService();
+
+        ByteArrayOutputStream pdfOutput = new ByteArrayOutputStream();
+        reports.writePdf(pdfOutput, filter);
+        byte[] pdfBytes = pdfOutput.toByteArray();
+        try (PDDocument document = Loader.loadPDF(pdfBytes)) {
+            assertTrue(document.getNumberOfPages() >= 5);
+            assertEquals(PDRectangle.A4.getHeight(), document.getPage(0).getMediaBox().getWidth(), 0.5);
+            assertEquals(PDRectangle.A4.getWidth(), document.getPage(0).getMediaBox().getHeight(), 0.5);
+            boolean embeddedFont = false;
+            PDFTextStripper stripper = new PDFTextStripper();
+            String allText = stripper.getText(document);
+            for (COSName name : document.getPage(0).getResources().getFontNames()) {
+                PDFont font = document.getPage(0).getResources().getFont(name);
+                embeddedFont |= font instanceof PDType0Font && font.isEmbedded();
+            }
+            assertTrue(embeddedFont);
+            assertTrue(allText.contains("Équipement sample"));
+            assertTrue(allText.codePoints().anyMatch(codePoint ->
+                    Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.ARABIC));
+            assertFalse(allText.contains("n/a"));
+            assertTrue(allText.contains("In progress"));
+            for (int page = 1; page <= document.getNumberOfPages(); page++) {
+                stripper.setStartPage(page);
+                stripper.setEndPage(page);
+                String pageText = stripper.getText(document);
+                assertTrue(pageText.contains("Page " + page + " of " + document.getNumberOfPages()));
+                if (pageText.contains("Requests (")) {
+                    assertTrue(pageText.contains("ID"));
+                    assertTrue(pageText.contains("Title"));
+                }
+            }
+        }
+
+        ByteArrayOutputStream xlsxOutput = new ByteArrayOutputStream();
+        reports.writeXlsx(xlsxOutput, filter);
+        byte[] xlsxBytes = xlsxOutput.toByteArray();
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(xlsxBytes))) {
+            assertEquals(List.of("Summary", "Equipment", "Technicians", "Requests"),
+                    List.of(workbook.getSheetName(0), workbook.getSheetName(1),
+                            workbook.getSheetName(2), workbook.getSheetName(3)));
+            var requests = workbook.getSheet("Requests");
+            assertTrue(requests.getLastRowNum() >= 65);
+            assertTrue(requests.getPaneInformation().isFreezePane());
+            assertTrue(requests.getCTWorksheet().isSetAutoFilter());
+            assertEquals(CellType.NUMERIC, requests.getRow(1).getCell(0).getCellType());
+            assertEquals(CellType.NUMERIC, requests.getRow(1).getCell(7).getCellType());
+            boolean hasFrenchTitle = false;
+            for (int rowIndex = 1; rowIndex <= requests.getLastRowNum(); rowIndex++) {
+                String title = requests.getRow(rowIndex).getCell(1).getStringCellValue();
+                hasFrenchTitle |= title.contains("Équipement sample") && title.contains("courroie de transmission");
+            }
+            assertTrue(hasFrenchTitle);
+            assertEquals("Reporting fixture equipment", workbook.getSheet("Summary")
+                    .getRow(3).getCell(1).getStringCellValue());
+        }
+        writeSampleFilesIfRequested(pdfBytes, xlsxBytes);
     }
 
     @Test
@@ -223,6 +329,40 @@ class Phase4ReportingPostgresIT {
         }
     }
 
+    private void insertInProgressRequest(Connection connection, String title, String priority,
+                                         int responseMinutes, boolean hasStart) throws SQLException {
+        long requestId;
+        try (PreparedStatement insert = connection.prepareStatement(
+                "INSERT INTO maintenance_requests(title, description, equipment_id, requester_id, priority, status, "
+                        + "assigned_technician_id, created_at, sla_due_at) "
+                        + "VALUES (?, 'response-time fixture', ?, ?, ?, 'IN_PROGRESS', ?, "
+                        + "CURRENT_DATE + INTERVAL '10 hours', CURRENT_DATE + INTERVAL '16 hours') RETURNING id")) {
+            insert.setString(1, title);
+            insert.setLong(2, equipmentId);
+            insert.setLong(3, requesterId);
+            insert.setString(4, priority);
+            insert.setLong(5, technicianId);
+            try (ResultSet result = insert.executeQuery()) {
+                assertTrue(result.next());
+                requestId = result.getLong(1);
+            }
+        }
+        String startDate = hasStart
+                ? "CURRENT_DATE + INTERVAL '10 hours' + INTERVAL '" + responseMinutes + " minutes'"
+                : "NULL";
+        try (PreparedStatement insert = connection.prepareStatement(
+                "INSERT INTO interventions(maintenance_request_id, technician_id, assigned_by_id, priority, "
+                        + "scheduled_date, estimated_duration_minutes, start_date, status) "
+                        + "VALUES (?, ?, ?, ?, CURRENT_DATE + INTERVAL '10 hours', 120, " + startDate
+                        + ", 'IN_PROGRESS')")) {
+            insert.setLong(1, requestId);
+            insert.setLong(2, technicianId);
+            insert.setLong(3, managerId);
+            insert.setString(4, priority);
+            insert.executeUpdate();
+        }
+    }
+
     private void insertPreventiveRequest(Connection connection) throws SQLException {
         try (PreparedStatement insert = connection.prepareStatement(
                 "INSERT INTO maintenance_requests(title, description, equipment_id, requester_id, priority, status, "
@@ -246,6 +386,19 @@ class Phase4ReportingPostgresIT {
             insert.setString(4, priority);
             insert.executeUpdate();
         }
+    }
+
+    private static void writeSampleFilesIfRequested(byte[] pdf, byte[] xlsx) throws IOException {
+        String directory = System.getenv("MAINTENIX_REPORT_SAMPLE_DIR");
+        if (directory == null || directory.isBlank()) {
+            return;
+        }
+        Path output = Path.of(directory).toAbsolutePath().normalize();
+        Files.createDirectories(output);
+        Files.write(output.resolve("maintenix-report-sample.pdf"), pdf,
+                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+        Files.write(output.resolve("maintenix-report-sample.xlsx"), xlsx,
+                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
     }
 
     private Connection open() throws SQLException {

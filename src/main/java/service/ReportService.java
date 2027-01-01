@@ -1,23 +1,20 @@
 package service;
 
 import entity.MaintenanceRequest;
+import entity.Equipment;
 import entity.User;
 import enums.RoleName;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.Writer;
-import java.text.Normalizer;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.pdmodel.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
-import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import repository.EquipmentRepository;
 import repository.ReportRepository;
 import repository.UserRepository;
 import util.Db;
@@ -27,7 +24,9 @@ public class ReportService {
     private static final int EXPORT_BATCH_SIZE = 250;
     private static final int BREAKDOWN_PAGE_SIZE = 100;
     private final ReportRepository repository = new ReportRepository();
+    private final EquipmentRepository equipment = new EquipmentRepository();
     private final UserRepository users = new UserRepository();
+    private final ApplicationSettingsService settings = new ApplicationSettingsService();
 
     public static class WorkloadRow {
         private final User technician;
@@ -147,57 +146,16 @@ public class ReportService {
     }
 
     public void writeCsv(Writer output, ReportFilter filter) throws IOException {
-        ReportKpis.Metrics metrics = metricsFor(filter);
-        ReportKpis.Metrics previous = metricsFor(filter.previousPeriod());
-        writeCsvRow(output, "From date", filter.fromDate().toString());
-        writeCsvRow(output, "To date", filter.toDate().toString());
-        writeCsvRow(output, "Filters", filterDescription(filter));
-        output.write("\r\n");
-        writeCsvRow(output, "Metric", "Current period", "Previous period");
-        writeCsvRow(output, "Backlog", Long.toString(metrics.getBacklog()), Long.toString(previous.getBacklog()));
-        writeCsvRow(output, "MTTR (minutes)", format(metrics.getMttrMinutes()), format(previous.getMttrMinutes()));
-        writeCsvRow(output, "Response time (minutes)", format(metrics.getResponseMinutes()),
-                format(previous.getResponseMinutes()));
-        writeCsvRow(output, "SLA compliance (%)", format(metrics.getSlaCompliancePercent()),
-                format(previous.getSlaCompliancePercent()));
-        writeCsvRow(output, "Preventive requests (%)", format(metrics.getPreventiveRatioPercent()),
-                format(previous.getPreventiveRatioPercent()));
-        writeCsvRow(output, "Failures", Long.toString(metrics.getFailures()), Long.toString(previous.getFailures()));
-        writeCsvRow(output, "Downtime (hours)", format(metrics.getDowntimeHours()),
-                format(previous.getDowntimeHours()));
-        writeCsvRow(output, "Technician utilization (%)", format(metrics.getTechnicianUtilizationPercent()),
-                format(previous.getTechnicianUtilizationPercent()));
-        output.write("\r\n");
-        writeCsvRow(output, "Equipment", "Location", "Failures", "Downtime (hours)");
-        for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
-            int pageOffset = offset;
-            List<ReportRepository.EquipmentAggregate> page = Db.read(
-                    () -> repository.equipmentBreakdown(filter, pageOffset, EXPORT_BATCH_SIZE));
-            for (ReportRepository.EquipmentAggregate metric : page) {
-                writeCsvRow(output, metric.getName(), metric.getLocation(), Long.toString(metric.getFailures()),
-                        format(metric.getDowntimeHours()));
-            }
-            if (page.size() < EXPORT_BATCH_SIZE) {
-                break;
-            }
-        }
-        output.write("\r\n");
-        writeCsvRow(output, "Technician", "Scheduled hours", "Utilization (%)", "Previous utilization (%)");
-        for (TechnicianUtilization metric : technicianMetrics(filter)) {
-            writeCsvRow(output, metric.getTechnician().getFullName(), format(metric.getScheduledHours()),
-                    format(metric.getUtilizationPercent()), format(metric.getPreviousUtilizationPercent()));
-        }
-        output.write("\r\n");
         writeCsvRow(output, "Request ID", "Title", "Equipment", "Location", "Priority",
-                "Status", "Requester", "Created", "Preventive", "SLA due");
+                "Status", "Requester", "Created", "Maintenance type", "SLA due");
         for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
             List<MaintenanceRequest> page = requestPage(filter, offset, EXPORT_BATCH_SIZE);
             for (MaintenanceRequest request : page) {
                 writeCsvRow(output, Long.toString(request.getId()), request.getTitle(),
                         request.getEquipment().getName(), request.getEquipment().getLocation(),
-                        request.getPriority().name(), request.getStatus().name(),
+                        priorityLabel(request.getPriority()), statusLabel(request.getStatus()),
                         request.getRequester().getFullName(), request.getCreatedAtText(),
-                        Boolean.toString(request.isPreventive()), request.getSlaDueAtText());
+                        request.isPreventive() ? "Preventive" : "Corrective", request.getSlaDueAtText());
             }
             if (page.size() < EXPORT_BATCH_SIZE) {
                 break;
@@ -208,70 +166,82 @@ public class ReportService {
 
     public void writePdf(OutputStream output, ReportFilter filter) throws IOException {
         ReportData summary = report(filter, 1);
+        ReportExportMetadata metadata = exportMetadata(filter);
         try (PDDocument document = new PDDocument()) {
-            PdfPages pages = new PdfPages(document);
-            pages.add("MAINTENIX maintenance report");
-            pages.add("Request cohort: " + filter.fromDate() + " through " + filter.toDate());
-            pages.add("Filters: " + filterDescription(filter));
-            pages.add("");
-            pages.add("KPIs (current period; previous period in parentheses)");
-            pages.add("Backlog: " + summary.getMetrics().getBacklog()
-                    + " (" + summary.getPreviousMetrics().getBacklog() + ")");
-            pages.add("MTTR minutes: " + format(summary.getMetrics().getMttrMinutes())
-                    + " (" + format(summary.getPreviousMetrics().getMttrMinutes()) + ")");
-            pages.add("Response minutes: " + format(summary.getMetrics().getResponseMinutes())
-                    + " (" + format(summary.getPreviousMetrics().getResponseMinutes()) + ")");
-            pages.add("SLA compliance percent: " + format(summary.getMetrics().getSlaCompliancePercent())
-                    + " (" + format(summary.getPreviousMetrics().getSlaCompliancePercent()) + ")");
-            pages.add("Preventive ratio percent: " + format(summary.getMetrics().getPreventiveRatioPercent())
-                    + " (" + format(summary.getPreviousMetrics().getPreventiveRatioPercent()) + ")");
-            pages.add("Failures: " + summary.getMetrics().getFailures()
-                    + " (" + summary.getPreviousMetrics().getFailures() + ")");
-            pages.add("Downtime hours: " + format(summary.getMetrics().getDowntimeHours())
-                    + " (" + format(summary.getPreviousMetrics().getDowntimeHours()) + ")");
-            pages.add("Average technician utilization percent: "
-                    + format(summary.getMetrics().getTechnicianUtilizationPercent())
-                    + " (" + format(summary.getPreviousMetrics().getTechnicianUtilizationPercent()) + ")");
-            pages.add("");
-            pages.add("Equipment failures and downtime");
-            if (summary.getEquipmentMetrics().isEmpty()) {
-                pages.add("No equipment data for the selected filters.");
-            }
+            ReportPdfExporter pages = new ReportPdfExporter(document);
+            pages.writeOverview(metadata, filter, summary);
+            pages.beginTable("Equipment", new String[]{"Equipment", "Location", "Failures", "Downtime (hours)"},
+                    new float[]{215, 225, 125, 145}, new boolean[]{false, false, true, true});
             for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
                 int pageOffset = offset;
                 List<ReportRepository.EquipmentAggregate> equipmentPage = Db.read(
                         () -> repository.equipmentBreakdown(filter, pageOffset, EXPORT_BATCH_SIZE));
-                for (ReportRepository.EquipmentAggregate metric : equipmentPage) {
-                    pages.add(metric.getName() + " | " + metric.getLocation() + " | failures "
-                            + metric.getFailures() + " | downtime hours " + format(metric.getDowntimeHours()));
+                for (ReportRepository.EquipmentAggregate row : equipmentPage) {
+                    pages.addTableRow(row.getName(), row.getLocation(), Long.toString(row.getFailures()),
+                            decimal(row.getDowntimeHours()));
                 }
                 if (equipmentPage.size() < EXPORT_BATCH_SIZE) {
                     break;
                 }
             }
-            pages.add("");
-            pages.add("Technician utilization");
+            pages.finishTable();
+
+            pages.beginTable("Technicians", new String[]{"Technician", "Scheduled hours",
+                            "Utilization (%)", "Previous utilization (%)"},
+                    new float[]{250, 160, 155, 145}, new boolean[]{false, true, true, true});
             for (TechnicianUtilization metric : summary.getTechnicianMetrics()) {
-                pages.add(metric.getTechnician().getFullName() + " | scheduled hours "
-                        + format(metric.getScheduledHours()) + " | utilization percent "
-                        + format(metric.getUtilizationPercent()));
+                pages.addTableRow(metric.getTechnician().getFullName(), decimal(metric.getScheduledHours()),
+                        decimal(metric.getUtilizationPercent()), decimal(metric.getPreviousUtilizationPercent()));
             }
-            pages.add("");
-            pages.add("Filtered requests (" + summary.getTotalRequests() + ")");
-            pages.add("ID | Title | Equipment | Priority | Status | Created");
+            pages.finishTable();
+
+            pages.beginTable("Requests (" + summary.getTotalRequests() + ")",
+                    new String[]{"ID", "Title", "Equipment", "Location", "Priority", "Status",
+                            "Requester", "Created", "Type", "SLA due"},
+                    new float[]{32, 150, 98, 80, 60, 65, 95, 85, 52, 53},
+                    new boolean[]{true, false, false, false, false, false, false, false, false, false});
             for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
                 List<MaintenanceRequest> page = requestPage(filter, offset, EXPORT_BATCH_SIZE);
                 for (MaintenanceRequest request : page) {
-                    pages.add("#" + request.getId() + " | " + request.getTitle() + " | "
-                            + request.getEquipment().getName() + " | " + request.getPriority() + " | "
-                            + request.getStatus() + " | " + request.getCreatedAtText());
+                    pages.addTableRow(Long.toString(request.getId()), request.getTitle(),
+                            request.getEquipment().getName(), request.getEquipment().getLocation(),
+                            priorityLabel(request.getPriority()), statusLabel(request.getStatus()),
+                            request.getRequester().getFullName(), request.getCreatedAtText(),
+                            request.isPreventive() ? "Preventive" : "Corrective", request.getSlaDueAtText());
                 }
                 if (page.size() < EXPORT_BATCH_SIZE) {
                     break;
                 }
             }
+            pages.finishTable();
             pages.finish();
             document.save(output);
+        }
+    }
+
+    public void writeXlsx(OutputStream output, ReportFilter filter) throws IOException {
+        ReportData summary = report(filter, 1);
+        ReportExportMetadata metadata = exportMetadata(filter);
+        try (ReportXlsxExporter workbook = new ReportXlsxExporter(metadata, filter, summary)) {
+            for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
+                int pageOffset = offset;
+                List<ReportRepository.EquipmentAggregate> equipmentPage = Db.read(
+                        () -> repository.equipmentBreakdown(filter, pageOffset, EXPORT_BATCH_SIZE));
+                workbook.addEquipmentRows(equipmentPage);
+                if (equipmentPage.size() < EXPORT_BATCH_SIZE) {
+                    break;
+                }
+            }
+            workbook.addTechnicianRows(summary.getTechnicianMetrics());
+            for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
+                int pageOffset = offset;
+                List<MaintenanceRequest> page = requestPage(filter, pageOffset, EXPORT_BATCH_SIZE);
+                workbook.addRequestRows(page);
+                if (page.size() < EXPORT_BATCH_SIZE) {
+                    break;
+                }
+            }
+            workbook.write(output);
         }
     }
 
@@ -320,17 +290,43 @@ public class ReportService {
         return Db.read(() -> repository.findRequestPage(filter, offset, limit));
     }
 
-    private static String filterDescription(ReportFilter filter) {
-        return "equipment=" + value(filter.equipmentId()) + ", location=" + value(filter.location())
-                + ", technician=" + value(filter.technicianId()) + ", priority=" + value(filter.priority());
+    private ReportExportMetadata exportMetadata(ReportFilter filter) {
+        String organization = settings.current().get("organizationName");
+        String equipmentName = filter.equipmentId() == null ? "All" : Db.read(() -> {
+            Equipment selected = equipment.findById(filter.equipmentId());
+            if (selected == null) {
+                throw new IllegalArgumentException("Selected equipment was not found");
+            }
+            return selected.getName();
+        });
+        String technicianName = filter.technicianId() == null ? "All" : Db.read(() -> {
+            User selected = users.findById(filter.technicianId());
+            if (selected == null) {
+                throw new IllegalArgumentException("Selected technician was not found");
+            }
+            return selected.getFullName();
+        });
+        String location = filter.location() == null ? "All" : filter.location();
+        String priority = filter.priority() == null ? "All" : priorityLabel(filter.priority());
+        return new ReportExportMetadata(organization, LocalDateTime.now(), equipmentName,
+                location, technicianName, priority);
     }
 
-    private static String value(Object value) {
-        return value == null ? "all" : value.toString();
+    private static String decimal(Double value) {
+        return value == null || !Double.isFinite(value) ? "No data" : String.format(Locale.ROOT, "%.2f", value);
     }
 
-    private static String format(Double value) {
-        return value == null ? "n/a" : String.format(Locale.ROOT, "%.2f", value);
+    private static String priorityLabel(enums.Priority priority) {
+        return priority == null ? "No data" : titleCase(priority.name());
+    }
+
+    private static String statusLabel(enums.RequestStatus status) {
+        return status == null ? "No data" : titleCase(status.name());
+    }
+
+    private static String titleCase(String value) {
+        String lower = value.toLowerCase(Locale.ROOT).replace('_', ' ');
+        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 
     private static void writeCsvRow(Writer output, String... fields) throws IOException {
@@ -355,63 +351,4 @@ public class ReportService {
         return value;
     }
 
-    private static class PdfPages {
-        private static final int LINES_PER_PAGE = 47;
-        private final PDDocument document;
-        private final List<String> lines = new ArrayList<>();
-
-        private PdfPages(PDDocument document) {
-            this.document = document;
-        }
-
-        private void add(String line) throws IOException {
-            for (String wrapped : wrap(printable(line), 105)) {
-                lines.add(wrapped);
-                if (lines.size() == LINES_PER_PAGE) {
-                    flush();
-                }
-            }
-        }
-
-        private void finish() throws IOException {
-            if (!lines.isEmpty()) {
-                flush();
-            }
-        }
-
-        private void flush() throws IOException {
-            PDPage page = new PDPage(PDRectangle.LETTER);
-            document.addPage(page);
-            try (PDPageContentStream content = new PDPageContentStream(document, page)) {
-                content.beginText();
-                content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 9);
-                content.setLeading(14);
-                content.newLineAtOffset(42, 748);
-                for (String line : lines) {
-                    content.showText(line);
-                    content.newLine();
-                }
-                content.endText();
-            }
-            lines.clear();
-        }
-
-        private static String printable(String input) {
-            String normalized = Normalizer.normalize(input == null ? "" : input, Normalizer.Form.NFD)
-                    .replaceAll("\\p{M}", "");
-            return normalized.replaceAll("[^\\x20-\\x7E]", "?");
-        }
-
-        private static List<String> wrap(String text, int maxLength) {
-            List<String> wrapped = new ArrayList<>();
-            if (text.isEmpty()) {
-                wrapped.add("");
-                return wrapped;
-            }
-            for (int start = 0; start < text.length(); start += maxLength) {
-                wrapped.add(text.substring(start, Math.min(text.length(), start + maxLength)));
-            }
-            return wrapped;
-        }
-    }
 }
