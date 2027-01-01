@@ -1,8 +1,9 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ include file="/WEB-INF/views/_header.jspf" %>
+<a class="back-link" href="${ctx}/equipment"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-left"/></svg>Equipment</a>
 <div class="grid-2">
 <section class="card">
-    <div class="card-head"><h2><c:out value="${e.name}"/></h2><span class="badge eq-${e.status}">${e.status}</span></div>
+    <div class="card-head"><h2><c:out value="${e.name}"/></h2><span class="badge eq-${e.status}">${e.status.label}</span></div>
     <dl class="details">
         <dt>Serial number</dt><dd><c:out value="${e.serialNumber}" default="—"/></dd>
         <dt>Location</dt><dd><c:out value="${e.location}" default="—"/></dd>
@@ -12,7 +13,6 @@
         <dt>Description</dt><dd><c:out value="${e.description}" default="—"/></dd>
     </dl>
     <div class="form-actions">
-        <a class="btn btn-outline" href="${ctx}/equipment">Back</a>
         <c:if test="${roleName == 'ADMIN'}"><a class="btn btn-primary" href="${ctx}/equipment/edit?id=${e.id}">Edit</a></c:if>
     </div>
 </section>
@@ -34,8 +34,8 @@
     <div class="table-wrap"><table class="table"><thead><tr><th>Title</th><th>Priority</th><th>Status</th><th>Created</th></tr></thead><tbody>
         <c:forEach items="${relatedRequests}" var="r">
             <tr><td><a href="${ctx}/requests/view?id=${r.id}"><c:out value="${r.title}"/></a></td>
-                <td><span class="badge pr-${r.priority}">${r.priority}</span></td>
-                <td><span class="badge st-${r.status}">${r.status}</span></td><td>${r.createdAtText}</td></tr>
+                <td><span class="badge pr-${r.priority}">${r.priority.label}</span></td>
+                <td><span class="badge st-${r.status}">${r.status.label}</span></td><td class="when">${r.createdAtText}</td></tr>
         </c:forEach></tbody></table></div>
     </c:if>
 </section>

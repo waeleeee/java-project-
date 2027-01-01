@@ -2,7 +2,7 @@
 <%@ include file="/WEB-INF/views/_header.jspf" %>
 <div class="grid-2">
 <section class="card">
-    <div class="card-head"><h2>Account</h2><span class="badge role-${account.role}">${account.role}</span></div>
+    <div class="card-head"><h2>Account</h2><span class="badge role-${account.role}">${account.role.label}</span></div>
     <dl class="details">
         <dt>Name</dt><dd><c:out value="${account.fullName}"/></dd>
         <dt>Username</dt><dd><c:out value="${account.username}"/></dd>

@@ -1,14 +1,16 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ include file="/WEB-INF/views/_header.jspf" %>
 <c:set var="r" value="${view.request}"/>
+<a class="back-link" href="${ctx}/requests/view?id=${r.id}"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-left"/></svg>Request #${r.id}</a>
 <section class="card">
-    <div class="card-head"><h2><c:out value="${r.title}"/></h2><span class="badge st-${r.status}">${r.status}</span></div>
+    <div class="card-head"><h2><c:out value="${r.title}"/></h2><span class="badge st-${r.status}">${r.status.label}</span></div>
     <p class="muted"><c:out value="${r.equipment.name}"/><c:if test="${not empty view.type}"> · <c:out value="${view.type.name}"/></c:if></p>
     <p class="pre"><c:out value="${r.description}"/></p>
     <c:if test="${empty view.type}"><div class="alert alert-error">This equipment has no type, so nothing can be learned or suggested. Ask an administrator to set its type.</div></c:if>
     <c:if test="${view.canObserve && !view.canRecord}"><div class="alert alert-success">You can record symptoms now. Start the intervention to confirm causes and record repairs.</div></c:if>
 </section>
 <div class="grid-2">
+<div>
 <section class="card">
     <div class="card-head"><h2>1. Symptoms</h2></div>
     <c:choose><c:when test="${view.canObserve}">
@@ -22,32 +24,9 @@
     </form>
     </c:when><c:otherwise>
         <c:if test="${!view.anythingObserved}"><div class="empty">No symptom recorded.</div></c:if>
-        <ul class="kv"><c:forEach items="${view.symptoms}" var="row"><c:if test="${row.state != 'unchecked'}"><li><span><c:out value="${row.symptom.name}"/></span><span class="badge sy-${row.state}">${row.state}</span></li></c:if></c:forEach></ul>
+        <ul class="kv"><c:forEach items="${view.symptoms}" var="row"><c:if test="${row.state != 'unchecked'}"><li><span><c:out value="${row.symptom.name}"/></span><span class="badge sy-${row.state}">${row.state == 'present' ? 'Present' : 'Absent'}</span></li></c:if></c:forEach></ul>
     </c:otherwise></c:choose>
 </section>
-<section class="card">
-    <div class="card-head"><h2>Suggested causes</h2></div>
-    <c:choose>
-    <c:when test="${empty view.type}"><div class="empty">Not available without an equipment type.</div></c:when>
-    <c:when test="${!view.enoughCases}"><div class="empty">Only ${view.caseCount} comparable solved ${view.caseCount == 1 ? 'case' : 'cases'}; at least ${view.minimumCases} are needed to rank causes. Use the similar cases below.</div></c:when>
-    <c:when test="${!view.anythingObserved}"><div class="empty">Record the symptoms to see possible causes.</div></c:when>
-    <c:otherwise>
-        <p class="muted">Learned from ${view.caseCount} solved cases. Several causes can be true at once, so these are not shares of 100%.<c:if test="${view.earlyEstimate}"> With fewer than 50 cases, the ranking is a hint: always confirm by a check.</c:if></p>
-        <c:if test="${not empty view.nextCheck}"><div class="alert alert-success"><strong>Next useful check.</strong> <c:out value="${view.nextCheck}"/></div></c:if>
-        <ol class="suggestions"><c:forEach items="${view.suggestions}" var="g"><li>
-            <div><strong><c:out value="${g.cause.name}"/></strong> <span class="badge band-${g.score.band}">${g.score.band}</span></div>
-            <small class="muted">Confirmed in ${g.score.casesWithCause} of ${g.score.cases} past cases</small>
-            <c:forEach items="${g.solutions}" var="rated" end="0"><div class="suggested-fix">Best supported fix: <a href="${ctx}/knowledge/solution?id=${rated.solution.id}"><c:out value="${rated.solution.title}"/></a>
-                <%@ include file="/WEB-INF/views/knowledge/_reliability.jspf" %></div></c:forEach>
-            <details class="why"><summary>Why?</summary>
-                <c:if test="${not empty g.reasonsFor}"><p><strong>For:</strong> <c:forEach items="${g.reasonsFor}" var="x" varStatus="st"><c:out value="${x}"/>${st.last ? '' : ', '}</c:forEach></p></c:if>
-                <c:if test="${not empty g.reasonsAgainst}"><p><strong>Against:</strong> <c:forEach items="${g.reasonsAgainst}" var="x" varStatus="st"><c:out value="${x}"/>${st.last ? '' : ', '}</c:forEach></p></c:if>
-                <p>Model score ${g.score.percent}%. It compares past cases with and without this cause; it is an estimate, not a measured frequency.</p>
-            </details></li></c:forEach></ol>
-    </c:otherwise></c:choose>
-</section>
-</div>
-<div class="grid-2">
 <section class="card">
     <div class="card-head"><h2>2. Causes</h2></div>
     <c:if test="${empty view.hypotheses}"><div class="empty">No cause recorded yet.</div></c:if>
@@ -98,6 +77,30 @@
         <div class="form-actions"><button class="btn btn-primary" type="submit">Record repair</button></div>
     </form></c:if>
 </section>
+</div>
+<div>
+<section class="card">
+    <div class="card-head"><h2>Suggested causes</h2></div>
+    <c:choose>
+    <c:when test="${empty view.type}"><div class="empty">Not available without an equipment type.</div></c:when>
+    <c:when test="${!view.enoughCases}"><div class="empty">Only ${view.caseCount} comparable solved ${view.caseCount == 1 ? 'case' : 'cases'}; at least ${view.minimumCases} are needed to rank causes. Use the similar cases below.</div></c:when>
+    <c:when test="${!view.anythingObserved}"><div class="empty">Record the symptoms to see possible causes.</div></c:when>
+    <c:otherwise>
+        <p class="muted">Learned from ${view.caseCount} solved cases. Several causes can be true at once, so these are not shares of 100%.<c:if test="${view.earlyEstimate}"> With fewer than 50 cases, the ranking is a hint: always confirm by a check.</c:if></p>
+        <c:if test="${not empty view.nextCheck}"><div class="alert alert-success"><strong>Next useful check.</strong> <c:out value="${view.nextCheck}"/></div></c:if>
+        <ol class="suggestions"><c:forEach items="${view.suggestions}" var="g"><li>
+            <div><strong><c:out value="${g.cause.name}"/></strong> <span class="badge band-${g.score.band}">${g.score.band}</span></div>
+            <small class="muted">Confirmed in ${g.score.casesWithCause} of ${g.score.cases} past cases</small>
+            <c:forEach items="${g.solutions}" var="rated" end="0"><div class="suggested-fix">Best supported fix: <a href="${ctx}/knowledge/solution?id=${rated.solution.id}"><c:out value="${rated.solution.title}"/></a>
+                <%@ include file="/WEB-INF/views/knowledge/_reliability.jspf" %></div></c:forEach>
+            <details class="why"><summary>Why?</summary>
+                <c:if test="${not empty g.reasonsFor}"><p><strong>For:</strong> <c:forEach items="${g.reasonsFor}" var="x" varStatus="st"><c:out value="${x}"/>${st.last ? '' : ', '}</c:forEach></p></c:if>
+                <c:if test="${not empty g.reasonsAgainst}"><p><strong>Against:</strong> <c:forEach items="${g.reasonsAgainst}" var="x" varStatus="st"><c:out value="${x}"/>${st.last ? '' : ', '}</c:forEach></p></c:if>
+                <p>Model score ${g.score.percent}%. It compares past cases with and without this cause; it is an estimate, not a measured frequency.</p>
+            </details></li></c:forEach></ol>
+    </c:otherwise></c:choose>
+</section>
+</div>
 </div>
 <section class="card">
     <div class="card-head"><h2>Similar past cases</h2></div>

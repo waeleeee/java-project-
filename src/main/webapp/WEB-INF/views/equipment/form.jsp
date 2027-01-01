@@ -16,7 +16,7 @@
                 <c:forEach items="${equipmentTypes}" var="t"><option value="${t.id}" ${selectedType == t.id.toString() ? 'selected' : ''}><c:out value="${t.name}"/></option></c:forEach></select></div>
         <div class="form-group"><label>Purchase date</label><input type="date" name="purchaseDate" value="${not empty formValues ? formValues.purchaseDate : e.purchaseDate}"></div>
         <div class="form-group"><label>Status</label>
-            <select name="status"><c:forEach items="${equipmentStatuses}" var="s"><option value="${s}" ${selectedStatus == s ? 'selected' : ''}>${s}</option></c:forEach></select></div>
+            <select name="status"><c:forEach items="${equipmentStatuses}" var="s"><option value="${s}" ${selectedStatus == s ? 'selected' : ''}>${s.label}</option></c:forEach></select></div>
         <div class="form-group full"><label>Description</label><textarea name="description" rows="3" maxlength="500"><c:out value="${not empty formValues ? formValues.description : e.description}"/></textarea></div>
     </div>
     <div class="form-actions"><a class="btn btn-outline" href="${ctx}/equipment">Cancel</a><button class="btn btn-primary" type="submit">Save</button></div>

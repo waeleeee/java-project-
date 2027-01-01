@@ -2,8 +2,8 @@
 <%@ include file="/WEB-INF/views/_header.jspf" %>
 <div class="page-head">
     <form class="filters" method="get" action="${ctx}/interventions">
-        <select name="status"><option value="">All statuses</option>
-            <c:forEach items="${statuses}" var="s"><option value="${s}" ${statusFilter == s ? 'selected' : ''}>${s}</option></c:forEach></select>
+        <select name="status" aria-label="Status"><option value="">All statuses</option>
+            <c:forEach items="${statuses}" var="s"><option value="${s}" ${statusFilter == s ? 'selected' : ''}>${s.label}</option></c:forEach></select>
         <button class="btn btn-outline" type="submit">Filter</button>
     </form>
 </div>
@@ -17,9 +17,9 @@
         <tr><td>${i.id}</td>
             <td><a href="${ctx}/interventions/view?id=${i.id}"><c:out value="${i.maintenanceRequest.title}"/></a></td>
             <td><c:out value="${i.maintenanceRequest.equipment.name}"/></td>
-            <td><c:out value="${i.technician.fullName}"/></td><td>${i.scheduledDateText}</td>
-            <td><div class="bar"><span style="width:${i.progressPercent}%"></span></div></td>
-            <td><span class="badge st-${i.status}">${i.status}</span></td></tr>
+            <td><c:out value="${i.technician.fullName}"/></td><td class="when">${i.scheduledDateText}</td>
+            <td><div class="with-value"><div class="bar"><span style="width:${i.progressPercent}%"></span></div>${i.progressPercent}%</div></td>
+            <td><span class="badge st-${i.status}">${i.status.label}</span></td></tr>
     </c:forEach>
     </tbody>
 </table></div>

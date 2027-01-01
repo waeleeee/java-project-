@@ -2,13 +2,13 @@
 <%@ include file="/WEB-INF/views/_header.jspf" %>
 <div class="page-head">
     <form class="filters" method="get" action="${ctx}/equipment">
-        <input name="q" placeholder="Search name, serial, location" value="<c:out value='${q}'/>">
-        <select name="status"><option value="">All statuses</option>
-            <c:forEach items="${equipmentStatuses}" var="s"><option value="${s}" ${statusFilter == s ? 'selected' : ''}>${s}</option></c:forEach>
+        <input name="q" type="search" aria-label="Search" placeholder="Search name, serial, location" value="<c:out value='${q}'/>">
+        <select name="status" aria-label="Status"><option value="">All statuses</option>
+            <c:forEach items="${equipmentStatuses}" var="s"><option value="${s}" ${statusFilter == s ? 'selected' : ''}>${s.label}</option></c:forEach>
         </select>
         <button class="btn btn-outline" type="submit">Filter</button>
     </form>
-    <c:if test="${roleName == 'ADMIN'}"><a class="btn btn-primary" href="${ctx}/equipment/create">+ Add equipment</a></c:if>
+    <c:if test="${roleName == 'ADMIN'}"><a class="btn btn-primary" href="${ctx}/equipment/create"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>Add equipment</a></c:if>
 </div>
 <section class="card">
 <c:choose><c:when test="${empty items}"><div class="empty">No equipment found.</div></c:when>
@@ -19,7 +19,7 @@
     <c:forEach items="${items}" var="e">
         <tr><td><a href="${ctx}/equipment/view?id=${e.id}"><c:out value="${e.name}"/></a></td>
             <td><c:out value="${e.serialNumber}"/></td><td><c:out value="${e.location}"/></td>
-            <td><span class="badge eq-${e.status}">${e.status}</span></td>
+            <td><span class="badge eq-${e.status}">${e.status.label}</span></td>
             <td class="actions">
                 <a class="btn btn-outline btn-sm" href="${ctx}/equipment/view?id=${e.id}">Details</a>
                 <c:if test="${roleName == 'ADMIN'}">

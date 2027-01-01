@@ -10,7 +10,7 @@
                 <c:forEach items="${equipmentList}" var="e"><option value="${e.id}" ${(not empty formValues ? formValues.equipmentId : selectedEquipment) == e.id.toString() ? 'selected' : ''}><c:out value="${e.name}"/> — <c:out value="${e.location}"/></option></c:forEach>
             </select></div>
         <div class="form-group"><label>Priority</label>
-            <select name="priority"><c:forEach items="${priorities}" var="p"><option value="${p}" ${(not empty formValues ? formValues.priority : selectedPriority) == p ? 'selected' : ''}>${p}</option></c:forEach></select></div>
+            <select name="priority"><c:forEach items="${priorities}" var="p"><option value="${p}" ${(not empty formValues ? formValues.priority : selectedPriority) == p ? 'selected' : ''}>${p.label}</option></c:forEach></select></div>
         <div class="form-group full"><label>Title *</label><input name="title" required minlength="3" maxlength="200" placeholder="Short summary of the problem" value="<c:out value='${formValues.title}'/>"></div>
         <div class="form-group full"><label>Description *</label><textarea name="description" rows="5" required minlength="10" placeholder="What happened? When did it start? Any error or noise?"><c:out value="${formValues.description}"/></textarea></div>
         <c:if test="${not empty symptoms}"><div class="form-group full"><details><summary>What did you notice? <span class="muted">(optional, helps the technician)</span></summary>

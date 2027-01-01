@@ -33,7 +33,7 @@
     <c:otherwise><div class="table-wrap"><table class="table">
         <thead><tr><th>Technician</th><th>Starts</th><th>Ends</th><th>Reason</th><th>Entered by</th></tr></thead>
         <tbody><c:forEach items="${unavailability}" var="u">
-            <tr><td><c:out value="${u.technician.fullName}"/></td><td>${u.startsAtText}</td><td>${u.endsAtText}</td>
+            <tr><td><c:out value="${u.technician.fullName}"/></td><td class="when">${u.startsAtText}</td><td class="when">${u.endsAtText}</td>
                 <td><c:out value="${u.reason}"/></td><td><c:out value="${u.createdBy.fullName}"/></td></tr>
         </c:forEach></tbody>
     </table></div></c:otherwise></c:choose>

@@ -8,7 +8,7 @@
     <tbody>
     <c:forEach items="${rows}" var="w">
         <tr><td><c:out value="${w.technician.fullName}"/></td><td><c:out value="${w.technician.specialty}" default="—"/></td>
-            <td><span class="badge ${w.technician.available ? 'st-COMPLETED' : 'st-CANCELLED'}">${w.technician.available ? 'Available' : 'Unavailable'}</span></td>
+            <td><span class="badge ${w.technician.available ? 'availability-on' : 'availability-off'}">${w.technician.available ? 'Available' : 'Unavailable'}</span></td>
             <td>${w.open}</td><td>${w.completed}</td></tr>
     </c:forEach>
     </tbody>

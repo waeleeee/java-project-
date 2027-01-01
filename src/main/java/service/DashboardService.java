@@ -24,6 +24,9 @@ public class DashboardService {
     private final EquipmentRepository equipment = new EquipmentRepository();
     private final MaintenanceHistoryRepository history = new MaintenanceHistoryRepository();
 
+    private static final List<RequestStatus> OPEN = List.of(RequestStatus.NEW, RequestStatus.PENDING,
+            RequestStatus.APPROVED, RequestStatus.ASSIGNED, RequestStatus.IN_PROGRESS);
+
     private final OutcomeService outcomes = new OutcomeService();
 
     /** Something this user can act on now. */
@@ -42,12 +45,14 @@ public class DashboardService {
 
     public static class Dashboard {
         private List<Todo> todos;
+        private Map<RequestStatus, Long> openRequests;
         public Map<String, Long> cards = new LinkedHashMap<>();
         public List<MaintenanceRequest> recentRequests;
         public Map<EquipmentStatus, Long> equipmentOverview;
         public List<MaintenanceHistory> recentActivity;
 
         public List<Todo> getTodos() { return todos; }
+        public Map<RequestStatus, Long> getOpenRequests() { return openRequests; }
         public Map<String, Long> getCards() { return cards; }
         public List<MaintenanceRequest> getRecentRequests() { return recentRequests; }
         public Map<EquipmentStatus, Long> getEquipmentOverview() { return equipmentOverview; }
@@ -70,6 +75,10 @@ public class DashboardService {
             d.cards.put("Overdue SLA", requests.countOverdue(LocalDateTime.now(),
                     role == RoleName.EMPLOYEE ? userId : null,
                     role == RoleName.TECHNICIAN ? userId : null));
+            d.openRequests = new EnumMap<>(RequestStatus.class);
+            for (RequestStatus s : OPEN) {
+                d.openRequests.put(s, by.getOrDefault(s, 0L));
+            }
             d.todos = todos(userId, role, by);
             d.recentRequests = mine.stream().limit(6).collect(Collectors.toList());
             if (AccessPolicy.isStaff(role)) {

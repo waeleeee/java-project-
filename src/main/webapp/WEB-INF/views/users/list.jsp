@@ -2,13 +2,13 @@
 <%@ include file="/WEB-INF/views/_header.jspf" %>
 <div class="page-head">
     <form class="filters" method="get" action="${ctx}/users">
-        <input name="q" placeholder="Search name, username, email" value="<c:out value='${q}'/>">
-        <select name="role"><option value="">All roles</option>
-            <c:forEach items="${roles}" var="r"><option value="${r}" ${roleFilter == r ? 'selected' : ''}>${r}</option></c:forEach>
+        <input name="q" type="search" aria-label="Search" placeholder="Search name, username, email" value="<c:out value='${q}'/>">
+        <select name="role" aria-label="Role"><option value="">All roles</option>
+            <c:forEach items="${roles}" var="r"><option value="${r}" ${roleFilter == r ? 'selected' : ''}>${r.label}</option></c:forEach>
         </select>
         <button class="btn btn-outline" type="submit">Filter</button>
     </form>
-    <a class="btn btn-primary" href="${ctx}/users/create">+ New user</a>
+    <a class="btn btn-primary" href="${ctx}/users/create"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>New user</a>
 </div>
 <section class="card">
 <c:choose><c:when test="${empty items}"><div class="empty">No users match your search.</div></c:when>
@@ -18,7 +18,7 @@
     <tbody>
     <c:forEach items="${items}" var="u">
         <tr><td><c:out value="${u.fullName}"/></td><td><c:out value="${u.username}"/></td><td><c:out value="${u.email}"/></td>
-            <td><span class="badge role-${u.role}">${u.role}</span></td>
+            <td><span class="badge role-${u.role}">${u.role.label}</span></td>
             <td><span class="badge ${u.enabled ? 'st-COMPLETED' : 'st-CANCELLED'}">${u.enabled ? 'Active' : 'Inactive'}</span></td>
             <td class="actions">
                 <a class="btn btn-outline btn-sm" href="${ctx}/users/edit?id=${u.id}">Edit</a>

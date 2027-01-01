@@ -12,7 +12,7 @@
         </select>
         <button class="btn btn-outline" type="submit">Filter</button>
     </form>
-    <a class="btn btn-primary" href="${ctx}/knowledge/new">+ New solution</a>
+    <a class="btn btn-primary" href="${ctx}/knowledge/new"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>New solution</a>
 </div>
 <section class="card">
 <c:choose><c:when test="${empty items}"><div class="empty">No solution matches. Solutions are added here or while recording a repair.</div></c:when>

@@ -15,7 +15,7 @@
             <input type="password" name="password" minlength="8" autocomplete="new-password" ${empty u ? 'required' : ''}></div>
         <div class="form-group"><label>Role *</label>
             <select name="role" required>
-                <c:forEach items="${roles}" var="r"><option value="${r}" ${selectedRole == r ? 'selected' : ''}>${r}</option></c:forEach>
+                <c:forEach items="${roles}" var="r"><option value="${r}" ${selectedRole == r ? 'selected' : ''}>${r.label}</option></c:forEach>
             </select></div>
         <div class="form-group"><label>Specialty (technicians)</label><input name="specialty" maxlength="100" value="<c:out value='${not empty formValues ? formValues.specialty : u.specialty}'/>"></div>
         <div class="form-group"><label>Availability (technicians)</label>

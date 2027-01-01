@@ -2,7 +2,9 @@
 <%@ include file="/WEB-INF/views/_header.jspf" %>
 <c:set var="tab" value="library"/><%@ include file="/WEB-INF/views/knowledge/_tabs.jspf" %>
 <c:set var="s" value="${detail.solution}"/><c:set var="rated" value="${detail.rated}"/>
-<div class="grid-2">
+<a class="back-link" href="${ctx}/knowledge"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-left"/></svg>Solutions</a>
+<div class="grid-2 grid-even">
+<div>
 <section class="card">
     <div class="card-head"><h2><c:out value="${s.title}"/></h2><span class="badge ks-${s.status}">${s.status.label}</span></div>
     <dl class="details">
@@ -28,10 +30,24 @@
     </div>
 </section>
 <section class="card">
+    <div class="card-head"><h2>Results behind the estimate</h2></div>
+    <c:choose><c:when test="${empty detail.evidence}"><div class="empty">This solution has not been tried yet.</div></c:when>
+    <c:otherwise><div class="table-wrap"><table class="table">
+        <thead><tr><th>Machine</th><th>Result</th><th>Basis</th><th>Check</th></tr></thead><tbody>
+        <c:forEach items="${detail.evidence}" var="ev"><tr>
+            <td><c:out value="${ev.attempt.intervention.maintenanceRequest.equipment.name}"/><br><small class="muted">${empty ev.attempt.observationEndsOn ? '' : ev.attempt.intervention.completionDateText}</small></td>
+            <td><c:out value="${ev.state}"/><c:if test="${ev.combined}"><br><small class="muted">Combined with another fix</small></c:if></td>
+            <td>${empty ev.decision ? '—' : ev.decision.basis.label}</td>
+            <td><c:out value="${empty ev.decision.reason ? ev.attempt.checkPerformed : ev.decision.reason}"/></td></tr></c:forEach>
+        </tbody></table></div></c:otherwise></c:choose>
+</section>
+</div>
+<div>
+<section class="card">
     <div class="card-head"><h2>How reliable is it?</h2></div>
     <%@ include file="/WEB-INF/views/knowledge/_reliability.jspf" %>
     <ul class="bars outcome-bars">
-        <li><span>Full success</span><div class="bar"><span style="width:${rated.reliability.fullPercent}%"></span></div><strong>${rated.reliability.fullPercent}%</strong></li>
+        <li><span>Full success</span><div class="bar bar-full"><span style="width:${rated.reliability.fullPercent}%"></span></div><strong>${rated.reliability.fullPercent}%</strong></li>
         <li><span>Partial success</span><div class="bar bar-partial"><span style="width:${rated.reliability.partialPercent}%"></span></div><strong>${rated.reliability.partialPercent}%</strong></li>
         <li><span>Failed or returned</span><div class="bar bar-failed"><span style="width:${rated.reliability.failedPercent}%"></span></div><strong>${rated.reliability.failedPercent}%</strong></li>
     </ul>
@@ -44,20 +60,6 @@
             Repairs on the same machine are not fully independent, so check the number of machines too.</p>
     </details>
     <c:if test="${detail.unconfirmed > 0 || rated.inconclusive > 0}"><p class="muted">Not counted: ${detail.unconfirmed} unconfirmed and ${rated.inconclusive} inconclusive.</p></c:if>
-</section>
-</div>
-<div class="grid-2">
-<section class="card">
-    <div class="card-head"><h2>Results behind the estimate</h2></div>
-    <c:choose><c:when test="${empty detail.evidence}"><div class="empty">This solution has not been tried yet.</div></c:when>
-    <c:otherwise><div class="table-wrap"><table class="table">
-        <thead><tr><th>Machine</th><th>Result</th><th>Basis</th><th>Check</th></tr></thead><tbody>
-        <c:forEach items="${detail.evidence}" var="ev"><tr>
-            <td><c:out value="${ev.attempt.intervention.maintenanceRequest.equipment.name}"/><br><small class="muted">${empty ev.attempt.observationEndsOn ? '' : ev.attempt.intervention.completionDateText}</small></td>
-            <td><c:out value="${ev.state}"/><c:if test="${ev.combined}"><br><small class="muted">Combined with another fix</small></c:if></td>
-            <td>${empty ev.decision ? '—' : ev.decision.basis.label}</td>
-            <td><c:out value="${empty ev.decision.reason ? ev.attempt.checkPerformed : ev.decision.reason}"/></td></tr></c:forEach>
-        </tbody></table></div></c:otherwise></c:choose>
 </section>
 <section class="card">
     <div class="card-head"><h2>Expert opinions</h2></div>
@@ -75,5 +77,5 @@
     </form></c:if>
 </section>
 </div>
-<a class="btn btn-outline" href="${ctx}/knowledge">&larr; Back to solutions</a>
+</div>
 <%@ include file="/WEB-INF/views/_footer.jspf" %>

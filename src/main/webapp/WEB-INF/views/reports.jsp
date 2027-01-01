@@ -2,8 +2,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ include file="/WEB-INF/views/_header.jspf" %>
 <section class="card">
-    <div class="card-head"><h2>Report filters</h2></div>
-    <form class="filters report-filters" method="get" action="${ctx}/reports">
+        <form class="filters report-filters" method="get" action="${ctx}/reports">
         <div class="form-group"><label for="fromDate">From *</label>
             <input id="fromDate" type="date" name="fromDate" required value="${filter.fromDate}"></div>
         <div class="form-group"><label for="toDate">To *</label>
@@ -22,14 +21,14 @@
             </select></div>
         <div class="form-group"><label for="priority">Priority</label>
             <select id="priority" name="priority"><option value="">All priorities</option>
-                <c:forEach items="${priorities}" var="p"><option value="${p}" ${filter.priority == p ? 'selected' : ''}>${p}</option></c:forEach>
+                <c:forEach items="${priorities}" var="p"><option value="${p}" ${filter.priority == p ? 'selected' : ''}>${p.label}</option></c:forEach>
             </select></div>
         <div class="form-actions report-filter-actions">
             <button class="btn btn-primary" type="submit">Apply filters</button>
             <a class="btn btn-outline" href="${ctx}/reports">Reset</a>
-            <a class="btn btn-outline" href="<c:out value='${csvUrl}'/>">Export CSV</a>
-            <a class="btn btn-outline" href="<c:out value='${pdfUrl}'/>">Export PDF</a>
-            <a class="btn btn-outline" href="<c:out value='${xlsxUrl}'/>">Export XLSX</a>
+            <a class="btn btn-outline push" href="<c:out value='${csvUrl}'/>"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>CSV</a>
+            <a class="btn btn-outline" href="<c:out value='${pdfUrl}'/>"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>PDF</a>
+            <a class="btn btn-outline" href="<c:out value='${xlsxUrl}'/>"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg>Excel</a>
         </div>
     </form>
     <p class="muted">Request KPIs use the request creation date range. Technician utilization uses scheduled dates. Trends compare the immediately preceding period of equal length.</p>
@@ -55,13 +54,10 @@
         <c:if test="${not empty report.equipmentMetrics}">
             <c:set var="maxFailures" value="1"/>
             <c:forEach items="${report.equipmentMetrics}" var="row"><c:if test="${row.failures > maxFailures}"><c:set var="maxFailures" value="${row.failures}"/></c:if></c:forEach>
-            <ul class="bars report-bars"><c:forEach items="${report.equipmentMetrics}" var="row">
-                <li><span><c:out value="${row.name}"/></span><div class="bar"><span style="width:${row.failures * 100 / maxFailures}%"></span></div><strong>${row.failures}</strong></li>
-            </c:forEach></ul>
             <div class="table-wrap"><table class="table"><thead><tr><th>Equipment</th><th>Location</th><th>Failures</th><th>Downtime (hours)</th></tr></thead>
                 <tbody><c:forEach items="${report.equipmentMetrics}" var="row"><tr>
                     <td><a href="${ctx}/equipment/view?id=${row.equipmentId}"><c:out value="${row.name}"/></a></td>
-                    <td><c:out value="${row.location}"/></td><td>${row.failures}</td><td><fmt:formatNumber value="${row.downtimeHours}" maxFractionDigits="2"/></td>
+                    <td><c:out value="${row.location}"/></td><td><div class="with-value"><div class="bar"><span style="width:${row.failures * 100 / maxFailures}%"></span></div>${row.failures}</div></td><td><fmt:formatNumber value="${row.downtimeHours}" maxFractionDigits="2"/></td>
                 </tr></c:forEach></tbody></table></div>
         </c:if>
     </section>
@@ -69,15 +65,10 @@
         <div class="card-head"><h2>Technician utilization</h2></div>
         <c:if test="${empty report.technicianMetrics}"><div class="empty">No technicians match these filters.</div></c:if>
         <c:if test="${not empty report.technicianMetrics}">
-            <ul class="bars report-bars"><c:forEach items="${report.technicianMetrics}" var="row">
-                <li><span><c:out value="${row.technician.fullName}"/></span>
-                    <div class="bar"><span style="width:${empty row.utilizationPercent ? 0 : (row.utilizationPercent > 100 ? 100 : row.utilizationPercent)}%"></span></div>
-                    <strong><c:choose><c:when test="${empty row.utilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${row.utilizationPercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></strong></li>
-            </c:forEach></ul>
             <div class="table-wrap"><table class="table"><thead><tr><th>Technician</th><th>Scheduled hours</th><th>Utilization</th><th>Previous period</th></tr></thead>
                 <tbody><c:forEach items="${report.technicianMetrics}" var="row"><tr>
                     <td><c:out value="${row.technician.fullName}"/></td><td><fmt:formatNumber value="${row.scheduledHours}" maxFractionDigits="2"/></td>
-                    <td><c:choose><c:when test="${empty row.utilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${row.utilizationPercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></td>
+                    <td><div class="with-value"><div class="bar"><span style="width:${empty row.utilizationPercent ? 0 : (row.utilizationPercent > 100 ? 100 : row.utilizationPercent)}%"></span></div><span><c:choose><c:when test="${empty row.utilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${row.utilizationPercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></span></div></td>
                     <td><c:choose><c:when test="${empty row.previousUtilizationPercent}">—</c:when><c:otherwise><fmt:formatNumber value="${row.previousUtilizationPercent}" maxFractionDigits="2"/>%</c:otherwise></c:choose></td>
                 </tr></c:forEach></tbody></table></div>
         </c:if>
@@ -91,9 +82,9 @@
         <div class="table-wrap"><table class="table"><thead><tr><th>Request</th><th>Equipment</th><th>Priority</th><th>Status</th><th>Requester</th><th>Created</th><th>Type</th></tr></thead>
             <tbody><c:forEach items="${report.requests}" var="r"><tr>
                 <td><a href="${ctx}/requests/view?id=${r.id}">#${r.id} · <c:out value="${r.title}"/></a></td>
-                <td><c:out value="${r.equipment.name}"/></td><td><span class="badge pr-${r.priority}">${r.priority}</span></td>
-                <td><span class="badge st-${r.status}">${r.status}</span></td>
-                <td><c:out value="${r.requester.fullName}"/></td><td>${r.createdAtText}</td>
+                <td><c:out value="${r.equipment.name}"/></td><td><span class="badge pr-${r.priority}">${r.priority.label}</span></td>
+                <td><span class="badge st-${r.status}">${r.status.label}</span></td>
+                <td><c:out value="${r.requester.fullName}"/></td><td class="when">${r.createdAtText}</td>
                 <td>${r.preventive ? 'Preventive' : 'Corrective'}</td>
             </tr></c:forEach></tbody></table></div>
         <div class="pagination">

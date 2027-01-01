@@ -6,11 +6,58 @@
         }
     });
 
+    function toggleSidebar(open) {
+        var sidebar = document.getElementById('sidebar');
+        var button = document.querySelector('.menu-btn');
+        if (!sidebar || !button) {
+            return;
+        }
+        var isOpen = sidebar.classList.toggle('open', open);
+        button.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) {
+            sidebar.querySelector('nav a').focus();
+        } else {
+            button.focus();
+        }
+    }
+
     document.addEventListener('click', function (e) {
         if (e.target.closest && e.target.closest('[data-toggle-sidebar]')) {
-            document.getElementById('sidebar').classList.toggle('open');
+            toggleSidebar();
         }
     });
+    document.addEventListener('keydown', function (e) {
+        var sidebar = document.getElementById('sidebar');
+        if (e.key === 'Escape' && sidebar && sidebar.classList.contains('open')) {
+            toggleSidebar(false);
+        }
+    });
+
+    // On phones, table rows are shown as labelled blocks. The labels come from the column titles.
+    document.querySelectorAll('.table').forEach(function (table) {
+        var titles = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) {
+            return th.textContent.trim();
+        });
+        table.querySelectorAll('tbody tr').forEach(function (row) {
+            Array.prototype.forEach.call(row.cells, function (cell, index) {
+                cell.setAttribute('data-label', titles[index] || '');
+                if (cell.childNodes.length > 1 && !cell.classList.contains('actions')) {
+                    cell.classList.add('cell-text');
+                }
+            });
+        });
+        table.classList.add('table-stack');
+    });
+
+    function createIcon(name) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        var use = document.createElementNS(ns, 'use');
+        svg.setAttribute('class', 'icon icon-sm');
+        use.setAttribute('href', '#i-' + name);
+        svg.appendChild(use);
+        return svg;
+    }
 
     var stack = document.getElementById('toast-stack');
     if (!stack) {
@@ -39,7 +86,7 @@
         var icon = document.createElement('span');
         icon.className = 'toast-icon';
         icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = kind === 'success' ? '✓' : (kind === 'error' ? '!' : '✦');
+        icon.appendChild(createIcon(kind === 'success' ? 'check' : (kind === 'error' ? 'alert' : 'bell')));
 
         var copy = document.createElement('div');
         copy.className = 'toast-copy';
@@ -87,7 +134,7 @@
 
     document.querySelectorAll('.alert[data-toast-kind]').forEach(function (alert) {
         var kind = alert.getAttribute('data-toast-kind');
-        showToast(kind, kind === 'success' ? 'All set' : 'Please check this', alert.textContent.trim(), null,
+        showToast(kind, kind === 'success' ? 'Done' : 'Please check this', alert.textContent.trim(), null,
             kind === 'error' ? 9000 : 6500, null);
         alert.parentNode.removeChild(alert);
     });

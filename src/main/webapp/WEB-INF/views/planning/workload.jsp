@@ -33,7 +33,7 @@
                 <option value="">Select a request</option>
                 <c:forEach items="${approvedRequests}" var="r">
                     <option value="${r.id}" ${selectedRequestId == r.id ? 'selected' : ''}>
-                        #${r.id} · <c:out value="${r.title}"/> (${r.priority})
+                        #${r.id} · <c:out value="${r.title}"/> (${r.priority.label})
                     </option>
                 </c:forEach>
             </select>
