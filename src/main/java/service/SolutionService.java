@@ -148,7 +148,8 @@ public class SolutionService {
             boolean author = solution.getCreatedBy().getId().equals(userId);
             return new Detail(rate(List.of(solution)).get(0), evidence, experts.currentReviews(id), solutions.isUsed(id),
                     judge, solution.getStatus() != SolutionStatus.RETIRED && (judge || author),
-                    judge && !author && solution.getStatus() != SolutionStatus.RETIRED);
+                    access.isExpert(userId, role, solution.getEquipmentType().getId()) && !author
+                            && solution.getStatus() != SolutionStatus.RETIRED);
         });
     }
 
@@ -227,7 +228,9 @@ public class SolutionService {
         String explanation = KnowledgeText.required(reason, 1000, "The reason for your opinion");
         Db.tx(() -> {
             Solution solution = existing(id);
-            access.requireJudge(userId, role, solution.getEquipmentType().getId());
+            if (!access.isExpert(userId, role, solution.getEquipmentType().getId())) {
+                throw new AccessDeniedException("Only a designated expert on this type of equipment can give an opinion");
+            }
             if (solution.getCreatedBy().getId().equals(userId)) {
                 throw new AccessDeniedException("You cannot review a solution you wrote");
             }

@@ -2,7 +2,7 @@
 
 ## Automated unit tests
 
-Run `mvn test`. The current suite has **50 JUnit 5 tests** covering request workflows and permissions, authentication and
+Run `mvn test`. The current suite has **69 JUnit 5 tests** covering knowledge calculations (checked against hand-calculated values), request workflows and permissions, authentication and
 lockout, intervention concurrency and planning, preventive-plan validation and catch-up rules, reporting KPI formulas,
 settings, notifications, dates, database pagination, and PDF/XLSX export structure.
 
@@ -11,13 +11,15 @@ settings, notifications, dates, database pagination, and PDF/XLSX export structu
 Run `.\scripts\run-postgres-integration-tests.ps1` from PowerShell. It creates a uniquely named
 `maintenix_phase1_it_*` database and refuses to use the local `maintenix` database. It initializes only that new
 database from `database/test-pre-v4-schema.sql`, creates and validates a pre-migration custom-format backup, then
-applies V4 through V7 in single transactions before running `mvn -Ppostgres-integration verify`. The database and
+applies every later migration in single transactions before running `mvn -Ppostgres-integration verify`. The database and
 backup are retained for inspection; the script never drops or resets them.
 
-The latest recorded full integration run used `maintenix_phase1_it_20261227_010857_3805` and passed **15 PostgreSQL
-integration tests** and **49 unit tests**, before the report-specific integration cases below were added. The current
-unit suite passes **50 tests**. Two additional PostgreSQL cases now cover in-progress response time and the complete
-CSV/PDF/XLSX exports; rerun the isolated integration script to execute those cases.
+On the prepared computer, `.\scripts\local.ps1 test` does the same on a private server inside `.local`. Its latest run
+passed **69 unit tests and 43 PostgreSQL integration tests**. One logged "duplicate key" error is expected: it comes from
+the test that assigns the same request twice at once.
+
+The knowledge tests cover the whole life of a repair result, permissions, two managers ruling at the same time, and
+attempts to invent or rewrite evidence with direct SQL.
 
 * V4 concurrency constraint and concurrent active-intervention assignment.
 * V5 legacy duration/SLA backfill, booking conflicts, unavailability, reassignment history, and notifications.

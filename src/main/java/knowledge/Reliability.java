@@ -86,7 +86,7 @@ public final class Reliability {
         return full >= 2 && failed >= 2 && Math.min(full, failed) / (full + failed) >= 0.3;
     }
 
-    /** Plain-language reading of the evidence, based on the width of the credible interval. */
+    /** Plain-language reading of the evidence, based on the width of the credible interval; 1 or 2 results never suffice. */
     public String getEvidenceLabel() {
         if (total() == 0) {
             return "No results yet";
@@ -95,6 +95,9 @@ public final class Reliability {
             return "Conflicting results";
         }
         double width = high - low;
+        if (total() < 3) {
+            return "Little evidence";
+        }
         return width > 0.6 ? "Little evidence" : width > 0.35 ? "Some evidence" : "Strong evidence";
     }
 

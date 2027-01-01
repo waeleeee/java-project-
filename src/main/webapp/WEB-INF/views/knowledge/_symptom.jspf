@@ -1,0 +1,6 @@
+<%-- Expects "row" (DiagnosisService.SymptomRow). --%>
+<fieldset class="tri-state"><legend><c:out value="${row.symptom.name}"/></legend>
+    <label><input type="radio" name="symptom_${row.symptom.id}" value="present" ${row.state == 'present' ? 'checked' : ''}><span>Present</span></label>
+    <label><input type="radio" name="symptom_${row.symptom.id}" value="absent" ${row.state == 'absent' ? 'checked' : ''}><span>Absent</span></label>
+    <label><input type="radio" name="symptom_${row.symptom.id}" value="unchecked" ${row.state == 'unchecked' ? 'checked' : ''}><span>Not checked</span></label>
+</fieldset>

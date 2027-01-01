@@ -10,10 +10,9 @@ Jakarta EE 10 (Servlets + JSP/JSTL) · JPA/Hibernate 6.5 · PostgreSQL · Maven 
 createdb -U postgres maintenix
 psql -U postgres -d maintenix -f database/schema.sql
 psql -U postgres -d maintenix -f database/sample-data.sql      # optional demo data
+psql -U postgres -d maintenix -f database/sample-knowledge.sql # optional simulated repair knowledge
 # for an existing database, apply each new script in database/migrations/
-psql -U postgres -d maintenix -f database/migrations/V1__application_settings.sql
-psql -U postgres -d maintenix -f database/migrations/V2__notification_target_path.sql
-psql -U postgres -d maintenix -f database/migrations/V3__backfill_notification_target_paths.sql
+# in numerical order (V1 to V11), after a backup: see docs/INSTALLATION_GUIDE.md
 
 # 2. credentials: environment variables (never committed)
 export MAINTENIX_DB_PASSWORD='your-postgres-password'          # Windows PowerShell: $env:MAINTENIX_DB_PASSWORD='...'
@@ -25,6 +24,15 @@ mvn clean package cargo:run
 ```
 
 Alternative: `mvn clean package`, then copy `target/maintenix.war` into the `webapps/` folder of a local **Tomcat 10.1+** (Jakarta namespace; Tomcat 9 will NOT work).
+
+On the computer where the project was prepared, `.\scripts\local.ps1 run` starts a private database and Tomcat from the
+Git-ignored `.local` folder (http://127.0.0.1:8090/maintenix/). `.\scripts\local.ps1 test` runs every test.
+
+## Knowledge management
+
+Technicians record symptoms, causes and repairs; results count only once they are validated. The application then
+suggests causes, shows similar cases, and estimates how reliable each solution is together with the uncertainty of that
+estimate. See `docs/KNOWLEDGE_MANAGEMENT.md`.
 
 ## Demo accounts (local demo data only — password `Password123!`)
 | User | Role |
@@ -39,4 +47,4 @@ Without `sample-data.sql`, create the first admin manually (see docs/INSTALLATIO
 Administrators can update the organization label, support email, and default request priority from **Settings**.
 
 ## Documentation
-`docs/` — PROJECT_AND_ROLE_GUIDE (project and permissions by role), PROJECT_OVERVIEW, ARCHITECTURE, DATABASE_DESIGN, INSTALLATION_GUIDE, USER_GUIDE, TESTING, PROJECT_PROGRESS (status and known limitations).
+`docs/` — PROJECT_AND_ROLE_GUIDE (project and permissions by role), PROJECT_OVERVIEW, ARCHITECTURE, DATABASE_DESIGN, KNOWLEDGE_MANAGEMENT, INSTALLATION_GUIDE, USER_GUIDE, TESTING, PROJECT_PROGRESS (status and known limitations).

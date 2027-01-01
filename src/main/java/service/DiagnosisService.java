@@ -60,13 +60,17 @@ public class DiagnosisService {
     public static final class SymptomRow {
         private final Symptom symptom;
         private final Boolean present;
+        private final boolean usual;
 
-        private SymptomRow(Symptom symptom, Boolean present) {
+        private SymptomRow(Symptom symptom, Boolean present, boolean usual) {
+            this.usual = usual;
             this.symptom = symptom;
             this.present = present;
         }
 
         public Symptom getSymptom() { return symptom; }
+        /** Checked at least once on this type of equipment; the other symptoms are shown separately. */
+        public boolean isUsual() { return usual; }
         public String getState() { return present == null ? "unchecked" : present ? "present" : "absent"; }
     }
 
@@ -161,7 +165,12 @@ public class DiagnosisService {
         public int getCaseCount() { return caseCount; }
         public int getMinimumCases() { return minimumCases; }
         public boolean isEnoughCases() { return caseCount >= minimumCases; }
+        /** In the evaluation (docs/evaluation), scores learned from fewer than 50 cases were clearly too confident. */
+        public boolean isEarlyEstimate() { return caseCount < 50; }
         public String getNextCheck() { return nextCheck; }
+        public boolean isOtherSymptoms() {
+            return symptoms.stream().anyMatch(s -> !s.usual);
+        }
         public boolean isAnythingObserved() {
             return symptoms.stream().anyMatch(s -> s.present != null);
         }
@@ -184,9 +193,12 @@ public class DiagnosisService {
                     RequestStatus.IN_PROGRESS) != null;
             view.canRecord = open && access.ownIntervention(request, userId, RequestStatus.IN_PROGRESS) != null;
             Map<Long, Boolean> observed = observed(requestId);
+            Set<Long> usual = type == null ? Set.of() : diagnosis.solvedCases(type.getId(), requestId).stream()
+                    .flatMap(c -> c.observations().keySet().stream()).collect(Collectors.toSet());
             view.symptoms = symptoms.findAll().stream()
                     .sorted(Comparator.comparing(Symptom::getPhenomenon, String.CASE_INSENSITIVE_ORDER))
-                    .map(s -> new SymptomRow(s, observed.get(s.getId()))).toList();
+                    .map(s -> new SymptomRow(s, observed.get(s.getId()),
+                            usual.isEmpty() || usual.contains(s.getId()) || observed.containsKey(s.getId()))).toList();
             view.hypotheses = diagnosis.hypotheses(requestId);
             view.attempts = attemptRows(requestId);
             if (type != null) {

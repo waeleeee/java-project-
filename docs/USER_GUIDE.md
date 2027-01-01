@@ -6,6 +6,16 @@
   Preventive work also requires completing each checklist item before completion is accepted.
 * **Admin** — everything above plus *Users* (create, edit, activate/deactivate, roles, specialty/availability) and *Equipment* (add/edit/delete; deletion is blocked when requests exist — set OUT_OF_SERVICE instead). Reassign a technician's active interventions before deactivating them or changing their role; MAINTENIX lists the work that needs reassignment.
 
+## Knowledge base
+
+* **Employee** — tick the symptoms you noticed when creating a request. When the observation period after the repair is over, open the request and answer **Yes, it is still fixed**, or **The problem came back** at any time.
+* **Technician** — from your intervention, open **Diagnosis and repairs**. Mark symptoms as present, absent or not checked, follow the suggested check, confirm or rule out causes, then record each repair you tried with its result. Do it before completing the intervention: completed repairs are frozen.
+* **Expert / Manager** — **Knowledge base → Validation** lists returned problems to rule on and repairs nobody confirmed. Experts also give their opinion on solutions of their type of equipment.
+* **Manager** — **Insights** shows recurring faults, conflicting solutions and know-how held by one person. **Lists** maintains equipment types, symptoms and causes.
+* **Admin** — designates experts in **Lists** and adjusts the model in **Settings**.
+
+Anyone can change their password by clicking their name at the top of the page.
+
 Notifications are created automatically on: new request, review decision, assignment, start, completion, cancellation.
 
 * **Admin/Manager — Preventive plans**: create or edit a plan for equipment with a frequency in days, checklist, estimated duration, next due date, and active status. The background job runs every 15 minutes. It creates one request per due plan, using the plan creator as requester; missed extra dates appear in the equipment's maintenance history. The next due date advances to the first future date. Generated requests have MEDIUM priority and retain the checklist version captured when they were created.

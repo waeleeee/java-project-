@@ -20,6 +20,21 @@ login_attempts(username_key[SHA-256], remote_address, failed_attempts, window_st
 notifications(id, user_id→users, title, message, is_read)
 maintenance_history(id, equipment_id→equipment, intervention_id→interventions, action, details,
       changed_by_user_id→users, changed_at)
+
+-- knowledge management (V9 to V11)
+equipment_types(id, name UQ, observation_days)      equipment.equipment_type_id→equipment_types
+expert_qualifications(id, user_id→users, equipment_type_id→equipment_types)          UQ(user, type)
+symptoms(id, name UQ, phenomenon)                   causes(id, name UQ, description)
+solutions(id, equipment_type_id, cause_id, title, steps, status, replaces_id→solutions, created_by_id→users, version)
+symptom_observations(id, maintenance_request_id, symptom_id, present, observed_by_id)  UQ(request, symptom)
+cause_hypotheses(id, maintenance_request_id, cause_id, status, check_performed, primary_cause, ...)  UQ(request, cause)
+repair_attempts(id, intervention_id, solution_id, immediate_result, check_performed, performed_by_id,
+      observation_ends_on, follow_up_sent_at, reminder_sent_at, version)              UQ(intervention, solution)
+outcome_feedback(id, repair_attempt_id, type, given_by_id, observed_on, details)      append-only
+recurrences(id, repair_attempt_id, new_request_id→maintenance_requests, occurred_on, assessment, assessed_by_id, reason)
+outcome_decisions(id, repair_attempt_id, outcome, basis, supporting_feedback_id, supporting_recurrence_id,
+      decided_by_id, decided_at, reason, superseded_at)                               one current row per attempt
+expert_reviews(id, solution_id, reviewer_id, stance, reason, superseded_at)           one current row per expert
 ```
 Every table also has `created_at`, `updated_at`. Enums (`status`, `priority`) are stored as strings with `CHECK` constraints.
 
@@ -44,3 +59,8 @@ after the scheduler's current date. A unique plan/date index is the final idempo
 
 Known simplification: `maintenance_requests.assigned_technician_id` duplicates the technician of the active intervention
 (used for fast role-scoped filtering); it is only written by `InterventionService.assign`.
+
+Knowledge integrity: composite foreign keys guarantee that the feedback or recurrence supporting a decision belongs to the
+same repair. Rules that read several tables are triggers, because a `CHECK` constraint only sees its own row. Partial
+unique indexes allow one current decision per repair, one current opinion per expert, one primary cause per request and
+one published solution per title, cause and type.

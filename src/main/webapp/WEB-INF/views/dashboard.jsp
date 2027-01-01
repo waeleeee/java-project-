@@ -8,6 +8,12 @@
     </div>
     <a class="btn btn-primary" href="${ctx}/requests/create"><span aria-hidden="true">+</span> Create request</a>
 </section>
+<c:if test="${not empty dashboard.todos}">
+<section class="card">
+    <div class="card-head"><h2>Needs your attention</h2></div>
+    <ul class="kv"><c:forEach items="${dashboard.todos}" var="t"><li><span><c:out value="${t.text}"/></span><a class="btn btn-outline btn-sm" href="${ctx}${t.path}">Open</a></li></c:forEach></ul>
+</section>
+</c:if>
 <div class="stats">
     <c:forEach items="${dashboard.cards}" var="c">
         <div class="stat"><div class="stat-value">${c.value}</div><div class="stat-label"><c:out value="${c.key}"/></div></div>

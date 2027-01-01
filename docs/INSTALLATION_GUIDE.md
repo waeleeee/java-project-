@@ -15,6 +15,8 @@ JDK 17+, Maven 3.9+, PostgreSQL 13+ (tested target: 17), internet access for the
    V5 adds planned duration/end, configurable SLA deadlines and overdue alerts, and technician unavailability. Existing interventions are backfilled to 2 hours. V5 deliberately does not add a database overlap constraint, so legacy overlapping bookings do not make the migration fail; new/changed bookings are checked and blocked by the application. Default SLA targets are CRITICAL 4 hours, HIGH 24 hours, MEDIUM 72 hours, and LOW 7 calendar days. Admins can edit these in Settings.
    V6 adds preventive maintenance plans and checklist snapshots. Its scheduler creates one request for the earliest overdue due date, records any additional skipped dates in equipment history, and advances to the first future due date.
    V7 adds indexes for request-date report filters and intervention schedule/completion/start aggregates.
+   V8 adds the reason given when a request is rejected or put on hold.
+   V9 to V11 add the knowledge module (lists, capture, validation). They create new tables and one nullable column on `equipment`; existing rows are not changed. Afterwards, give each machine a type in **Equipment → Edit**.
 2. Configure credentials, in this order of precedence: environment variables `MAINTENIX_DB_URL`, `MAINTENIX_DB_USER`, `MAINTENIX_DB_PASSWORD`, then optional `src/main/resources/db.properties` (copy from `db.properties.example`; git-ignored). The app refuses to start without a password.
 3. `mvn clean package` (runs unit tests) then `mvn cargo:run` → http://localhost:8080/maintenix/
    (or deploy `target/maintenix.war` on Tomcat 10.1+).

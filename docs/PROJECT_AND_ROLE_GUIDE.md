@@ -82,7 +82,7 @@ Managers cannot manage user accounts, change application settings, or edit equip
 - View requests assigned to them and read their notifications.
 - Create a request and log out.
 
-Starting work changes the equipment status to `UNDER_MAINTENANCE`. Completing work changes it to `OPERATIONAL`, completes the request, records maintenance history, and notifies relevant users.
+Starting work changes the equipment status to `UNDER_MAINTENANCE`. Completing work changes it back to `OPERATIONAL` unless other work is in progress or the equipment was marked `OUT_OF_SERVICE`; it also completes the request, records maintenance history, and notifies relevant users.
 
 Technicians cannot update another technician's intervention or access manager reports and user administration.
 
@@ -140,26 +140,26 @@ The demo accounts share the password `Password123!`. This is for local demonstra
 - `mvn clean package` and the automated test counts/status are tracked in `docs/PROJECT_PROGRESS.md` and `docs/TESTING.md`.
 - PostgreSQL integration tests cover concurrent assignment, V4/V5 migrations, booking conflicts, unavailability, reassignment/history, and SLA behavior.
 - Notification links were corrected for existing demo data and future sample-data setup in `database/migrations/V3__backfill_notification_target_paths.sql` and `database/sample-data.sql`.
-- The development instance uses `http://localhost:8081/maintenix/` because another local service occupies port 8080.
+- Preventive maintenance, reports with CSV/PDF/XLSX exports, and knowledge management with uncertainty are implemented.
 
 ## 7. Known gaps and possible next improvements
 
-The current project is a local development application, not a production deployment. Remaining planned product work is preventive maintenance (Phase 3) and high-level reporting (Phase 4); cross-environment testing and production deployment hardening are also outstanding.
+The current project is a local development application, not a production deployment. Cross-environment testing and production deployment hardening are outstanding.
 
 Possible product extensions for future discussion:
 
-1. Preventive maintenance plans with recurring schedules.
-2. High-level KPI reports with charts and export.
-3. Spare-parts inventory and usage tracking per intervention.
-4. QR codes on equipment to open its record or start a request.
-5. Photo and document attachments for requests and work.
-6. Email notifications, localization, or a REST API/mobile client.
+1. Spare-parts inventory and usage tracking per intervention.
+2. QR codes on equipment to open its record or start a request.
+3. Photo and document attachments for requests and work.
+4. Preventive plans suggested from recurring faults.
+5. Email notifications, localization, or a REST API/mobile client.
 
 ## 8. Further documentation
 
 - [Project overview](PROJECT_OVERVIEW.md)
 - [Architecture](ARCHITECTURE.md)
 - [Database design](DATABASE_DESIGN.md)
+- [Knowledge management](KNOWLEDGE_MANAGEMENT.md), including the detailed permissions
 - [Installation guide](INSTALLATION_GUIDE.md)
 - [User guide](USER_GUIDE.md)
 - [Testing](TESTING.md)

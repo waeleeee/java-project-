@@ -115,6 +115,18 @@ public class OutcomeService {
         });
     }
 
+    /** Completed requests whose requester can now say whether the repair lasted. */
+    public List<MaintenanceRequest> awaitingConfirmation(Long requesterId) {
+        return Db.read(() -> {
+            Set<Long> disputed = attempts.pendingRecurrences().stream().map(r -> r.getRepairAttempt().getId())
+                    .collect(Collectors.toSet());
+            return attempts.findUnconfirmed(LocalDate.now()).stream()
+                    .filter(a -> !disputed.contains(a.getId()) && !a.getPerformedBy().getId().equals(requesterId))
+                    .map(a -> a.getIntervention().getMaintenanceRequest())
+                    .filter(r -> r.getRequester().getId().equals(requesterId)).distinct().toList();
+        });
+    }
+
     /** Recurrences that were reported as this new request. */
     public List<Recurrence> reportedAs(Long requestId) {
         return Db.read(() -> attempts.recurrencesReportedAs(requestId));

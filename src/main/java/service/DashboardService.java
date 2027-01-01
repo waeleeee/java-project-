@@ -5,6 +5,7 @@ import entity.MaintenanceRequest;
 import enums.EquipmentStatus;
 import enums.RequestStatus;
 import enums.RoleName;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,12 +24,30 @@ public class DashboardService {
     private final EquipmentRepository equipment = new EquipmentRepository();
     private final MaintenanceHistoryRepository history = new MaintenanceHistoryRepository();
 
+    private final OutcomeService outcomes = new OutcomeService();
+
+    /** Something this user can act on now. */
+    public static final class Todo {
+        private final String text;
+        private final String path;
+
+        private Todo(String text, String path) {
+            this.text = text;
+            this.path = path;
+        }
+
+        public String getText() { return text; }
+        public String getPath() { return path; }
+    }
+
     public static class Dashboard {
+        private List<Todo> todos;
         public Map<String, Long> cards = new LinkedHashMap<>();
         public List<MaintenanceRequest> recentRequests;
         public Map<EquipmentStatus, Long> equipmentOverview;
         public List<MaintenanceHistory> recentActivity;
 
+        public List<Todo> getTodos() { return todos; }
         public Map<String, Long> getCards() { return cards; }
         public List<MaintenanceRequest> getRecentRequests() { return recentRequests; }
         public Map<EquipmentStatus, Long> getEquipmentOverview() { return equipmentOverview; }
@@ -51,6 +70,7 @@ public class DashboardService {
             d.cards.put("Overdue SLA", requests.countOverdue(LocalDateTime.now(),
                     role == RoleName.EMPLOYEE ? userId : null,
                     role == RoleName.TECHNICIAN ? userId : null));
+            d.todos = todos(userId, role, by);
             d.recentRequests = mine.stream().limit(6).collect(Collectors.toList());
             if (AccessPolicy.isStaff(role)) {
                 d.equipmentOverview = new EnumMap<>(EquipmentStatus.class);
@@ -61,5 +81,30 @@ public class DashboardService {
             }
             return d;
         });
+    }
+
+    private List<Todo> todos(Long userId, RoleName role, Map<RequestStatus, Long> by) {
+        List<Todo> todos = new ArrayList<>();
+        for (MaintenanceRequest request : outcomes.awaitingConfirmation(userId)) {
+            todos.add(new Todo("Is \"" + request.getTitle() + "\" still fixed?", "/requests/view?id=" + request.getId()));
+        }
+        if (AccessPolicy.isStaff(role)) {
+            count(todos, by.get(RequestStatus.NEW), "new request", "to review", "/requests?status=NEW");
+            count(todos, by.get(RequestStatus.APPROVED), "approved request", "to assign", "/requests?status=APPROVED");
+        } else if (role == RoleName.TECHNICIAN) {
+            count(todos, by.get(RequestStatus.ASSIGNED), "intervention", "to start", "/interventions?status=ASSIGNED");
+        }
+        if (role != RoleName.EMPLOYEE) {
+            OutcomeService.Queue queue = outcomes.queue(userId, role);
+            count(todos, (long) queue.getDisputes().size(), "returned problem", "to rule on", "/knowledge/validation");
+            count(todos, (long) queue.getUnconfirmed().size(), "unconfirmed repair", "to check", "/knowledge/validation");
+        }
+        return todos;
+    }
+
+    private static void count(List<Todo> todos, Long count, String noun, String action, String path) {
+        if (count != null && count > 0) {
+            todos.add(new Todo(count + " " + noun + (count == 1 ? " " : "s ") + action, path));
+        }
     }
 }

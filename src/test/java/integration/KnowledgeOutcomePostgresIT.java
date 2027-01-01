@@ -297,12 +297,17 @@ class KnowledgeOutcomePostgresIT {
 
     @Test
     void opinionsMoveTheStartingValueButNeverTheCounts() throws SQLException {
+        new CatalogueService().addExpert(technician, type);
         assertThrows(AccessDeniedException.class, () -> solutions.review(solution, ReviewStance.SUPPORTS, "Mine",
                 technician, RoleName.TECHNICIAN));
-        solutions.review(solution, ReviewStance.SUPPORTS, "Standard fix", manager, RoleName.MANAGER);
+        assertThrows(AccessDeniedException.class, () -> solutions.review(solution, ReviewStance.SUPPORTS, "Not an expert",
+                manager, RoleName.MANAGER));
+        new CatalogueService().addExpert(otherTechnician, type);
+        solutions.review(solution, ReviewStance.SUPPORTS, "Standard fix", otherTechnician, RoleName.TECHNICIAN);
         assertEquals(80, rated().getReliability().getFullPercent());
         assertEquals(0, rated().getRepairs());
-        solutions.review(solution, ReviewStance.OPPOSES, "New bulletin advises against it", manager, RoleName.MANAGER);
+        solutions.review(solution, ReviewStance.OPPOSES, "New bulletin advises against it", otherTechnician,
+                RoleName.TECHNICIAN);
         assertEquals(20, rated().getReliability().getFullPercent());
         assertEquals(1, rated().getReviews());
     }

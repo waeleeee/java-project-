@@ -15,15 +15,9 @@
     <p class="muted">“Not checked” is different from “absent”: only mark what you verified.</p>
     <form method="post" action="${ctx}/diagnosis/symptoms">
         <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${r.id}">
-        <c:set var="group" value=""/>
-        <c:forEach items="${view.symptoms}" var="row">
-            <c:if test="${row.symptom.phenomenon != group}"><c:set var="group" value="${row.symptom.phenomenon}"/><h3 class="group-title"><c:out value="${group}"/></h3></c:if>
-            <fieldset class="tri-state"><legend><c:out value="${row.symptom.name}"/></legend>
-                <label><input type="radio" name="symptom_${row.symptom.id}" value="present" ${row.state == 'present' ? 'checked' : ''}><span>Present</span></label>
-                <label><input type="radio" name="symptom_${row.symptom.id}" value="absent" ${row.state == 'absent' ? 'checked' : ''}><span>Absent</span></label>
-                <label><input type="radio" name="symptom_${row.symptom.id}" value="unchecked" ${row.state == 'unchecked' ? 'checked' : ''}><span>Not checked</span></label>
-            </fieldset>
-        </c:forEach>
+        <c:forEach items="${view.symptoms}" var="row"><c:if test="${row.usual}"><%@ include file="/WEB-INF/views/knowledge/_symptom.jspf" %></c:if></c:forEach>
+        <c:if test="${view.otherSymptoms}"><details class="why"><summary>Other symptoms</summary>
+            <c:forEach items="${view.symptoms}" var="row"><c:if test="${!row.usual}"><%@ include file="/WEB-INF/views/knowledge/_symptom.jspf" %></c:if></c:forEach></details></c:if>
         <div class="form-actions"><button class="btn btn-primary" type="submit">Save symptoms</button></div>
     </form>
     </c:when><c:otherwise>
@@ -38,7 +32,7 @@
     <c:when test="${!view.enoughCases}"><div class="empty">Only ${view.caseCount} comparable solved ${view.caseCount == 1 ? 'case' : 'cases'}; at least ${view.minimumCases} are needed to rank causes. Use the similar cases below.</div></c:when>
     <c:when test="${!view.anythingObserved}"><div class="empty">Record the symptoms to see possible causes.</div></c:when>
     <c:otherwise>
-        <p class="muted">Learned from ${view.caseCount} solved cases. Several causes can be true at once, so these are not shares of 100%.</p>
+        <p class="muted">Learned from ${view.caseCount} solved cases. Several causes can be true at once, so these are not shares of 100%.<c:if test="${view.earlyEstimate}"> With fewer than 50 cases, the ranking is a hint: always confirm by a check.</c:if></p>
         <c:if test="${not empty view.nextCheck}"><div class="alert alert-success"><strong>Next useful check.</strong> <c:out value="${view.nextCheck}"/></div></c:if>
         <ol class="suggestions"><c:forEach items="${view.suggestions}" var="g"><li>
             <div><strong><c:out value="${g.cause.name}"/></strong> <span class="badge band-${g.score.band}">${g.score.band}</span></div>

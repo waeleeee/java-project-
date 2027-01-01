@@ -5,6 +5,9 @@ an employee reports a problem on a piece of equipment → a manager reviews and 
 a technician is assigned and an intervention is scheduled → the technician records progress and the work performed →
 everyone concerned is notified, and the equipment keeps a maintenance history.
 
+Each repair also feeds a knowledge base: symptoms, confirmed causes and validated results help diagnose the next problem,
+with the uncertainty of every estimate shown. See `KNOWLEDGE_MANAGEMENT.md`.
+
 ## Roles
 | Role | Can do |
 |---|---|

@@ -21,12 +21,14 @@
         <dt>Last update</dt><dd>${r.updatedAtText}</dd>
         <dt>Description</dt><dd class="pre"><c:out value="${r.description}"/></dd>
     </dl>
+    <div class="actions">
     <c:if test="${canDiagnose}"><a class="btn btn-outline" href="${ctx}/diagnosis?id=${r.id}">Diagnosis and repairs</a></c:if>
     <c:if test="${canCancel}">
         <form method="post" action="${ctx}/requests/cancel" data-confirm="Cancel this request?">
             <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${r.id}">
             <button class="btn btn-danger" type="submit">Cancel request</button></form>
     </c:if>
+    </div>
 </section>
 <section>
 <c:if test="${followUp.pendingReturn}"><div class="card"><div class="card-head"><h2>Problem reported as returned</h2></div>

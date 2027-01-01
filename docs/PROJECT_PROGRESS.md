@@ -8,6 +8,17 @@
 | Phase 2 — advanced intervention planning | Complete |
 | Phase 3 — preventive maintenance | Complete |
 | Phase 4 — high-level reports | Complete |
+| Phase 5 — knowledge management with uncertainty | Complete |
+
+## Phase 5 — knowledge management
+
+* Corrected four workflow defects: technicians could not open their own requests, rescheduling notifications linked to
+  forbidden pages, starting work overwrote `OUT_OF_SERVICE`, and approved requests were not sorted by urgency.
+* Added review reasons, password change, and a dashboard list of what needs attention.
+* Added the knowledge module described in `KNOWLEDGE_MANAGEMENT.md` (V9 to V11), evaluated on simulated data.
+* Verified with **69 unit tests and 43 PostgreSQL integration tests** on a new isolated database, and in the browser with
+  simulated demonstration data. The local `maintenix` database on port 5432 was **not** touched: V8 to V11 still have to
+  be applied to it after a backup.
 
 ## Phase 3 — preventive maintenance
 

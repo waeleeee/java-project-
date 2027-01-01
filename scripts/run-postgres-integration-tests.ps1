@@ -85,25 +85,15 @@ try {
         throw 'Could not create V5 legacy-overlap fixtures in the isolated test database.'
     }
 
-    & $psql --no-password --single-transaction --set ON_ERROR_STOP=1 `
-        --host localhost --port 5432 --username $databaseUser --dbname $databaseName `
-        --file (Join-Path $projectRoot 'database\migrations\V5__advanced_intervention_planning.sql')
-    if ($LASTEXITCODE -ne 0) {
-        throw 'V5 failed to apply transactionally to the isolated integration-test database.'
-    }
-
-    & $psql --no-password --single-transaction --set ON_ERROR_STOP=1 `
-        --host localhost --port 5432 --username $databaseUser --dbname $databaseName `
-        --file (Join-Path $projectRoot 'database\migrations\V6__preventive_maintenance.sql')
-    if ($LASTEXITCODE -ne 0) {
-        throw 'V6 failed to apply transactionally to the isolated integration-test database.'
-    }
-
-    & $psql --no-password --single-transaction --set ON_ERROR_STOP=1 `
-        --host localhost --port 5432 --username $databaseUser --dbname $databaseName `
-        --file (Join-Path $projectRoot 'database\migrations\V7__reporting_indexes.sql')
-    if ($LASTEXITCODE -ne 0) {
-        throw 'V7 failed to apply transactionally to the isolated integration-test database.'
+    $migrations = Get-ChildItem (Join-Path $projectRoot 'database\migrations\V*.sql') |
+        Where-Object { [int]($_.Name -replace '^V(\d+)__.*$', '$1') -ge 5 } |
+        Sort-Object { [int]($_.Name -replace '^V(\d+)__.*$', '$1') }
+    foreach ($migration in $migrations) {
+        & $psql --no-password --single-transaction --set ON_ERROR_STOP=1 `
+            --host localhost --port 5432 --username $databaseUser --dbname $databaseName --file $migration.FullName
+        if ($LASTEXITCODE -ne 0) {
+            throw "$($migration.Name) failed to apply transactionally to the isolated integration-test database."
+        }
     }
 
     Push-Location $projectRoot
@@ -122,7 +112,7 @@ try {
         BackupBytes = $backup.Length
         BackupValid = $true
         IntegrationTestsPassed = $true
-        MigrationsApplied = 'V4,V5,V6,V7'
+        MigrationsApplied = @('V4') + @($migrations | ForEach-Object { $_.Name -replace '__.*$', '' })
     }
 } finally {
     Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue

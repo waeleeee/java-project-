@@ -52,7 +52,11 @@ public class KnowledgeServlet extends BaseServlet {
                 render(req, resp, "knowledge/form", "New solution", "knowledge");
                 break;
             case "/edit":
-                req.setAttribute("detail", solutions.detail(idParam(req, "id"), userId(req), role(req)));
+                SolutionService.Detail detail = solutions.detail(idParam(req, "id"), userId(req), role(req));
+                if (!detail.isCanEdit()) {
+                    throw new util.AccessDeniedException("You cannot change this solution");
+                }
+                req.setAttribute("detail", detail);
                 render(req, resp, "knowledge/form", "Edit solution", "knowledge");
                 break;
             case "/validation":
