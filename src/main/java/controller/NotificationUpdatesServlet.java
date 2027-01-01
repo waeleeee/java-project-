@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import service.NotificationService;
+import util.Lang;
 
 @WebServlet(name = "NotificationUpdatesServlet", urlPatterns = "/notifications/updates")
 public class NotificationUpdatesServlet extends BaseServlet {
@@ -39,8 +40,8 @@ public class NotificationUpdatesServlet extends BaseServlet {
                 json.append(',');
             }
             json.append("{\"id\":").append(item.getId())
-                    .append(",\"title\":").append(quoteJson(item.getTitle()))
-                    .append(",\"message\":").append(quoteJson(item.getMessage()))
+                    .append(",\"title\":").append(quoteJson(Lang.current().message(item.getTitle())))
+                    .append(",\"message\":").append(quoteJson(Lang.current().message(item.getMessage())))
                     .append(",\"targetPath\":").append(quoteJson(item.getTargetPath()))
                     .append('}');
         }

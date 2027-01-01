@@ -7,7 +7,6 @@ import java.awt.Color;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.Normalizer;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -18,6 +17,7 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
 import repository.ReportRepository;
+import util.Lang;
 
 final class ReportPdfExporter {
     private static final float PAGE_WIDTH = PDRectangle.A4.getHeight();
@@ -35,8 +35,11 @@ final class ReportPdfExporter {
     private static final Color SIGNAL = new Color(0xff5a1f);
     private static final Color GOOD = new Color(0x1f7a4d);
     private static final Color BAD = new Color(0xb3232a);
-    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH);
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
+    private static final String DATE_TIME = "d MMM yyyy, HH:mm";
+    private static final String DATE = "d MMM yyyy";
+    private static final String NO_DATA = "No data";
+    /** Columns filled with words of the application, not with names. */
+    private static final List<String> TRANSLATED = List.of("Priority", "Status", "Type");
     private static final List<String> PRIORITIES = List.of("low", "medium", "high", "critical");
     private static final float BODY_SIZE = 8.5f;
     private static final float BODY_LEADING = 11;
@@ -65,7 +68,8 @@ final class ReportPdfExporter {
 
     void writeOverview(ReportExportMetadata metadata, ReportFilter filter, ReportService.ReportData report)
             throws IOException {
-        String period = DATE.format(filter.fromDate()) + " to " + DATE.format(filter.toDate());
+        Lang lang = Lang.current();
+        String period = Lang.t("{0} to {1}", lang.date(filter.fromDate(), DATE), lang.date(filter.toDate(), DATE));
         runningTitle = metadata.organizationName() + "    " + period;
         closePage();
         PDPage page = new PDPage(LANDSCAPE_A4);
@@ -74,23 +78,23 @@ final class ReportPdfExporter {
 
         fill(INK, 0, PAGE_HEIGHT - 104, PAGE_WIDTH, 104);
         drawMark(MARGIN, PAGE_HEIGHT - 78, 48, Color.WHITE, INK);
-        bold("Maintenance report", MARGIN + 66, PAGE_HEIGHT - 52, 25, Color.WHITE, Alignment.LEFT, 380);
+        bold(Lang.t("Maintenance report"), MARGIN + 66, PAGE_HEIGHT - 52, 25, Color.WHITE, Alignment.LEFT, 380);
         drawText(ellipsize(metadata.organizationName(), 380, 11), MARGIN + 66, PAGE_HEIGHT - 72, 11, PAST,
                 Alignment.LEFT, 380);
         bold(period, PAGE_WIDTH - MARGIN - 300, PAGE_HEIGHT - 50, 13, Color.WHITE, Alignment.RIGHT, 300);
-        drawText("Created " + DATE_TIME.format(metadata.generatedAt()), PAGE_WIDTH - MARGIN - 300, PAGE_HEIGHT - 72,
-                9, PAST, Alignment.RIGHT, 300);
+        drawText(Lang.t("Created {0}", lang.date(metadata.generatedAt(), DATE_TIME)), PAGE_WIDTH - MARGIN - 300,
+                PAGE_HEIGHT - 72, 9, PAST, Alignment.RIGHT, 300);
 
         y = PAGE_HEIGHT - 124;
         String[][] filters = {{"Machine", metadata.equipmentName()}, {"Location", metadata.location()},
                 {"Technician", metadata.technicianName()}, {"Priority", metadata.priorityName()}};
         for (int i = 0; i < filters.length; i++) {
             float x = MARGIN + i * CONTENT_WIDTH / 4;
-            drawText(filters[i][0] + ":  " + ellipsize(filters[i][1], 130, 9), x, y, 9, MUTED, Alignment.LEFT, 180);
+            drawText(Lang.t("{0}: {1}", Lang.t(filters[i][0]), ellipsize(filters[i][1], 120, 9)), x, y, 9, MUTED, Alignment.LEFT, 180);
         }
 
         y -= 30;
-        bold("What stands out", MARGIN, y, 13, INK, Alignment.LEFT, CONTENT_WIDTH);
+        bold(Lang.t("What stands out"), MARGIN, y, 13, INK, Alignment.LEFT, CONTENT_WIDTH);
         y -= 18;
         for (String finding : ReportFindings.of(report.getMetrics(), report.getPreviousMetrics(),
                 report.getEquipmentMetrics())) {
@@ -125,8 +129,12 @@ final class ReportPdfExporter {
         } else {
             y -= 34;
         }
-        drawTitle(title);
+        drawTitle(Lang.current().message(title));
         drawTableHeader();
+    }
+
+    private static String shown(String header, String value) {
+        return NO_DATA.equals(value) || TRANSLATED.contains(header) ? Lang.t(value) : value;
     }
 
     void addTableRow(String... values) throws IOException {
@@ -139,14 +147,14 @@ final class ReportPdfExporter {
         List<List<String>> wrapped = new ArrayList<>(values.length);
         int maxLines = 1;
         for (int i = 0; i < values.length; i++) {
-            List<String> lines = wrap(values[i], columnWidths[i] - 12 - signWidth(tableHeaders[i]), BODY_SIZE);
+            List<String> lines = wrap(shown(tableHeaders[i], values[i]), columnWidths[i] - 12 - signWidth(tableHeaders[i]), BODY_SIZE);
             wrapped.add(lines);
             maxLines = Math.max(maxLines, lines.size());
         }
         float rowHeight = maxLines * BODY_LEADING + 9;
         if (y - rowHeight < BOTTOM) {
             newPage();
-            drawTitle(tableTitle + ", continued");
+            drawTitle(Lang.t("{0}, continued", Lang.current().message(tableTitle)));
             drawTableHeader();
         }
 
@@ -172,7 +180,7 @@ final class ReportPdfExporter {
         }
         if (!tableHasRows) {
             String[] noData = new String[tableHeaders.length];
-            noData[0] = "No data";
+            noData[0] = NO_DATA;
             addTableRow(noData);
         }
         tableHeaders = null;
@@ -187,9 +195,10 @@ final class ReportPdfExporter {
             PDPage page = document.getPage(pageIndex);
             try (PDPageContentStream footer = new PDPageContentStream(document, page,
                     PDPageContentStream.AppendMode.APPEND, true, true)) {
-                drawText(footer, pageIndex == 0 ? "Each figure is compared with the period of the same length just before." : runningTitle,
+                drawText(footer, pageIndex == 0 ? Lang.t("Each figure is compared with the period of the same length just before.")
+                                : runningTitle,
                         MARGIN, 22, 8, MUTED, Alignment.LEFT, 400);
-                drawText(footer, "Page " + (pageIndex + 1) + " of " + pageCount,
+                drawText(footer, Lang.t("Page {0} of {1}", pageIndex + 1, pageCount),
                         PAGE_WIDTH - MARGIN - 100, 22, 8, MUTED, Alignment.RIGHT, 100);
             }
         }
@@ -213,7 +222,7 @@ final class ReportPdfExporter {
             float x = MARGIN + i % 4 * width;
             float top = y - i / 4 * height;
             rule(i < 4 ? INK : LINE, i < 4 ? 1.2f : 0.6f, x, top, width);
-            drawText(kpi.label(), x, top - 15, 8.5f, MUTED, Alignment.LEFT, width);
+            drawText(Lang.t(kpi.label()), x, top - 15, 8.5f, MUTED, Alignment.LEFT, width);
             bold(display(kpi.now(), kpi.unit()), x, top - 37, 19, ReportFindings.known(kpi.now()) ? INK : MUTED,
                     Alignment.LEFT, width);
             drawChange(kpi, x, top - 52, width);
@@ -223,13 +232,13 @@ final class ReportPdfExporter {
 
     private void drawChange(Kpi kpi, float x, float baseline, float width) throws IOException {
         if (!ReportFindings.known(kpi.before())) {
-            drawText("No data for the period before", x, baseline, 8, MUTED, Alignment.LEFT, width);
+            drawText(Lang.t("No data for the period before"), x, baseline, 8, MUTED, Alignment.LEFT, width);
             return;
         }
-        String before = "before: " + display(kpi.before(), kpi.unit());
+        String before = Lang.t("before: {0}", display(kpi.before(), kpi.unit()));
         int direction = ReportFindings.known(kpi.now()) ? Double.compare(kpi.now(), kpi.before()) : 0;
         if (direction == 0) {
-            drawText(ReportFindings.known(kpi.now()) ? "Same as before" : before, x, baseline, 8, MUTED, Alignment.LEFT, width);
+            drawText(ReportFindings.known(kpi.now()) ? Lang.t("Same as before") : before, x, baseline, 8, MUTED, Alignment.LEFT, width);
             return;
         }
         Color color = kpi.better() == 0 ? MUTED : direction == kpi.better() ? GOOD : BAD;
@@ -238,7 +247,7 @@ final class ReportPdfExporter {
         content.lineTo(x + 6, baseline + (direction > 0 ? 0 : 5.5f));
         content.lineTo(x + 3, baseline + (direction > 0 ? 5.5f : 0));
         content.fill();
-        drawText((direction > 0 ? "Up" : "Down") + ", " + before, x + 10, baseline, 8, color, Alignment.LEFT, width);
+        drawText(Lang.t(direction > 0 ? "Up" : "Down") + ", " + before, x + 10, baseline, 8, color, Alignment.LEFT, width);
     }
 
     private void drawCharts(ReportKpis.Metrics now, ReportKpis.Metrics before,
@@ -247,30 +256,32 @@ final class ReportPdfExporter {
         float width = (CONTENT_WIDTH - gap) / 2;
         float top = y;
         rule(INK, 1.2f, MARGIN, top, width);
-        bold("Compared with the period before", MARGIN, top - 18, 11, INK, Alignment.LEFT, width);
-        fill(INK, MARGIN + width - 92, top - 18, 7, 7);
-        drawText("Now", MARGIN + width - 82, top - 17.5f, 8, MUTED, Alignment.LEFT, 30);
-        fill(PAST, MARGIN + width - 48, top - 18, 7, 7);
-        drawText("Before", MARGIN + width - 38, top - 17.5f, 8, MUTED, Alignment.LEFT, 38);
+        bold(Lang.t("Compared with the period before"), MARGIN, top - 18, 11, INK, Alignment.LEFT, width);
+        float beforeAt = MARGIN + width - measure(Lang.t("Before"), 8) - 1;
+        float nowAt = beforeAt - measure(Lang.t("Now"), 8) - 22;
+        fill(INK, nowAt - 10, top - 18, 7, 7);
+        drawText(Lang.t("Now"), nowAt, top - 17.5f, 8, MUTED, Alignment.LEFT, 60);
+        fill(PAST, beforeAt - 10, top - 18, 7, 7);
+        drawText(Lang.t("Before"), beforeAt, top - 17.5f, 8, MUTED, Alignment.LEFT, 60);
         String[] labels = {"Deadlines met", "Preventive share", "Technician utilization"};
         Double[][] values = {{now.getSlaCompliancePercent(), before.getSlaCompliancePercent()},
                 {now.getPreventiveRatioPercent(), before.getPreventiveRatioPercent()},
                 {now.getTechnicianUtilizationPercent(), before.getTechnicianUtilizationPercent()}};
         for (int i = 0; i < labels.length; i++) {
             float rowTop = top - 36 - i * 30;
-            drawText(labels[i], MARGIN, rowTop - 11, 8.5f, TEXT, Alignment.LEFT, 110);
+            drawText(Lang.t(labels[i]), MARGIN, rowTop - 11, 8.5f, TEXT, Alignment.LEFT, 110);
             drawBar(MARGIN + 112, rowTop - 9, width - 152, values[i][0], INK);
             drawBar(MARGIN + 112, rowTop - 20, width - 152, values[i][1], PAST);
         }
 
         float x = MARGIN + width + gap;
         rule(INK, 1.2f, x, top, width);
-        bold("Breakdowns by machine", x, top - 18, 11, INK, Alignment.LEFT, width);
+        bold(Lang.t("Breakdowns by machine"), x, top - 18, 11, INK, Alignment.LEFT, width);
         List<ReportRepository.EquipmentAggregate> worst = equipment.stream().filter(e -> e.getFailures() > 0)
                 .sorted(ReportFindings.WORST_LAST.reversed())
                 .limit(5).toList();
         if (worst.isEmpty()) {
-            drawText("No breakdown was reported in this period.", x, top - 44, 9, MUTED, Alignment.LEFT, width);
+            drawText(Lang.t("No breakdown was reported in this period."), x, top - 44, 9, MUTED, Alignment.LEFT, width);
         }
         for (int i = 0; i < worst.size(); i++) {
             float baseline = top - 42 - i * 18;
@@ -284,13 +295,13 @@ final class ReportPdfExporter {
 
     private void drawBar(float x, float bottom, float maxWidth, Double value, Color color) throws IOException {
         if (!ReportFindings.known(value)) {
-            drawText("No data", x, bottom + 1.5f, 8, MUTED, Alignment.LEFT, maxWidth);
+            drawText(Lang.t(NO_DATA), x, bottom + 1.5f, 8, MUTED, Alignment.LEFT, maxWidth);
             return;
         }
         float width = maxWidth * (float) Math.max(0, Math.min(100, value)) / 100f;
         fill(SOFT, x, bottom, maxWidth, 9);
         fill(color, x, bottom, width, 9);
-        drawText(ReportFindings.number(value) + "%", x + maxWidth + 5, bottom + 1.5f, 8, MUTED, Alignment.LEFT, 35);
+        drawText(ReportFindings.number(value) + Lang.t("%"), x + maxWidth + 5, bottom + 1.5f, 8, MUTED, Alignment.LEFT, 35);
     }
 
     private void drawTitle(String title) throws IOException {
@@ -301,7 +312,7 @@ final class ReportPdfExporter {
     private void drawTableHeader() throws IOException {
         float x = MARGIN;
         for (int i = 0; i < tableHeaders.length; i++) {
-            bold(tableHeaders[i], x, y - 12, 8, MUTED, rightAligned[i] ? Alignment.RIGHT : Alignment.LEFT,
+            bold(Lang.t(tableHeaders[i]), x, y - 12, 8, MUTED, rightAligned[i] ? Alignment.RIGHT : Alignment.LEFT,
                     columnWidths[i] - 12);
             x += columnWidths[i];
         }
@@ -501,11 +512,11 @@ final class ReportPdfExporter {
 
     private static String display(Double value, String unit) {
         if (!ReportFindings.known(value)) {
-            return "No data";
+            return Lang.t(NO_DATA);
         }
         return switch (unit) {
             case "min" -> ReportFindings.duration(value);
-            case "%" -> ReportFindings.number(value) + "%";
+            case "%" -> ReportFindings.number(value) + Lang.t("%");
             default -> (ReportFindings.number(value) + " " + unit).strip();
         };
     }

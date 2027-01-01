@@ -29,6 +29,7 @@ import repository.MaintenanceRequestRepository;
 import repository.RepairAttemptRepository;
 import repository.SolutionRepository;
 import util.Db;
+import util.Lang;
 
 /**
  * Tells the technician what is probably wrong and what to do, from the repairs this workshop has already done.
@@ -262,10 +263,10 @@ public class RepairAssistant {
             for (DiagnosisService.Suggestion s : advice.view.getSuggestions()) {
                 List<String> reasons = new ArrayList<>();
                 if (!s.getReasonsFor().isEmpty()) {
-                    reasons.add("Fits what was observed: " + String.join(", ", s.getReasonsFor()));
+                    reasons.add(Lang.t("Fits what was observed: {0}", String.join(", ", s.getReasonsFor())));
                 }
                 if (!s.getReasonsAgainst().isEmpty()) {
-                    reasons.add("Does not fit: " + String.join(", ", s.getReasonsAgainst()));
+                    reasons.add(Lang.t("Does not fit: {0}", String.join(", ", s.getReasonsAgainst())));
                 }
                 options.add(option(s.getCause(), s.getScore().getBand(), reasons, known, published, failures));
             }
@@ -285,8 +286,9 @@ public class RepairAssistant {
                 .forEach(vote -> {
                     long same = close.stream().filter(k -> k.past.causes().contains(vote.getKey())).count();
                     String confidence = same >= 3 && vote.getValue() >= 0.5 * all ? "Likely" : "Possible";
-                    options.add(option(causeById.get(vote.getKey()), confidence, List.of("The cause in " + same + " of "
-                            + close.size() + " similar " + (close.size() == 1 ? "problem" : "problems")), known, published, failures));
+                    options.add(option(causeById.get(vote.getKey()), confidence, List.of(Lang.t(
+                            close.size() == 1 ? "The cause in {0} of {1} similar problem" : "The cause in {0} of {1} similar problems",
+                            same, close.size())), known, published, failures));
                 });
         return options;
     }
@@ -297,16 +299,17 @@ public class RepairAssistant {
         List<Known> here = known.stream().filter(k -> k.sameMachine && k.past.causes().contains(cause.getId()))
                 .sorted(Comparator.comparing(k -> k.request.getCreatedAt(), Comparator.reverseOrder())).toList();
         if (!here.isEmpty()) {
-            all.add("Already found on this machine " + (here.size() == 1 ? "once" : here.size() + " times") + ", last on "
-                    + here.get(0).request.getCreatedAt().toLocalDate());
+            all.add(Lang.t(here.size() == 1 ? "Already found on this machine once, last on {1}"
+                    : "Already found on this machine {0} times, last on {1}", here.size(),
+                    here.get(0).request.getCreatedAt().toLocalDate()));
         }
         // A repair that already failed on this very machine is only proposed when nothing else is known.
         Map<Long, String> failedHere = new LinkedHashMap<>();
         for (OutcomeDecision decision : failures) {
             Solution tried = decision.getRepairAttempt().getSolution();
             if (tried.getCause().getId().equals(cause.getId())) {
-                failedHere.put(tried.getId(), "\"" + tried.getTitle() + "\" did not last on this machine ("
-                        + decision.getRepairAttempt().getCreatedAt().toLocalDate() + ").");
+                failedHere.put(tried.getId(), Lang.t("\"{0}\" did not last on this machine ({1}).", Lang.t(tried.getTitle()),
+                        decision.getRepairAttempt().getCreatedAt().toLocalDate()));
             }
         }
         List<SolutionService.Rated> fixes = published.stream()
@@ -314,7 +317,7 @@ public class RepairAssistant {
         SolutionService.Rated fix = fixes.stream().filter(r -> !failedHere.containsKey(r.getSolution().getId()))
                 .findFirst().orElse(fixes.isEmpty() ? null : fixes.get(0));
         String warning = failedHere.isEmpty() ? null : String.join(" ", failedHere.values())
-                + (fix != null && !failedHere.containsKey(fix.getSolution().getId()) ? " Another repair is proposed here." : "");
+                + (fix != null && !failedHere.containsKey(fix.getSolution().getId()) ? " " + Lang.t("Another repair is proposed here.") : "");
         return new Option(cause, confidence, all, fix, warning);
     }
 
@@ -327,9 +330,9 @@ public class RepairAssistant {
         List<Symptom> unchecked = view.getSymptoms().stream().filter(s -> "unchecked".equals(s.getState()))
                 .map(DiagnosisService.SymptomRow::getSymptom).toList();
         unchecked.stream().filter(s -> ProblemText.mentions(problem, s.getName()))
-                .forEach(s -> reasons.put(s.getId(), "Seems to be described in the report"));
+                .forEach(s -> reasons.put(s.getId(), Lang.t("Seems to be described in the report")));
         if (fromSymptoms && view.getNextCheckSymptomId() != null) {
-            reasons.putIfAbsent(view.getNextCheckSymptomId(), "Best separates the two first causes");
+            reasons.putIfAbsent(view.getNextCheckSymptomId(), Lang.t("Best separates the two first causes"));
         }
         Set<Long> open = unchecked.stream().map(Symptom::getId).collect(Collectors.toSet());
         Map<Long, Double> frequent = new HashMap<>();
@@ -339,7 +342,7 @@ public class RepairAssistant {
             }
         }));
         frequent.entrySet().stream().sorted(Map.Entry.<Long, Double>comparingByValue().reversed())
-                .forEach(e -> reasons.putIfAbsent(e.getKey(), "Seen in similar repairs"));
+                .forEach(e -> reasons.putIfAbsent(e.getKey(), Lang.t("Seen in similar repairs")));
         return reasons.entrySet().stream().limit(MAX_QUESTIONS)
                 .map(e -> new Question(symptomById.get(e.getKey()), e.getValue())).toList();
     }
@@ -353,12 +356,12 @@ public class RepairAssistant {
         LocalDateTime year = LocalDateTime.now().minusYears(1);
         long times = known.stream().filter(k -> k.sameMachine && k.past.causes().contains(first.getId())
                 && k.request.getCreatedAt().isAfter(year)).count();
-        return times < 2 ? null : "This machine already had this fault " + times
-                + " times in 12 months. Look for what makes it come back, not only for the broken part.";
+        return times < 2 ? null : Lang.t("This machine already had this fault {0} times in 12 months. Look for what makes it "
+                + "come back, not only for the broken part.", times);
     }
 
     private static String names(Set<Long> ids, Map<Long, Cause> causeById) {
-        return ids.stream().map(id -> causeById.get(id).getName()).sorted().collect(Collectors.joining(", "));
+        return ids.stream().map(id -> Lang.t(causeById.get(id).getName())).sorted().collect(Collectors.joining(", "));
     }
 
     /** One entry per line, without the numbering typed by the author. */

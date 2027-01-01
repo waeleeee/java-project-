@@ -34,6 +34,14 @@ Technicians record symptoms, causes and repairs; results count only once they ar
 suggests causes, shows similar cases, and estimates how reliable each solution is together with the uncertainty of that
 estimate. See `docs/KNOWLEDGE_MANAGEMENT.md`.
 
+## Languages
+
+The whole application works in **English and French**: pages, messages, notifications, repair assistant, PDF, Excel and CSV.
+The **EN | FR** switch is at the top of every page and on the sign-in page. The choice is remembered on the browser; the
+first visit follows the language of the browser. Machine names, locations and texts typed by users are shown as typed.
+
+To correct a French text, edit `src/main/resources/i18n/fr.po` (see `docs/ARCHITECTURE.md`).
+
 ## Demo accounts (local demo data only — password `Password123!`)
 | User | Role |
 |---|---|

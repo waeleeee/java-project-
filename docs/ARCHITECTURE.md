@@ -31,3 +31,13 @@ Browser → AuthFilter (login + CSRF + headers)
 * **Evidence integrity**: what makes a repair count is decided in `knowledge/OutcomeRules` and enforced again by PostgreSQL triggers and composite foreign keys. Scores are calculated on each read, so they can never disagree with the evidence.
 * **Schema** is owned by `database/schema.sql`; Hibernate runs with `hbm2ddl.auto=none`.
 * ManyToOne associations are `EAGER` because entities are used after the EntityManager is closed (simple, adequate at this scale).
+
+## Languages
+
+* `util/Lang` holds both languages. The English text is the key and `i18n/fr.po` gives the French one, so a missing
+  translation shows English instead of breaking a page. `LangTest` fails when a page, a label or a report has no French text.
+* `AuthFilter` chooses the language of each request (cookie `maintenix_language`, then `Accept-Language`) and gives the pages
+  `tr` (`${tr['Save']}`, `${tr.of('Page {0} of {1}', a, b)}`) and `said` for finished messages. Java uses `Lang.t(...)`.
+* Notifications, history and refusals stay in English in the database and are translated when they are read. In `fr.po`,
+  `#. message` marks those texts. Two people can therefore read the same notification in different languages.
+* Catalogue terms and the demonstration requests are translated through the same file; their edit forms show the recorded text.

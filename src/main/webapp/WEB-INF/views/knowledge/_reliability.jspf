@@ -2,13 +2,12 @@
 <c:set var="rel" value="${rated.reliability}"/>
 <div class="reliability">
     <div class="reliability-head">
-        <strong>${rel.fullPercent}%</strong> <span class="muted">full success, likely between ${rel.lowPercent}% and ${rel.highPercent}%</span>
-        <span class="badge ev-${rel.evidenceCode}">${rel.evidenceLabel}</span>
+        <strong>${rel.fullPercent}${tr['%']}</strong> <span class="muted">${tr.of('full success, likely between {0}% and {1}%', rel.lowPercent, rel.highPercent)}</span>
+        <span class="badge ev-${rel.evidenceCode}">${tr[rel.evidenceLabel]}</span>
     </div>
-    <div class="interval" role="img" aria-label="Estimate ${rel.fullPercent}%, 95% interval ${rel.lowPercent}% to ${rel.highPercent}%">
+    <div class="interval" role="img" aria-label="${tr.of('Estimate {0}%, 95% interval {1}% to {2}%', rel.fullPercent, rel.lowPercent, rel.highPercent)}">
         <span class="interval-range" style="left:${rel.lowPercent}%;width:${rel.highPercent - rel.lowPercent}%"></span>
         <span class="interval-mark" style="left:${rel.fullPercent}%"></span>
     </div>
-    <small class="muted">${rated.full} full · ${rated.partial} partial · ${rated.failed + rated.returned} failed or returned
-        — ${rated.repairs} ${rated.repairs == 1 ? 'repair' : 'repairs'} on ${rated.machines} ${rated.machines == 1 ? 'machine' : 'machines'}</small>
+    <small class="muted">${tr.of('{0} full · {1} partial · {2} failed or returned — {3} {4} on {5} {6}', rated.full, rated.partial, rated.failed + rated.returned, rated.repairs, rated.repairs == 1 ? tr['repair'] : tr['repairs'], rated.machines, rated.machines == 1 ? tr['machine'] : tr['machines'])}</small>
 </div>

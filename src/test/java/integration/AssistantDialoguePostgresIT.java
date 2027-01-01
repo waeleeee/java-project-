@@ -19,6 +19,7 @@ import service.DiagnosisService;
 import service.InterventionService;
 import service.RepairReport;
 import service.SolutionService;
+import util.Lang;
 
 /** The conversation with the technician: what is understood, what is recorded and what is never invented. */
 class AssistantDialoguePostgresIT {
@@ -133,5 +134,24 @@ class AssistantDialoguePostgresIT {
         assertNotNull(answer);
         assertTrue(answer.getText().contains("can record it on this job"));
         assertNull(answer.getAskedSymptomId());
+    }
+
+    @Test
+    void speaksFrenchWithAFrenchReader() throws SQLException {
+        Lang.use(Lang.FRENCH);
+        try {
+            Long noise = symptom("Grinding noise");
+            assertTrue(say("Bonjour").getText().startsWith("Bonjour Sami."));
+            assertTrue(say("Bruit de grincement").getText().contains("Bruit de grincement : oui"
+                    .replace(" :", "\u00a0:")));
+            assertEquals(true, recorded(noise));
+            say("flywheel rattling");
+            for (String button : List.of("Que dois-je faire ?", "Pourquoi ?", "C\u2019est déjà arrivé ?",
+                    "Ça n\u2019a pas marché", "Je ne sais pas")) {
+                assertFalse(say(button).getText().startsWith("Je n\u2019ai pas compris"), button);
+            }
+        } finally {
+            Lang.reset();
+        }
     }
 }

@@ -15,6 +15,7 @@ import java.util.List;
 import service.EquipmentService;
 import service.ReportFilter;
 import service.ReportService;
+import util.Lang;
 
 /** Filterable maintenance reports (ADMIN, MANAGER). */
 @WebServlet(name = "ReportServlet", urlPatterns = {"/reports", "/reports/*", "/technicians"})
@@ -79,8 +80,8 @@ public class ReportServlet extends BaseServlet {
     }
 
     private static String attachment(ReportFilter filter, String extension) {
-        return "attachment; filename=\"maintenix-report-" + filter.fromDate() + "-to-" + filter.toDate() + "." + extension
-                + "\"";
+        return "attachment; filename=\"" + Lang.t("maintenix-report-{0}-to-{1}", filter.fromDate(), filter.toDate()) + "."
+                + extension + "\"";
     }
 
     private ReportFilter reportFilter(HttpServletRequest req) {

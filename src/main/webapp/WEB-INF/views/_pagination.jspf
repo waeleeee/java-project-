@@ -1,12 +1,12 @@
 <c:if test="${totalPages > 1}">
-    <nav class="pagination" aria-label="Pagination">
-        <span>Page ${pageNumber} of ${totalPages} · ${totalItems} items</span>
+    <nav class="pagination" aria-label="${tr['Pagination']}">
+        <span>${tr.of('Page {0} of {1} · {2} items', pageNumber, totalPages, totalItems)}</span>
         <div>
             <c:if test="${not empty previousPageUrl}">
-                <a class="btn btn-outline btn-sm" href="<c:out value='${previousPageUrl}'/>">Previous</a>
+                <a class="btn btn-outline btn-sm" href="<c:out value='${previousPageUrl}'/>">${tr['Previous']}</a>
             </c:if>
             <c:if test="${not empty nextPageUrl}">
-                <a class="btn btn-outline btn-sm" href="<c:out value='${nextPageUrl}'/>">Next</a>
+                <a class="btn btn-outline btn-sm" href="<c:out value='${nextPageUrl}'/>">${tr['Next']}</a>
             </c:if>
         </div>
     </nav>

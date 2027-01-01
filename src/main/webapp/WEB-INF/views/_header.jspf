@@ -4,72 +4,73 @@
 <c:set var="isStaff" value="${roleName == 'ADMIN' || roleName == 'MANAGER'}"/>
 <c:set var="initials" value="${fn:substring(fullName, 0, 1)}${fn:substring(fn:substringAfter(fullName, ' '), 0, 1)}"/>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${tr.getCode()}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#14181b">
     <title><c:out value="${pageTitle}"/> · MAINTENIX</title>
     <link rel="icon" href="${ctx}/assets/img/mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=instrument-3">
-    <script src="${ctx}/assets/js/maintenix.js?v=instrument-3" defer></script>
+    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=instrument-4">
+    <script src="${ctx}/assets/js/maintenix.js?v=instrument-4" defer></script>
 </head>
 <body>
 <%@ include file="/WEB-INF/views/_icons.jspf" %>
-<a class="skip-link" href="#content">Skip to content</a>
+<a class="skip-link" href="#content">${tr['Skip to content']}</a>
 <div class="toast-stack" id="toast-stack" role="status" aria-live="polite" aria-relevant="additions text"
      data-poll-url="${ctx}/notifications/updates" data-notifications-url="${ctx}/notifications"
      data-context-path="${ctx}" data-user-id="${currentUserId}" data-initial-cursor="${notificationCursor}"></div>
 <div class="layout">
     <aside class="sidebar" id="sidebar">
         <a class="brand" href="${ctx}/dashboard"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span>MAINTENIX</span></a>
-        <nav aria-label="Main navigation">
-            <div class="nav-caption">Operations</div>
-            <a href="${ctx}/dashboard" class="${active == 'dashboard' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>Dashboard</a>
-            <a href="${ctx}/requests" class="${active == 'requests' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-requests"/></svg>${roleName == 'EMPLOYEE' ? 'My requests' : 'Requests'}</a>
+        <nav aria-label="${tr['Main navigation']}">
+            <div class="nav-caption">${tr['Operations']}</div>
+            <a href="${ctx}/dashboard" class="${active == 'dashboard' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg>${tr['Dashboard']}</a>
+            <a href="${ctx}/requests" class="${active == 'requests' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-requests"/></svg>${roleName == 'EMPLOYEE' ? tr['My requests'] : tr['Requests']}</a>
             <c:if test="${roleName != 'EMPLOYEE'}">
-                <a href="${ctx}/interventions" class="${active == 'interventions' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-interventions"/></svg>Interventions</a>
-                <a href="${ctx}/planning" class="${active == 'planning' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>${isStaff ? 'Planning' : 'My calendar'}</a>
+                <a href="${ctx}/interventions" class="${active == 'interventions' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-interventions"/></svg>${tr['Interventions']}</a>
+                <a href="${ctx}/planning" class="${active == 'planning' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>${isStaff ? tr['Planning'] : tr['My calendar']}</a>
             </c:if>
             <c:if test="${isStaff}">
-                <a href="${ctx}/planning/workload" class="${active == 'workload' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-workload"/></svg>Workload</a>
+                <a href="${ctx}/planning/workload" class="${active == 'workload' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-workload"/></svg>${tr['Workload']}</a>
             </c:if>
             <c:if test="${roleName != 'EMPLOYEE'}">
-                <div class="nav-caption">Machines and know-how</div>
-                <a href="${ctx}/equipment" class="${active == 'equipment' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-equipment"/></svg>Equipment</a>
-                <c:if test="${isStaff}"><a href="${ctx}/preventive-plans" class="${active == 'preventive' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-preventive"/></svg>Preventive plans</a></c:if>
-                <a href="${ctx}/knowledge" class="${active == 'knowledge' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-knowledge"/></svg>Knowledge base</a>
+                <div class="nav-caption">${tr['Machines and know-how']}</div>
+                <a href="${ctx}/equipment" class="${active == 'equipment' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-equipment"/></svg>${tr['Equipment']}</a>
+                <c:if test="${isStaff}"><a href="${ctx}/preventive-plans" class="${active == 'preventive' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-preventive"/></svg>${tr['Preventive plans']}</a></c:if>
+                <a href="${ctx}/knowledge" class="${active == 'knowledge' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-knowledge"/></svg>${tr['Knowledge base']}</a>
             </c:if>
             <c:if test="${isStaff}">
-                <div class="nav-caption">Management</div>
-                <a href="${ctx}/technicians" class="${active == 'technicians' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-technicians"/></svg>Technicians</a>
-                <a href="${ctx}/reports" class="${active == 'reports' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-reports"/></svg>Reports</a>
+                <div class="nav-caption">${tr['Management']}</div>
+                <a href="${ctx}/technicians" class="${active == 'technicians' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-technicians"/></svg>${tr['Technicians']}</a>
+                <a href="${ctx}/reports" class="${active == 'reports' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-reports"/></svg>${tr['Reports']}</a>
             </c:if>
             <c:if test="${roleName == 'ADMIN'}">
-                <a href="${ctx}/users" class="${active == 'users' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>Users</a>
-                <a href="${ctx}/settings" class="${active == 'settings' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a>
+                <a href="${ctx}/users" class="${active == 'users' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>${tr['Users']}</a>
+                <a href="${ctx}/settings" class="${active == 'settings' ? 'active' : ''}"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>${tr['Settings']}</a>
             </c:if>
         </nav>
         <div class="sidebar-user">
-            <a class="user-link" href="${ctx}/profile" title="My account">
+            <a class="user-link" href="${ctx}/profile" title="${tr['My account']}">
                 <span class="avatar" aria-hidden="true"><c:out value="${initials}"/></span>
-                <span class="user-text"><span class="user-name"><c:out value="${fullName}"/></span><span class="user-role">${roleName == 'ADMIN' ? 'Administrator' : fn:substring(roleName, 0, 1)}${roleName == 'ADMIN' ? '' : fn:toLowerCase(fn:substring(roleName, 1, -1))}</span></span>
+                <span class="user-text"><span class="user-name"><c:out value="${fullName}"/></span><span class="user-role">${roleName == 'ADMIN' ? tr['Administrator'] : roleName == 'MANAGER' ? tr['Manager'] : roleName == 'TECHNICIAN' ? tr['Technician'] : tr['Employee']}</span></span>
             </a>
             <form method="post" action="${ctx}/logout">
                 <input type="hidden" name="_csrf" value="${csrf}">
-                <button class="icon-btn" type="submit" title="Sign out" aria-label="Sign out"><svg class="icon" aria-hidden="true"><use href="#i-signout"/></svg></button>
+                <button class="icon-btn" type="submit" title="${tr['Sign out']}" aria-label="${tr['Sign out']}"><svg class="icon" aria-hidden="true"><use href="#i-signout"/></svg></button>
             </form>
         </div>
     </aside>
     <div class="scrim" data-toggle-sidebar></div>
     <div class="main">
         <header class="topbar">
-            <button class="icon-btn menu-btn" type="button" data-toggle-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+            <button class="icon-btn menu-btn" type="button" data-toggle-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="${tr['Menu']}"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
             <h1><c:out value="${pageTitle}"/></h1>
             <span class="topbar-org"><c:if test="${fn:toUpperCase(applicationSettings.organizationName) != 'MAINTENIX'}"><c:out value="${applicationSettings.organizationName}"/></c:if><c:if test="${not empty applicationSettings.supportEmail}">
-                <a href="mailto:<c:out value='${applicationSettings.supportEmail}'/>">Support</a></c:if></span>
-            <a class="icon-btn" href="${ctx}/notifications" title="Notifications" aria-label="Notifications"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
-                <span class="pill" data-notification-count aria-label="${unreadCount} unread notifications"<c:if test="${unreadCount == 0}"> hidden</c:if>><c:out value="${unreadCount}"/></span></a>
+                <a href="mailto:<c:out value='${applicationSettings.supportEmail}'/>">${tr['Support']}</a></c:if></span>
+            <nav class="lang" aria-label="${tr['Language']}"><a href="${ctx}/language?to=en" lang="en" hreflang="en" title="English" ${tr.getCode() == 'en' ? 'aria-current="true"' : ''}>EN</a><a href="${ctx}/language?to=fr" lang="fr" hreflang="fr" title="Français" ${tr.getCode() == 'fr' ? 'aria-current="true"' : ''}>FR</a></nav>
+            <a class="icon-btn" href="${ctx}/notifications" title="${tr['Notifications']}" aria-label="${tr['Notifications']}"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
+                <span class="pill" data-notification-count aria-label="${tr.of('{0} unread notifications', unreadCount)}"<c:if test="${unreadCount == 0}"> hidden</c:if>><c:out value="${unreadCount}"/></span></a>
         </header>
         <main class="content" id="content" tabindex="-1">
             <c:if test="${not empty flash_success}"><div class="alert alert-success" data-toast-kind="success" role="status"><c:out value="${flash_success}"/></div></c:if>

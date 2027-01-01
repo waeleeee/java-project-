@@ -3,7 +3,6 @@ package util;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.Locale;
 
 /** Small date helpers used by entities (JSP-friendly text getters). */
 public final class Dates {
@@ -11,8 +10,6 @@ public final class Dates {
     private static final DateTimeFormatter LOCAL_INPUT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
-    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
-    private static final DateTimeFormatter DAY_AND_YEAR = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 
     private Dates() {
     }
@@ -23,8 +20,8 @@ public final class Dates {
             return "";
         }
         long days = ChronoUnit.DAYS.between(now.toLocalDate(), value.toLocalDate());
-        String day = days == 0 ? "Today" : days == 1 ? "Tomorrow" : days == -1 ? "Yesterday"
-                : (value.getYear() == now.getYear() ? DAY : DAY_AND_YEAR).format(value);
+        String day = days == 0 ? Lang.t("Today") : days == 1 ? Lang.t("Tomorrow") : days == -1 ? Lang.t("Yesterday")
+                : Lang.current().date(value, value.getYear() == now.getYear() ? "EEE d MMM" : "d MMM yyyy");
         return day + ", " + TIME.format(value);
     }
 

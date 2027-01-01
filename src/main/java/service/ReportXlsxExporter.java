@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -30,6 +29,7 @@ import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import repository.ReportRepository;
+import util.Lang;
 
 final class ReportXlsxExporter implements AutoCloseable {
     private static final String NO_DATA = "No data";
@@ -39,7 +39,7 @@ final class ReportXlsxExporter implements AutoCloseable {
     private static final Color LINE = new Color(0xd3d8dc);
     private static final Color PAST = new Color(0xaab2b9);
     private static final Color SIGNAL = new Color(0xff5a1f);
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
+    private static final String DATE = "d MMM yyyy";
     private final SXSSFWorkbook workbook = new SXSSFWorkbook(100);
     private final SXSSFSheet summarySheet;
     private final SXSSFSheet equipmentSheet;
@@ -67,10 +67,10 @@ final class ReportXlsxExporter implements AutoCloseable {
         this.metadata = metadata;
         this.filter = filter;
         this.report = report;
-        summarySheet = workbook.createSheet("Summary");
-        equipmentSheet = workbook.createSheet("Equipment");
-        technicianSheet = workbook.createSheet("Technicians");
-        requestSheet = workbook.createSheet("Requests");
+        summarySheet = workbook.createSheet(Lang.t("Summary"));
+        equipmentSheet = workbook.createSheet(Lang.t("Equipment"));
+        technicianSheet = workbook.createSheet(Lang.t("Technicians"));
+        requestSheet = workbook.createSheet(Lang.t("Requests"));
 
         titleStyle = style(font(20, true, Color.WHITE), INK, null);
         bandStyle = style(font(11, false, PAST), INK, null);
@@ -133,23 +133,24 @@ final class ReportXlsxExporter implements AutoCloseable {
         for (MaintenanceRequest request : rows) {
             Row excelRow = requestSheet.createRow(requestSheet.getLastRowNum() + 1);
             numberCell(excelRow, 0, request.getId(), integerStyle);
-            stringCell(excelRow, 1, request.getTitle(), strongStyle);
+            stringCell(excelRow, 1, Lang.current().written(request.getTitle()), strongStyle);
             stringCell(excelRow, 2, request.getEquipment().getName(), textStyle);
             stringCell(excelRow, 3, request.getEquipment().getLocation(), textStyle);
             stringCell(excelRow, 4, priorityLabel(request.getPriority()), textStyle);
             stringCell(excelRow, 5, statusLabel(request.getStatus()), textStyle);
             stringCell(excelRow, 6, request.getRequester().getFullName(), textStyle);
             dateTimeCell(excelRow, 7, request.getCreatedAt(), dateTimeStyle);
-            stringCell(excelRow, 8, request.isPreventive() ? "Preventive" : "Corrective", textStyle);
+            stringCell(excelRow, 8, Lang.t(request.isPreventive() ? "Preventive" : "Corrective"), textStyle);
             dateTimeCell(excelRow, 9, request.getSlaDueAt(), dateTimeStyle);
             Intervention done = work.get(request.getId());
-            stringCell(excelRow, 10, done == null ? "Not assigned" : done.getTechnician().getFullName(), textStyle);
+            stringCell(excelRow, 10, done == null ? Lang.t("Not assigned") : done.getTechnician().getFullName(), textStyle);
             if (done == null || done.getCompletionDate() == null) {
-                stringCell(excelRow, 11, "Not finished", textStyle);
+                stringCell(excelRow, 11, Lang.t("Not finished"), textStyle);
             } else {
                 dateTimeCell(excelRow, 11, done.getCompletionDate(), dateTimeStyle);
             }
-            stringCell(excelRow, 12, done == null || done.getWorkPerformed() == null ? "-" : done.getWorkPerformed(),
+            stringCell(excelRow, 12, done == null || done.getWorkPerformed() == null ? "-"
+                    : Lang.current().written(done.getWorkPerformed()),
                     textStyle);
             maybeSetRtl(requestSheet, request.getTitle(), request.getEquipment().getName(),
                     request.getEquipment().getLocation(), request.getRequester().getFullName());
@@ -167,7 +168,7 @@ final class ReportXlsxExporter implements AutoCloseable {
             sheet.getPrintSetup().setLandscape(true);
             sheet.getPrintSetup().setPaperSize(PrintSetup.A4_PAPERSIZE);
             sheet.getPrintSetup().setFitHeight((short) 0);
-            sheet.getFooter().setRight("Page &P of &N");
+            sheet.getFooter().setRight(Lang.t("Page {0} of {1}", "&P", "&N"));
         }
         workbook.write(output);
         output.flush();
@@ -188,9 +189,10 @@ final class ReportXlsxExporter implements AutoCloseable {
         for (int i = 0; i < widths.length; i++) {
             summarySheet.setColumnWidth(i, widths[i] * 256);
         }
-        band(0, metadata.organizationName() + "  |  Maintenance report", titleStyle, 42);
-        band(1, DATE.format(filter.fromDate()) + " to " + DATE.format(filter.toDate()) + "  |  Created "
-                + DATE.format(metadata.generatedAt()), bandStyle, 24);
+        band(0, metadata.organizationName() + "  |  " + Lang.t("Maintenance report"), titleStyle, 42);
+        Lang lang = Lang.current();
+        band(1, Lang.t("{0} to {1}", lang.date(filter.fromDate(), DATE), lang.date(filter.toDate(), DATE)) + "  |  "
+                + Lang.t("Created {0}", lang.date(metadata.generatedAt(), DATE)), bandStyle, 24);
         summarySheet.createRow(2).setHeightInPoints(10);
         writeFilterRow(3, "Machine", metadata.equipmentName());
         writeFilterRow(4, "Location", metadata.location());
@@ -201,22 +203,22 @@ final class ReportXlsxExporter implements AutoCloseable {
         header.setHeightInPoints(24);
         String[] headers = {"Figure", "This period", "Unit", "Period before", "Change"};
         for (int i = 0; i < headers.length; i++) {
-            stringCell(header, i, headers[i], headerStyle);
+            stringCell(header, i, Lang.t(headers[i]), headerStyle);
         }
         List<MetricRow> metrics = metricRows(report.getMetrics(), report.getPreviousMetrics());
         for (int i = 0; i < metrics.size(); i++) {
             MetricRow metric = metrics.get(i);
             Row row = summarySheet.createRow(SUMMARY_HEADER_ROW + 1 + i);
             row.setHeightInPoints(21);
-            stringCell(row, 0, metric.label(), strongStyle);
+            stringCell(row, 0, Lang.t(metric.label()), strongStyle);
             numberCell(row, 1, metric.current(), metric.style());
-            stringCell(row, 2, metric.unit(), textStyle);
+            stringCell(row, 2, Lang.t(metric.unit()).strip(), textStyle);
             numberCell(row, 3, metric.previous(), metric.style());
             stringCell(row, 4, trend(metric.current(), metric.previous()), changeStyle(metric));
         }
 
         int next = SUMMARY_HEADER_ROW + metrics.size() + 2;
-        stringCell(summarySheet.createRow(next), 0, "What stands out", sectionStyle);
+        stringCell(summarySheet.createRow(next), 0, Lang.t("What stands out"), sectionStyle);
         for (String finding : ReportFindings.of(report.getMetrics(), report.getPreviousMetrics(),
                 report.getEquipmentMetrics())) {
             stringCell(summarySheet.createRow(++next), 0, finding, dateStyle);
@@ -236,7 +238,7 @@ final class ReportXlsxExporter implements AutoCloseable {
 
     private void writeFilterRow(int rowNumber, String label, String value) {
         Row row = summarySheet.createRow(rowNumber);
-        stringCell(row, 0, label, labelStyle);
+        stringCell(row, 0, Lang.t(label), labelStyle);
         stringCell(row, 1, value, dateStyle);
         if (containsArabic(value)) {
             summarySheet.setRightToLeft(true);
@@ -274,18 +276,19 @@ final class ReportXlsxExporter implements AutoCloseable {
 
     private String trend(Number current, Number previous) {
         if (!hasNumber(current) || !hasNumber(previous)) {
-            return NO_DATA;
+            return Lang.t(NO_DATA);
         }
         double now = current.doubleValue();
         double before = previous.doubleValue();
         if (Double.compare(now, before) == 0) {
-            return "No change";
+            return Lang.t("No change");
         }
         if (before == 0) {
-            return "New";
+            return Lang.t("New value");
         }
-        String direction = now > before ? "Up " : "Down ";
-        return direction + String.format(Locale.ROOT, "%.1f%%", Math.abs(now - before) * 100 / Math.abs(before));
+        double change = Math.abs(now - before) * 100 / Math.abs(before);
+        return Lang.t(now > before ? "Up" : "Down") + " " + String.format(Lang.current().getLocale(), "%.1f", change)
+                + Lang.t("%");
     }
 
     private static boolean hasNumber(Number value) {
@@ -298,7 +301,7 @@ final class ReportXlsxExporter implements AutoCloseable {
         sheet.setRepeatingRows(new CellRangeAddress(0, 0, -1, -1));
         for (int i = 0; i < headers.length; i++) {
             sheet.setColumnWidth(i, widths[i] * 256);
-            stringCell(header, i, headers[i], headerStyle);
+            stringCell(header, i, Lang.t(headers[i]), headerStyle);
         }
         sheet.createFreezePane(0, 1);
         sheet.setAutoFilter(new CellRangeAddress(0, 0, 0, headers.length - 1));
@@ -354,14 +357,14 @@ final class ReportXlsxExporter implements AutoCloseable {
 
     private void stringCell(Row row, int index, String value, CellStyle style) {
         Cell cell = row.createCell(index);
-        cell.setCellValue(value == null || value.isBlank() ? NO_DATA : value);
+        cell.setCellValue(value == null || value.isBlank() ? Lang.t(NO_DATA) : value);
         cell.setCellStyle(style);
     }
 
     private void numberCell(Row row, int index, Number value, CellStyle style) {
         Cell cell = row.createCell(index);
         if (value == null || (value instanceof Double number && !Double.isFinite(number))) {
-            cell.setCellValue(NO_DATA);
+            cell.setCellValue(Lang.t(NO_DATA));
             cell.setCellStyle(textStyle);
         } else {
             cell.setCellValue(style == percentStyle ? value.doubleValue() / 100 : value.doubleValue());
@@ -372,7 +375,7 @@ final class ReportXlsxExporter implements AutoCloseable {
     private void dateTimeCell(Row row, int index, LocalDateTime value, CellStyle style) {
         Cell cell = row.createCell(index);
         if (value == null) {
-            cell.setCellValue(NO_DATA);
+            cell.setCellValue(Lang.t(NO_DATA));
             cell.setCellStyle(textStyle);
         } else {
             cell.setCellValue(Date.from(value.atZone(ZoneId.systemDefault()).toInstant()));
@@ -395,11 +398,11 @@ final class ReportXlsxExporter implements AutoCloseable {
     }
 
     private static String priorityLabel(Priority priority) {
-        return priority == null ? NO_DATA : titleCase(priority.name());
+        return Lang.t(priority == null ? NO_DATA : titleCase(priority.name()));
     }
 
     private static String statusLabel(RequestStatus status) {
-        return status == null ? NO_DATA : titleCase(status.name());
+        return Lang.t(status == null ? NO_DATA : titleCase(status.name()));
     }
 
     private static String titleCase(String value) {

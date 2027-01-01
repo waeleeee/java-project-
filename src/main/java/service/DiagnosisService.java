@@ -38,6 +38,7 @@ import repository.UserRepository;
 import security.AccessPolicy;
 import util.AccessDeniedException;
 import util.Db;
+import util.Lang;
 import util.NotFoundException;
 
 /** Records how a problem is being solved, and suggests causes and fixes learned from earlier requests. */
@@ -243,9 +244,10 @@ public class DiagnosisService {
                         scores.get(1).getCauseId());
                 if (symptom != null) {
                     view.nextCheckSymptomId = symptom;
-                    view.nextCheck = "Check for \"" + symptomById.get(symptom).getName() + "\": it best separates \""
-                            + causeById.get(scores.get(0).getCauseId()).getName() + "\" from \""
-                            + causeById.get(scores.get(1).getCauseId()).getName() + "\".";
+                    view.nextCheck = Lang.t("Check for \"{0}\": it best separates \"{1}\" from \"{2}\".",
+                            Lang.t(symptomById.get(symptom).getName()),
+                            Lang.t(causeById.get(scores.get(0).getCauseId()).getName()),
+                            Lang.t(causeById.get(scores.get(1).getCauseId()).getName()));
                 }
             }
         }
@@ -269,14 +271,15 @@ public class DiagnosisService {
     private SimilarCase similarCase(PastCase past, double similarity, Long machine, Map<Long, Cause> causeById) {
         MaintenanceRequest request = requests.findById(past.requestId());
         return new SimilarCase(request, similarity, request.getEquipment().getId().equals(machine),
-                past.causes().stream().map(id -> causeById.get(id).getName()).sorted().collect(Collectors.joining(", ")),
+                past.causes().stream().map(id -> Lang.t(causeById.get(id).getName())).sorted().collect(Collectors.joining(", ")),
                 attemptRows(past.requestId()));
     }
 
     private static List<String> reasons(CauseScore score, Map<Long, Symptom> symptomById, boolean supporting) {
         return score.getContributions().stream()
                 .filter(c -> supporting ? c.weight() > MENTIONED_WEIGHT : c.weight() < -MENTIONED_WEIGHT)
-                .map(c -> symptomById.get(c.symptomId()).getName() + (c.present() ? " (present)" : " (absent)")).toList();
+                .map(c -> Lang.t(symptomById.get(c.symptomId()).getName())
+                        + " (" + Lang.t(c.present() ? "present" : "absent") + ")").toList();
     }
 
     /** Must be called inside a unit of work. */
@@ -497,6 +500,9 @@ public class DiagnosisService {
         }
         String name = KnowledgeText.required(newCause, 150, "The cause");
         Cause existing = causes.findByName(name);
+        if (existing == null) { // chosen by its name in the other language
+            existing = causes.findAll().stream().filter(c -> Lang.t(c.getName()).equalsIgnoreCase(name)).findFirst().orElse(null);
+        }
         if (existing != null) {
             return existing;
         }

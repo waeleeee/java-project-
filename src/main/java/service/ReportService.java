@@ -14,12 +14,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import repository.EquipmentRepository;
 import repository.ReportRepository;
 import repository.UserRepository;
 import util.Dates;
 import util.Db;
+import util.Lang;
 
 public class ReportService {
     private static final int PAGE_SIZE = 25;
@@ -149,23 +151,24 @@ public class ReportService {
     }
 
     public void writeCsv(Writer output, ReportFilter filter) throws IOException {
-        writeCsvRow(output, "Request ID", "Title", "Machine", "Serial number", "Location", "Type", "Priority", "Status",
-                "Requested by", "Created", "Deadline", "Technician", "Started", "Finished", "Work done");
+        writeCsvRow(output, Stream.of("Request ID", "Title", "Machine", "Serial number", "Location", "Type", "Priority",
+                "Status", "Requested by", "Created", "Deadline", "Technician", "Started", "Finished", "Work done")
+                .map(Lang::t).toArray(String[]::new));
         for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
             List<MaintenanceRequest> page = requestPage(filter, offset, EXPORT_BATCH_SIZE);
             Map<Long, Intervention> work = latestWork(page);
             for (MaintenanceRequest request : page) {
                 Intervention done = work.get(request.getId());
-                writeCsvRow(output, Long.toString(request.getId()), request.getTitle(),
+                writeCsvRow(output, Long.toString(request.getId()), Lang.current().written(request.getTitle()),
                         request.getEquipment().getName(), request.getEquipment().getSerialNumber(),
-                        request.getEquipment().getLocation(), request.isPreventive() ? "Preventive" : "Corrective",
-                        priorityLabel(request.getPriority()), statusLabel(request.getStatus()),
+                        request.getEquipment().getLocation(), Lang.t(request.isPreventive() ? "Preventive" : "Corrective"),
+                        Lang.t(priorityLabel(request.getPriority())), Lang.t(statusLabel(request.getStatus())),
                         request.getRequester().getFullName(), request.getCreatedAtText(), request.getSlaDueAtText(),
                         done == null ? "" : done.getTechnician().getFullName(),
                         done == null ? "" : Dates.format(done.getStartDate()),
                         done == null ? "" : Dates.format(done.getCompletionDate()),
                         done == null || done.getWorkPerformed() == null ? ""
-                                : done.getWorkPerformed().replaceAll("\\s*\\R\\s*", "; "));
+                                : Lang.current().written(done.getWorkPerformed()).replaceAll("\\s*\\R\\s*", "; "));
             }
             if (page.size() < EXPORT_BATCH_SIZE) {
                 break;
@@ -213,7 +216,7 @@ public class ReportService {
             for (int offset = 0; ; offset += EXPORT_BATCH_SIZE) {
                 List<MaintenanceRequest> page = requestPage(filter, offset, EXPORT_BATCH_SIZE);
                 for (MaintenanceRequest request : page) {
-                    pages.addTableRow(Long.toString(request.getId()), request.getTitle(),
+                    pages.addTableRow(Long.toString(request.getId()), Lang.current().written(request.getTitle()),
                             request.getEquipment().getName(), request.getEquipment().getLocation(),
                             priorityLabel(request.getPriority()), statusLabel(request.getStatus()),
                             request.getRequester().getFullName(), day(request.getCreatedAt()),
@@ -314,22 +317,22 @@ public class ReportService {
 
     private ReportExportMetadata exportMetadata(ReportFilter filter) {
         String organization = settings.current().get("organizationName");
-        String equipmentName = filter.equipmentId() == null ? "All" : Db.read(() -> {
+        String equipmentName = filter.equipmentId() == null ? Lang.t("All") : Db.read(() -> {
             Equipment selected = equipment.findById(filter.equipmentId());
             if (selected == null) {
                 throw new IllegalArgumentException("Selected equipment was not found");
             }
             return selected.getName();
         });
-        String technicianName = filter.technicianId() == null ? "All" : Db.read(() -> {
+        String technicianName = filter.technicianId() == null ? Lang.t("All") : Db.read(() -> {
             User selected = users.findById(filter.technicianId());
             if (selected == null) {
                 throw new IllegalArgumentException("Selected technician was not found");
             }
             return selected.getFullName();
         });
-        String location = filter.location() == null ? "All" : filter.location();
-        String priority = filter.priority() == null ? "All" : priorityLabel(filter.priority());
+        String location = filter.location() == null ? Lang.t("All") : filter.location();
+        String priority = Lang.t(filter.priority() == null ? "All" : priorityLabel(filter.priority()));
         return new ReportExportMetadata(organization, LocalDateTime.now(), equipmentName,
                 location, technicianName, priority);
     }

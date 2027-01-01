@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import repository.InterventionRepository;
 import repository.MaintenanceRequestRepository;
@@ -24,6 +25,7 @@ import repository.UserRepository;
 import util.AccessDeniedException;
 import util.ConflictException;
 import util.Db;
+import util.Lang;
 import util.NotFoundException;
 
 public class PlanningService {
@@ -216,10 +218,11 @@ public class PlanningService {
         public LocalDate getGridEnd() { return gridEnd; }
         public List<CalendarWeek> getWeeks() { return weeks; }
         public String getPeriodLabel() {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(view.equals("week") ? "MMM d" : "MMMM yyyy");
+            Lang lang = Lang.current();
+            String day = lang == Lang.FRENCH ? "d MMM" : "MMM d";
             return view.equals("week")
-                    ? periodStart.format(formatter) + " - " + periodEnd.minusDays(1).format(formatter)
-                    : periodStart.format(formatter);
+                    ? lang.date(periodStart, day) + " - " + lang.date(periodEnd.minusDays(1), day)
+                    : lang.date(periodStart, "MMMM yyyy");
         }
         public String getPreviousAnchor() {
             return (view.equals("week") ? periodStart.minusWeeks(1) : periodStart.minusMonths(1)).toString();
@@ -247,7 +250,7 @@ public class PlanningService {
         public LocalDate getDate() { return date; }
         public boolean isInPeriod() { return inPeriod; }
         public List<Intervention> getInterventions() { return interventions; }
-        public String getDayName() { return date.getDayOfWeek().toString().substring(0, 3); }
+        public String getDayName() { return Lang.current().date(date, "EEE").substring(0, 3).toUpperCase(Locale.ROOT); }
     }
 
     public static final class TechnicianWorkload {

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import repository.ReportRepository;
 import util.Dates;
+import util.Lang;
 
 /** Turns the figures of a report into a few sentences a manager can act on. */
 final class ReportFindings {
@@ -22,27 +23,30 @@ final class ReportFindings {
         List<String> findings = new ArrayList<>();
         equipment.stream().filter(e -> e.getFailures() > 1)
                 .max(WORST_LAST)
-                .ifPresent(e -> findings.add(e.getName() + " failed most: " + e.getFailures() + " of " + now.getFailures()
-                        + " breakdowns" + (e.getDowntimeHours() > 0
-                                ? " and " + number(e.getDowntimeHours()) + " h of downtime." : ".")));
+                .ifPresent(e -> findings.add(Lang.t(e.getDowntimeHours() > 0
+                        ? "{0} failed most: {1} of {2} breakdowns and {3} h of downtime."
+                        : "{0} failed most: {1} of {2} breakdowns.", e.getName(), e.getFailures(), now.getFailures(),
+                        number(e.getDowntimeHours()))));
         if (known(now.getSlaCompliancePercent())) {
             double points = known(before.getSlaCompliancePercent())
                     ? now.getSlaCompliancePercent() - before.getSlaCompliancePercent() : 0;
-            findings.add(number(now.getSlaCompliancePercent()) + "% of the deadlines were met"
-                    + (Math.abs(points) < WORTH_SAYING ? "." : ", " + number(Math.abs(points)) + " points "
-                            + (points > 0 ? "better" : "worse") + " than in the period before."));
+            findings.add(Lang.t(Math.abs(points) < WORTH_SAYING ? "{0}% of the deadlines were met."
+                    : points > 0 ? "{0}% of the deadlines were met, {1} points better than in the period before."
+                    : "{0}% of the deadlines were met, {1} points worse than in the period before.",
+                    number(now.getSlaCompliancePercent()), number(Math.abs(points))));
         }
         if (known(now.getMttrMinutes())) {
             double change = known(before.getMttrMinutes()) && before.getMttrMinutes() > 0
                     ? (now.getMttrMinutes() - before.getMttrMinutes()) * 100 / before.getMttrMinutes() : 0;
-            findings.add("A repair takes " + duration(now.getMttrMinutes()) + " on average"
-                    + (Math.abs(change) < WORTH_SAYING ? "." : ", " + Math.round(Math.abs(change)) + "% "
-                            + (change < 0 ? "faster" : "slower") + " than before."));
+            findings.add(Lang.t(Math.abs(change) < WORTH_SAYING ? "A repair takes {0} on average."
+                    : change < 0 ? "A repair takes {0} on average, {1}% faster than before."
+                    : "A repair takes {0} on average, {1}% slower than before.",
+                    duration(now.getMttrMinutes()), Math.round(Math.abs(change))));
         }
         if (findings.isEmpty()) {
-            findings.add(now.getBacklog() == 0 ? "No request matches these filters, or none has been completed yet."
-                    : now.getBacklog() + (now.getBacklog() == 1 ? " request is" : " requests are")
-                            + " open and none has been completed yet.");
+            findings.add(Lang.t(now.getBacklog() == 0 ? "No request matches these filters, or none has been completed yet."
+                    : now.getBacklog() == 1 ? "{0} request is open and none has been completed yet."
+                    : "{0} requests are open and none has been completed yet.", now.getBacklog()));
         }
         return findings;
     }
@@ -58,6 +62,7 @@ final class ReportFindings {
     /** One decimal at most: 86.666 -> "86.7", 12.0 -> "12". */
     static String number(double value) {
         String text = String.format(Locale.ROOT, "%.1f", value);
-        return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+        text = text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+        return Lang.current() == Lang.FRENCH ? text.replace('.', ',') : text;
     }
 }

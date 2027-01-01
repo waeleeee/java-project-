@@ -1,0 +1,3915 @@
+# French texts of MAINTENIX. The English text is the key. {0}, {1}... are values filled in by the application.
+# "#. message" marks a text recognised after its values were filled in (notifications, history, refusals);
+# "#. report" marks words added by the application around a title or a report written by a person.
+# A text that is missing here is shown in English. No other file has to change to correct a translation.
+
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: fr\n"
+
+# ---- Words of the interface ----
+
+msgid " (draft)"
+msgstr " (brouillon)"
+
+msgid " (same machine)"
+msgstr " (même machine)"
+
+msgid " (unavailable)"
+msgstr " (indisponible)"
+
+msgid " unread"
+msgstr " non lues"
+
+msgid "\"{0}\""
+msgstr "« {0} »"
+
+msgid "\"{0}\" did not last on this machine ({1})."
+msgstr "« {0} » n’a pas tenu sur cette machine ({1})."
+
+msgid "%"
+msgstr " %"
+
+msgid "(leave empty to keep)"
+msgstr "(laisser vide pour ne pas changer)"
+
+msgid "(optional, helps the technician)"
+msgstr "(facultatif, aide le technicien)"
+
+msgid "(required to reject or put on hold; sent to the requester)"
+msgstr "(obligatoire pour refuser ou mettre en attente ; envoyé au demandeur)"
+
+msgid "(shares repair knowledge between similar machines)"
+msgstr "(partage les réparations entre machines semblables)"
+
+msgid ":"
+msgstr " :"
+
+msgid "(unread)"
+msgstr "(non lue)"
+
+msgid "({0} open{1})"
+msgstr "(en cours : {0}{1})"
+
+msgid ", not validated yet"
+msgstr ", pas encore validée"
+
+msgid ", unavailable"
+msgstr ", indisponible"
+
+msgid ", {0}% full success"
+msgstr ", {0} % de succès complet"
+
+msgid "1. Symptoms"
+msgstr "1. Symptômes"
+
+msgid "2. Causes"
+msgstr "2. Causes"
+
+msgid "3. Repairs tried"
+msgstr "3. Réparations essayées"
+
+msgid "A manager or an expert is checking whether the same fault came back."
+msgstr "Un responsable ou un expert vérifie si la même panne est revenue."
+
+msgid "A period cannot overlap active scheduled work. Reschedule that work first; booking overrides are disabled."
+msgstr "Une période ne peut pas chevaucher un travail planifié. Replanifiez d’abord ce travail : il n’est pas possible de passer outre."
+
+msgid "A repair is not counted while its return is disputed. Decide whether the same fault came back."
+msgstr "Une réparation n’est pas comptée tant que le retour de la panne est discuté. Décidez si c’est bien la même panne."
+
+msgid "A repair takes {0} on average, {1}% faster than before."
+msgstr "Une réparation dure {0} en moyenne, {1} % plus vite qu’avant."
+
+msgid "A repair takes {0} on average, {1}% slower than before."
+msgstr "Une réparation dure {0} en moyenne, {1} % plus lentement qu’avant."
+
+msgid "A repair takes {0} on average."
+msgstr "Une réparation dure {0} en moyenne."
+
+msgid "About MAINTENIX"
+msgstr "À propos de MAINTENIX"
+
+msgid "Absent"
+msgstr "Absent"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Activate"
+msgstr "Activer"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Add 1-50 inspection tasks. Existing requests keep their original checklist snapshot."
+msgstr "Ajoutez de 1 à 50 tâches de contrôle. Les demandes existantes gardent leur liste d’origine."
+
+msgid "Add cause"
+msgstr "Ajouter la cause"
+
+msgid "Add equipment"
+msgstr "Ajouter un équipement"
+
+msgid "Add photos"
+msgstr "Ajouter des photos"
+
+msgid "Add the real photo"
+msgstr "Ajouter la vraie photo"
+
+msgid "Administrator"
+msgstr "Administrateur"
+
+msgid "Against:"
+msgstr "Contre :"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "All equipment"
+msgstr "Tous les équipements"
+
+msgid "All equipment types"
+msgstr "Tous les types d’équipement"
+
+msgid "All locations"
+msgstr "Tous les emplacements"
+
+msgid "All priorities"
+msgstr "Toutes les priorités"
+
+msgid "All roles"
+msgstr "Tous les rôles"
+
+msgid "All statuses"
+msgstr "Tous les statuts"
+
+msgid "All technicians"
+msgstr "Tous les techniciens"
+
+msgid "Already found on this machine once, last on {1}"
+msgstr "Déjà trouvée une fois sur cette machine, le {1}"
+
+msgid "Already found on this machine {0} times, last on {1}"
+msgstr "Déjà trouvée {0} fois sur cette machine, la dernière le {1}"
+
+msgid "Another repair is proposed here."
+msgstr "Une autre réparation est proposée ici."
+
+msgid "Apply filters"
+msgstr "Appliquer les filtres"
+
+msgid "Approve"
+msgstr "Approuver"
+
+msgid "Approved request"
+msgstr "Demande approuvée"
+
+msgid "Ask an administrator to change these details."
+msgstr "Demandez à un administrateur de modifier ces informations."
+
+msgid "Ask me what to do and I will tell you what I know."
+msgstr "Demandez-moi quoi faire et je vous dirai ce que je sais."
+
+msgid "Assign and schedule"
+msgstr "Affecter et planifier"
+
+msgid "Assign technician"
+msgstr "Affecter un technicien"
+
+msgid "Assigned by"
+msgstr "Affectée par"
+
+msgid "Assistant"
+msgstr "Assistant"
+
+msgid "At least 8 characters, with letters and digits."
+msgstr "Au moins 8 caractères, avec des lettres et des chiffres."
+
+msgid "Availability"
+msgstr "Disponibilité"
+
+msgid "Availability (technicians)"
+msgstr "Disponibilité (techniciens)"
+
+msgid "Available"
+msgstr "Disponible"
+
+msgid "Available for assignments"
+msgstr "Disponible pour des interventions"
+
+msgid "Average repair time"
+msgstr "Temps moyen de réparation"
+
+msgid "Average response time"
+msgstr "Temps moyen de réponse"
+
+msgid "Back to dashboard"
+msgstr "Retour au tableau de bord"
+
+msgid "Basis"
+msgstr "Base de la décision"
+
+msgid "Before"
+msgstr "Avant"
+
+msgid "Before you open the machine: stop it, lock out the power and release any pressure. Follow the safety rules of your workshop first. I only know past repairs."
+msgstr "Avant d’ouvrir la machine : arrêtez-la, consignez l’alimentation et relâchez toute pression. Suivez d’abord les règles de sécurité de votre atelier. Je ne connais que les réparations passées."
+
+msgid "Before:"
+msgstr "Avant :"
+
+msgid "Before: {0}"
+msgstr "Avant : {0}"
+
+msgid "Best separates the two first causes"
+msgstr "Départage le mieux les deux premières causes"
+
+msgid "Best supported fix:"
+msgstr "Réparation la mieux confirmée :"
+
+msgid "Block unavailable time"
+msgstr "Bloquer une période"
+
+msgid "Breakdowns"
+msgstr "Pannes"
+
+msgid "Breakdowns by machine"
+msgstr "Pannes par machine"
+
+msgid "Busy"
+msgstr "Occupé"
+
+msgid "Calendar"
+msgstr "Calendrier"
+
+msgid "Calendar is limited to one week or month and shows up to 500 matching interventions."
+msgstr "Le calendrier couvre une semaine ou un mois et montre au plus 500 interventions."
+
+msgid "Came back"
+msgstr "Revenue"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Cancel request"
+msgstr "Annuler la demande"
+
+msgid "Cancel this request?"
+msgstr "Annuler cette demande ?"
+
+msgid "Cannot tell"
+msgstr "Impossible à dire"
+
+msgid "Caption"
+msgstr "Légende"
+
+msgid "Careful: {0}"
+msgstr "Attention : {0}"
+
+msgid "Case"
+msgstr "Cas"
+
+msgid "Cause"
+msgstr "Cause"
+
+msgid "Cause it treats"
+msgstr "Cause traitée"
+
+msgid "Cause treated"
+msgstr "Cause traitée"
+
+msgid "Causes"
+msgstr "Causes"
+
+msgid "Causes without a published solution"
+msgstr "Causes sans solution publiée"
+
+msgid "Change"
+msgstr "Évolution"
+
+msgid "Change it"
+msgstr "Modifier"
+
+msgid "Change password"
+msgstr "Changer le mot de passe"
+
+msgid "Check"
+msgstr "Vérification"
+
+msgid "Check for \"{0}\": it best separates \"{1}\" from \"{2}\"."
+msgstr "Vérifiez « {0} » : ce signe départage le mieux « {1} » et « {2} »."
+
+msgid "Check showing that the repair still holds"
+msgstr "Vérification qui montre que la réparation tient toujours"
+
+msgid "Check this cause"
+msgstr "Vérifier cette cause"
+
+msgid "Check you performed"
+msgstr "Vérification effectuée"
+
+msgid "Checklist"
+msgstr "Liste de contrôle"
+
+msgid "Checklist (one item per line)"
+msgstr "Liste de contrôle (un point par ligne)"
+
+msgid "Choose"
+msgstr "Choisir"
+
+msgid "Choose a cause…"
+msgstr "Choisir une cause…"
+
+msgid "Choose a photo"
+msgstr "Choisir une photo"
+
+msgid "Combined with another fix"
+msgstr "Combinée avec une autre réparation"
+
+msgid "Comment (optional)"
+msgstr "Commentaire (facultatif)"
+
+msgid "Compared with the period before"
+msgstr "Comparaison avec la période précédente"
+
+msgid "Complete item"
+msgstr "Cocher ce point"
+
+msgid "Completed"
+msgstr "Terminée"
+
+msgid "Completed {0} by"
+msgstr "Fait le {0} par"
+
+msgid "Condition"
+msgstr "État"
+
+msgid "Confirm"
+msgstr "Confirmer"
+
+msgid "Confirm new password"
+msgstr "Confirmer le nouveau mot de passe"
+
+msgid "Confirmed cause"
+msgstr "Cause confirmée"
+
+msgid "Confirmed in {0} of {1} past cases"
+msgstr "Confirmée dans {0} cas passés sur {1}"
+
+msgid "Conflicting results"
+msgstr "Résultats contradictoires"
+
+msgid "Conversation with the repair assistant"
+msgstr "Conversation avec l’assistant de réparation"
+
+msgid "Corrective"
+msgstr "Corrective"
+
+msgid "Create the first one"
+msgstr "Créer la première"
+
+msgid "Created"
+msgstr "Créée le"
+
+msgid "Created by"
+msgstr "Créée par"
+
+msgid "Created {0}"
+msgstr "Créé le {0}"
+
+msgid "Critical (hours)"
+msgstr "Critique (heures)"
+
+msgid "Current password"
+msgstr "Mot de passe actuel"
+
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+msgid "Data (CSV)"
+msgstr "Données (CSV)"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Deactivate"
+msgstr "Désactiver"
+
+msgid "Deadline"
+msgstr "Échéance"
+
+msgid "Deadlines met"
+msgstr "Délais respectés"
+
+msgid "Default request priority"
+msgstr "Priorité par défaut des demandes"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete this equipment permanently?"
+msgstr "Supprimer définitivement cet équipement ?"
+
+msgid "Describe a new solution"
+msgstr "Décrire une nouvelle solution"
+
+msgid "Describe what you see, or ask a question"
+msgstr "Décrivez ce que vous voyez, ou posez une question"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Diagnosis and repairs"
+msgstr "Diagnostic et réparations"
+
+msgid "Did it happen before?"
+msgstr "C’est déjà arrivé ?"
+
+msgid "Did the repair last?"
+msgstr "La réparation a-t-elle tenu ?"
+
+msgid "Different fault"
+msgstr "Autre panne"
+
+msgid "Disputed repairs"
+msgstr "Réparations discutées"
+
+msgid "Do you mean {0}?"
+msgstr "Voulez-vous dire {0} ?"
+
+msgid "Does not fit: {0}"
+msgstr "Ne correspond pas : {0}"
+
+msgid "Down"
+msgstr "Baisse"
+
+msgid "Downtime"
+msgstr "Temps d’arrêt"
+
+msgid "Downtime (hours)"
+msgstr "Temps d’arrêt (heures)"
+
+msgid "Due plans create one request per scheduled run. Any additional missed dates are kept in equipment history."
+msgstr "Un plan arrivé à échéance crée une seule demande. Les autres dates manquées sont gardées dans l’historique de l’équipement."
+
+msgid "Duration"
+msgstr "Durée"
+
+msgid "Each figure is compared with the period of the same length just before."
+msgstr "Chaque chiffre est comparé à la période précédente de même durée."
+
+msgid "Earlier on this machine"
+msgstr "Déjà fait sur cette machine"
+
+msgid "Earlier version"
+msgstr "Version précédente"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Employee"
+msgstr "Employé"
+
+msgid "Ends"
+msgstr "Fin"
+
+msgid "Entered by"
+msgstr "Saisie par"
+
+msgid "Equipment"
+msgstr "Équipement"
+
+msgid "Equipment type"
+msgstr "Type d’équipement"
+
+msgid "Equipment types"
+msgstr "Types d’équipement"
+
+msgid "Equipment type…"
+msgstr "Type d’équipement…"
+
+msgid "Error · MAINTENIX"
+msgstr "Erreur · MAINTENIX"
+
+msgid "Estimate {0}%, 95% interval {1}% to {2}%"
+msgstr "Estimation {0} %, intervalle à 95 % de {1} % à {2} %"
+
+msgid "Estimated duration"
+msgstr "Durée estimée"
+
+msgid "Estimated duration (minutes)"
+msgstr "Durée estimée (minutes)"
+
+msgid "Every confirmed cause has a published solution."
+msgstr "Chaque cause confirmée a une solution publiée."
+
+msgid "Every finished repair has a result."
+msgstr "Chaque réparation terminée a un résultat."
+
+msgid "Every repair with these solutions was done by the same technician. Share the know-how before it is lost."
+msgstr "Toutes les réparations avec ces solutions ont été faites par le même technicien. Partagez ce savoir avant qu’il ne se perde."
+
+msgid "Every solution starts as if 2 repairs had already happened, split by a starting value of {0}% full success ({1}). Validated results are then added: ({2} + 2 × {3}%) ÷ ({4} + 2)."
+msgstr "Chaque solution part comme si 2 réparations avaient déjà eu lieu, réparties selon une valeur de départ de {0} % de succès complet ({1}). Les résultats validés s’ajoutent ensuite : ({2} + 2 × {3} %) ÷ ({4} + 2)."
+
+msgid "Every {0} days"
+msgstr "Tous les {0} jours"
+
+msgid "Everything is read"
+msgstr "Tout est lu"
+
+msgid "Expert opinions"
+msgstr "Avis des experts"
+
+msgid "Experts"
+msgstr "Experts"
+
+msgid "Experts can review and publish solutions, and rule on returned problems, for their type of equipment."
+msgstr "Les experts relisent et publient les solutions, et tranchent sur les pannes revenues, pour leur type d’équipement."
+
+msgid "Failed or returned"
+msgstr "Échec ou panne revenue"
+
+msgid "Faults that come back"
+msgstr "Pannes qui reviennent"
+
+msgid "Filter"
+msgstr "Filtrer"
+
+msgid "Find a technician"
+msgstr "Trouver un technicien"
+
+msgid "Finish the repair"
+msgstr "Terminer la réparation"
+
+msgid "Finish the work"
+msgstr "Terminer le travail"
+
+msgid "Finished"
+msgstr "Terminée"
+
+msgid "First idea"
+msgstr "Première idée"
+
+msgid "First name"
+msgstr "Prénom"
+
+msgid "Fits what was observed: {0}"
+msgstr "Correspond à ce qui a été observé : {0}"
+
+msgid "For:"
+msgstr "Pour :"
+
+msgid "Frequency"
+msgstr "Fréquence"
+
+msgid "Frequency (days)"
+msgstr "Fréquence (jours)"
+
+msgid "From"
+msgstr "Du"
+
+msgid "Full success"
+msgstr "Succès complet"
+
+msgid "Give symptoms with the same origin the same phenomenon (for example “Air leak” for hissing and for air felt by hand). They then share one vote instead of being counted twice."
+msgstr "Donnez le même phénomène aux symptômes de même origine (par exemple « Fuite d’air » pour le sifflement et pour l’air senti à la main). Ils partagent alors une seule voix au lieu d’être comptés deux fois."
+
+msgid "Good afternoon"
+msgstr "Bonjour"
+
+msgid "Good evening"
+msgstr "Bonsoir"
+
+msgid "Good morning"
+msgstr "Bonjour"
+
+msgid "Good. Press \"Start work\" first, then explain the repair in \"How did you repair it?\" so that I can learn it."
+msgstr "Très bien. Appuyez d’abord sur « Commencer le travail », puis expliquez la réparation dans « Comment avez-vous réparé ? » pour que je l’apprenne."
+
+msgid "Good. Test the machine, then fill in \"How did you repair it?\" below. I will use it for the next repair."
+msgstr "Très bien. Testez la machine, puis remplissez « Comment avez-vous réparé ? » ci-dessous. Je m’en servirai pour la prochaine réparation."
+
+msgid "Held 7 bar for 30 minutes"
+msgstr "7 bar tenus pendant 30 minutes"
+
+msgid "Hello {0}."
+msgstr "Bonjour {0}."
+
+msgid "High (hours)"
+msgstr "Haute (heures)"
+
+msgid "History of this work"
+msgstr "Historique de ce travail"
+
+msgid "Hours allowed before a request counts as overdue, by priority."
+msgstr "Heures accordées avant qu’une demande soit en retard, selon la priorité."
+
+msgid "How did you check it?"
+msgstr "Comment l’avez-vous vérifié ?"
+
+msgid "How did you do it, step by step?"
+msgstr "Comment avez-vous fait, étape par étape ?"
+
+msgid "How did you repair it?"
+msgstr "Comment avez-vous réparé ?"
+
+msgid "How is this calculated?"
+msgstr "Comment est-ce calculé ?"
+
+msgid "How it was repaired"
+msgstr "Comment la réparation a été faite"
+
+msgid "How reliable is it?"
+msgstr "Quelle est sa fiabilité ?"
+
+msgid "I already have {0}."
+msgstr "J’ai déjà noté {0}."
+
+msgid "I compare this problem with the repairs already done here. You can:"
+msgstr "Je compare ce problème avec les réparations déjà faites ici. Vous pouvez :"
+
+msgid "I did not understand that, and I have no past repair of this type of machine to compare with. Your explanation at the end will be my first lesson."
+msgstr "Je n’ai pas compris, et je n’ai aucune réparation passée de ce type de machine pour comparer. Votre explication à la fin sera ma première leçon."
+
+msgid "I did not understand that. I only know this machine and its past repairs. These are the signs I know. Do you see one of them?"
+msgstr "Je n’ai pas compris. Je connais seulement cette machine et ses réparations passées. Voici les signes que je connais. En voyez-vous un ?"
+
+msgid "I did this repair"
+msgstr "J’ai fait cette réparation"
+
+msgid "I don't know"
+msgstr "Je ne sais pas"
+
+msgid "I found no similar problem in the past repairs."
+msgstr "Je n’ai trouvé aucun problème semblable dans les réparations passées."
+
+msgid "I found nothing similar in {0} past repairs. Tell me what you see, hear or smell."
+msgstr "Je n’ai rien trouvé de semblable dans {0} réparations passées. Dites-moi ce que vous voyez, entendez ou sentez."
+
+msgid "I have no other cause in the past repairs. Tell me what you see now. If you solve it yourself, explain it below and I will learn it."
+msgstr "Je n’ai pas d’autre cause dans les réparations passées. Dites-moi ce que vous voyez maintenant. Si vous trouvez vous-même, expliquez-le ci-dessous et je l’apprendrai."
+
+msgid "I know no past repair of this type of machine yet. I will learn from the one you explain."
+msgstr "Je ne connais encore aucune réparation de ce type de machine. J’apprendrai de celle que vous expliquerez."
+
+msgid "I know no published repair for this yet. Describe what you see and I will compare again."
+msgstr "Je ne connais pas encore de réparation publiée pour cela. Décrivez ce que vous voyez et je comparerai à nouveau."
+
+msgid "I think of {0} because:"
+msgstr "Je pense à {0} parce que :"
+
+msgid "I understand: {0}. Only {1} can record it on this job, so my ranking does not change."
+msgstr "Je comprends : {0}. Seul {1} peut le noter sur ce travail, donc mon classement ne change pas."
+
+msgid "If it is something else"
+msgstr "Si c’est autre chose"
+
+msgid "Illustration"
+msgstr "Illustration"
+
+msgid "Immediate result"
+msgstr "Résultat immédiat"
+
+msgid "In progress"
+msgstr "En cours"
+
+msgid "Inactive"
+msgstr "Inactif"
+
+msgid "Insights"
+msgstr "Analyses"
+
+msgid "Interventions"
+msgstr "Interventions"
+
+msgid "It did not work"
+msgstr "Ça n’a pas marché"
+
+msgid "It stays in the history of the machine."
+msgstr "Elle reste dans l’historique de la machine."
+
+msgid "It teaches the assistant and helps the next technician."
+msgstr "Elle instruit l’assistant et aide le prochain technicien."
+
+msgid "Keep every machine running."
+msgstr "Chaque machine en marche."
+
+msgid "Knowledge base"
+msgstr "Base de connaissances"
+
+msgid "Knowledge held by one person"
+msgstr "Savoir détenu par une seule personne"
+
+msgid "Knowledge model"
+msgstr "Modèle de connaissances"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Last name"
+msgstr "Nom"
+
+msgid "Last update"
+msgstr "Dernière mise à jour"
+
+msgid "Learned from {0} solved cases. Several causes can be true at once, so these are not shares of 100%."
+msgstr "Appris de {0} cas résolus. Plusieurs causes peuvent être vraies à la fois : ce ne sont donc pas des parts de 100 %."
+
+msgid "Learns from your own repairs: {0} solved on this type of machine"
+msgstr "Apprend de vos propres réparations : {0} réussies sur ce type de machine"
+
+msgid "Lists"
+msgstr "Listes"
+
+msgid "Location"
+msgstr "Emplacement"
+
+msgid "Low (hours; 168 is 7 days)"
+msgstr "Basse (heures ; 168 = 7 jours)"
+
+msgid "Machine"
+msgstr "Machine"
+
+msgid "Machines"
+msgstr "Machines"
+
+msgid "Machines and know-how"
+msgstr "Machines et savoir-faire"
+
+msgid "Main cause"
+msgstr "Cause principale"
+
+msgid "Main navigation"
+msgstr "Navigation principale"
+
+msgid "Maintenance history"
+msgstr "Historique de maintenance"
+
+msgid "Maintenance report"
+msgstr "Rapport de maintenance"
+
+msgid "Maintenance type"
+msgstr "Type de maintenance"
+
+msgid "Manage unavailability"
+msgstr "Gérer les indisponibilités"
+
+msgid "Management"
+msgstr "Gestion"
+
+msgid "Manager"
+msgstr "Responsable"
+
+msgid "Mark all as read"
+msgstr "Tout marquer comme lu"
+
+msgid "Mark incomplete"
+msgstr "Marquer comme non fait"
+
+msgid "Mark this repair as finished?"
+msgstr "Marquer cette réparation comme terminée ?"
+
+msgid "Mark this work as finished?"
+msgstr "Marquer ce travail comme terminé ?"
+
+msgid "Medium (hours)"
+msgstr "Moyenne (heures)"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Model score {0}%. It compares past cases with and without this cause; it is an estimate, not a measured frequency."
+msgstr "Score du modèle : {0} %. Il compare les cas passés avec et sans cette cause ; c’est une estimation, pas une fréquence mesurée."
+
+msgid "Month"
+msgstr "Mois"
+
+msgid "Months after which a result counts half (0 = never)"
+msgstr "Mois après lesquels un résultat compte pour moitié (0 = jamais)"
+
+msgid "Most likely"
+msgstr "La plus probable"
+
+msgid "My account"
+msgstr "Mon compte"
+
+msgid "My calendar"
+msgstr "Mon calendrier"
+
+msgid "My first idea is {0}, but I am not sure yet."
+msgstr "Ma première idée est {0}, mais je n’en suis pas encore sûr."
+
+msgid "My requests"
+msgstr "Mes demandes"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Name of the repair"
+msgstr "Nom de la réparation"
+
+msgid "Needs your attention"
+msgstr "À traiter"
+
+msgid "New"
+msgstr "Nouvelle"
+
+msgid "New cause"
+msgstr "Nouvelle cause"
+
+msgid "New equipment type"
+msgstr "Nouveau type d’équipement"
+
+msgid "New password"
+msgstr "Nouveau mot de passe"
+
+msgid "New plan"
+msgstr "Nouveau plan"
+
+msgid "New request"
+msgstr "Nouvelle demande"
+
+msgid "New solution"
+msgstr "Nouvelle solution"
+
+msgid "New solution (describe it below)"
+msgstr "Nouvelle solution (à décrire ci-dessous)"
+
+msgid "New symptom"
+msgstr "Nouveau symptôme"
+
+msgid "New type name"
+msgstr "Nom du nouveau type"
+
+msgid "New user"
+msgstr "Nouvel utilisateur"
+
+msgid "New value"
+msgstr "Nouveau"
+
+msgid "New version"
+msgstr "Nouvelle version"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "Next due"
+msgstr "Prochaine échéance"
+
+msgid "Next due date"
+msgstr "Prochaine échéance"
+
+msgid "Next period"
+msgstr "Période suivante"
+
+msgid "Next useful check."
+msgstr "Prochaine vérification utile."
+
+msgid "Next week"
+msgstr "Semaine suivante"
+
+msgid "No"
+msgstr "Non"
+
+msgid "No activity yet."
+msgstr "Aucune activité pour l’instant."
+
+msgid "No approved request is waiting for a technician."
+msgstr "Aucune demande approuvée n’attend un technicien."
+
+msgid "No breakdown matches these filters."
+msgstr "Aucune panne ne correspond à ces filtres."
+
+msgid "No breakdown was reported in this period."
+msgstr "Aucune panne signalée pendant cette période."
+
+msgid "No cause recorded yet."
+msgstr "Aucune cause notée pour l’instant."
+
+msgid "No change"
+msgstr "Aucun changement"
+
+msgid "No conflicting solution."
+msgstr "Aucune solution contradictoire."
+
+msgid "No data"
+msgstr "Aucune donnée"
+
+msgid "No data for the period before"
+msgstr "Aucune donnée avant"
+
+msgid "No date"
+msgstr "Sans date"
+
+msgid "No enabled technician accounts are available."
+msgstr "Aucun compte de technicien actif n’est disponible."
+
+msgid "No equipment found."
+msgstr "Aucun équipement trouvé."
+
+msgid "No equipment is registered yet. Ask an administrator to add equipment first."
+msgstr "Aucun équipement n’est enregistré. Demandez d’abord à un administrateur d’en ajouter."
+
+msgid "No equipment registered yet."
+msgstr "Aucun équipement enregistré pour l’instant."
+
+msgid "No expert designated."
+msgstr "Aucun expert désigné."
+
+msgid "No explanation was recorded."
+msgstr "Aucune explication n’a été notée."
+
+msgid "No history yet."
+msgstr "Aucun historique pour l’instant."
+
+msgid "No intervention yet."
+msgstr "Aucune intervention pour l’instant."
+
+msgid "No interventions found."
+msgstr "Aucune intervention trouvée."
+
+msgid "No location"
+msgstr "Sans emplacement"
+
+msgid "No maintenance requests found."
+msgstr "Aucune demande de maintenance trouvée."
+
+msgid "No notifications yet. Updates about your requests and interventions appear here."
+msgstr "Aucune notification pour l’instant. Les nouvelles de vos demandes et interventions apparaissent ici."
+
+msgid "No opinion yet."
+msgstr "Aucun avis pour l’instant."
+
+msgid "No photo was taken."
+msgstr "Aucune photo n’a été prise."
+
+msgid "No preventive maintenance plans yet."
+msgstr "Aucun plan de maintenance préventive pour l’instant."
+
+msgid "No problem, let us check one thing at a time."
+msgstr "Pas de problème, vérifions une chose à la fois."
+
+msgid "No problem."
+msgstr "Pas de problème."
+
+msgid "No published repair exists for this cause yet."
+msgstr "Aucune réparation publiée n’existe encore pour cette cause."
+
+msgid "No repair is old enough yet."
+msgstr "Aucune réparation n’est encore assez ancienne."
+
+msgid "No repair recorded yet."
+msgstr "Aucune réparation notée pour l’instant."
+
+msgid "No request matches these filters, or none has been completed yet."
+msgstr "Aucune demande ne correspond à ces filtres, ou aucune n’est encore terminée."
+
+msgid "No requests for this equipment."
+msgstr "Aucune demande pour cet équipement."
+
+msgid "No requests match these filters. Try a wider date range."
+msgstr "Aucune demande ne correspond à ces filtres. Essayez une période plus large."
+
+msgid "No requests yet."
+msgstr "Aucune demande pour l’instant."
+
+msgid "No returned problem is waiting for a ruling."
+msgstr "Aucune panne revenue n’attend une décision."
+
+msgid "No serial number"
+msgstr "Sans numéro de série"
+
+msgid "No sign was checked yet, so this is only a first idea"
+msgstr "Aucun signe n’a encore été vérifié, c’est donc seulement une première idée"
+
+msgid "No similar solved case on this type of equipment."
+msgstr "Aucun cas résolu semblable sur ce type d’équipement."
+
+msgid "No solution depends on one technician."
+msgstr "Aucune solution ne dépend d’un seul technicien."
+
+msgid "No solution matches. Solutions are added here or while recording a repair."
+msgstr "Aucune solution ne correspond. Les solutions s’ajoutent ici ou en notant une réparation."
+
+msgid "No specialty"
+msgstr "Sans spécialité"
+
+msgid "No symptom recorded."
+msgstr "Aucun symptôme noté."
+
+msgid "No technician accounts exist. Create one in Users."
+msgstr "Aucun compte de technicien n’existe. Créez-en un dans Utilisateurs."
+
+msgid "No technicians found."
+msgstr "Aucun technicien trouvé."
+
+msgid "No technicians match these filters."
+msgstr "Aucun technicien ne correspond à ces filtres."
+
+msgid "No technicians yet. An administrator can create them in Users."
+msgstr "Aucun technicien pour l’instant. Un administrateur peut en créer dans Utilisateurs."
+
+msgid "No type"
+msgstr "Sans type"
+
+msgid "No upcoming unavailable periods."
+msgstr "Aucune indisponibilité à venir."
+
+msgid "No users match your search."
+msgstr "Aucun utilisateur ne correspond à votre recherche."
+
+msgid "No work"
+msgstr "Aucun travail"
+
+msgid "Not assigned"
+msgstr "Non affectée"
+
+msgid "Not available without an equipment type."
+msgstr "Non disponible sans type d’équipement."
+
+msgid "Not checked"
+msgstr "Non vérifié"
+
+msgid "Not counted: {0} unconfirmed and {1} inconclusive."
+msgstr "Non comptées : {0} non confirmées et {1} non concluantes."
+
+msgid "Not finished"
+msgstr "Non terminée"
+
+msgid "Not started"
+msgstr "Pas commencée"
+
+msgid "Not yet"
+msgstr "Pas encore"
+
+msgid "Note"
+msgstr "Remarque"
+
+msgid "Noted. {0}."
+msgstr "Noté. {0}."
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "Nothing planned this week."
+msgstr "Rien de prévu cette semaine."
+
+msgid "Nothing recorded yet."
+msgstr "Rien de noté pour l’instant."
+
+msgid "Notification history"
+msgstr "Historique des notifications"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Now"
+msgstr "Maintenant"
+
+msgid "Observation days"
+msgstr "Jours d’observation"
+
+msgid "Observed until"
+msgstr "Observée jusqu’au"
+
+msgid "One step per line"
+msgstr "Une étape par ligne"
+
+msgid "One step per line, including safety precautions and the final check"
+msgstr "Une étape par ligne, avec les précautions de sécurité et la vérification finale"
+
+msgid "Only the technician of this job can record it."
+msgstr "Seul le technicien de ce travail peut le noter."
+
+msgid "Only {0} comparable solved {1}; at least {2} are needed to rank causes. Use the similar cases below."
+msgstr "Seulement {0} {1} comparables et résolus ; il en faut au moins {2} pour classer les causes. Utilisez les cas semblables ci-dessous."
+
+msgid "Open calendar"
+msgstr "Ouvrir le calendrier"
+
+msgid "Open in the calendar"
+msgstr "Ouvrir dans le calendrier"
+
+msgid "Open intervention"
+msgstr "Ouvrir l’intervention"
+
+msgid "Open interventions"
+msgstr "Interventions ouvertes"
+
+msgid "Open request"
+msgstr "Ouvrir la demande"
+
+msgid "Open request #{0}"
+msgstr "Ouvrir la demande n° {0}"
+
+msgid "Open requests"
+msgstr "Demandes ouvertes"
+
+msgid "Open requests by stage"
+msgstr "Demandes ouvertes par étape"
+
+msgid "Open the full diagnosis"
+msgstr "Ouvrir le diagnostic complet"
+
+msgid "Open work planned until {0}, compared with a 40-hour week."
+msgstr "Travail ouvert planifié jusqu’au {0}, comparé à une semaine de 40 heures."
+
+msgid "Operations"
+msgstr "Opérations"
+
+msgid "Opinions are kept apart from results and never counted as repairs."
+msgstr "Les avis sont séparés des résultats et ne sont jamais comptés comme des réparations."
+
+msgid "Organization"
+msgstr "Organisation"
+
+msgid "Organization name"
+msgstr "Nom de l’organisation"
+
+msgid "Other specialty"
+msgstr "Autre spécialité"
+
+msgid "Other symptoms"
+msgstr "Autres symptômes"
+
+msgid "Overdue"
+msgstr "En retard"
+
+msgid "Page {0} of {1}"
+msgstr "Page {0} sur {1}"
+
+msgid "Page {0} of {1} · {2} items"
+msgstr "Page {0} sur {1} · {2} éléments"
+
+msgid "Pagination"
+msgstr "Pagination"
+
+msgid "Partial success"
+msgstr "Succès partiel"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Password {0}"
+msgstr "Mot de passe {0}"
+
+msgid "Past its planned end"
+msgstr "Fin prévue dépassée"
+
+msgid "People"
+msgstr "Équipe"
+
+msgid "Phenomenon"
+msgstr "Phénomène"
+
+msgid "Photo of the machine"
+msgstr "Photo de la machine"
+
+msgid "Photos of the work"
+msgstr "Photos du travail"
+
+msgid "Plan"
+msgstr "Plan"
+
+msgid "Plan details"
+msgstr "Détails du plan"
+
+msgid "Plan name"
+msgstr "Nom du plan"
+
+msgid "Planned"
+msgstr "Prévue"
+
+msgid "Planned start"
+msgstr "Début prévu"
+
+msgid "Planned {0}"
+msgstr "Prévue : {0}"
+
+msgid "Planning"
+msgstr "Planification"
+
+msgid "Please check: {0}. Is it the case?"
+msgstr "Vérifiez, s’il vous plaît : {0}. Est-ce le cas ?"
+
+msgid "Present"
+msgstr "Présent"
+
+msgid "Press \"Start work\" before you begin."
+msgstr "Appuyez sur « Commencer le travail » avant de commencer."
+
+msgid "Pressure held at 7 bar for 30 minutes"
+msgstr "Pression tenue à 7 bar pendant 30 minutes"
+
+msgid "Preventive"
+msgstr "Préventive"
+
+msgid "Preventive due"
+msgstr "Préventif à faire"
+
+msgid "Preventive maintenance checklist"
+msgstr "Liste de contrôle préventive"
+
+msgid "Preventive maintenance plans"
+msgstr "Plans de maintenance préventive"
+
+msgid "Preventive plans"
+msgstr "Plans préventifs"
+
+msgid "Preventive share"
+msgstr "Part du préventif"
+
+msgid "Preventive ·"
+msgstr "Préventive ·"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "Previous period"
+msgstr "Période précédente"
+
+msgid "Previous week"
+msgstr "Semaine précédente"
+
+msgid "Priority"
+msgstr "Priorité"
+
+msgid "Problem reported as returned"
+msgstr "Panne signalée comme revenue"
+
+msgid "Progress"
+msgstr "Avancement"
+
+msgid "Progress of this request"
+msgstr "Avancement de cette demande"
+
+msgid "Progress of this work"
+msgstr "Avancement de ce travail"
+
+msgid "Publish"
+msgstr "Publier"
+
+msgid "Published solutions"
+msgstr "Solutions publiées"
+
+msgid "Purchase date"
+msgstr "Date d’achat"
+
+msgid "Put on hold"
+msgstr "Mettre en attente"
+
+msgid "Rate"
+msgstr "Taux"
+
+msgid "Reason"
+msgstr "Motif"
+
+msgid "Reason for this change"
+msgstr "Motif de ce changement"
+
+msgid "Reassign or reschedule"
+msgstr "Réaffecter ou replanifier"
+
+msgid "Recent activity"
+msgstr "Activité récente"
+
+msgid "Recent requests"
+msgstr "Demandes récentes"
+
+msgid "Record a repair"
+msgstr "Noter une réparation"
+
+msgid "Record check"
+msgstr "Noter la vérification"
+
+msgid "Record repair"
+msgstr "Noter la réparation"
+
+msgid "Record the symptoms to find similar cases."
+msgstr "Notez les symptômes pour trouver des cas semblables."
+
+msgid "Record the symptoms to see possible causes."
+msgstr "Notez les symptômes pour voir les causes possibles."
+
+msgid "Reject"
+msgstr "Refuser"
+
+msgid "Reject this request?"
+msgstr "Refuser cette demande ?"
+
+msgid "Related requests"
+msgstr "Demandes liées"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Remove the current photo"
+msgstr "Retirer la photo actuelle"
+
+msgid "Remove this expert?"
+msgstr "Retirer cet expert ?"
+
+msgid "Remove this photo?"
+msgstr "Retirer cette photo ?"
+
+msgid "Remove this repair?"
+msgstr "Retirer cette réparation ?"
+
+msgid "Repair assistant"
+msgstr "Assistant de réparation"
+
+msgid "Repair to try"
+msgstr "Réparation à essayer"
+
+msgid "Repair you did"
+msgstr "Réparation effectuée"
+
+msgid "Repair:"
+msgstr "Réparation :"
+
+msgid "Repair: {0}."
+msgstr "Réparation : {0}."
+
+msgid "Repaired"
+msgstr "Réparée le"
+
+msgid "Repairs and results"
+msgstr "Réparations et résultats"
+
+msgid "Replace the photo"
+msgstr "Remplacer la photo"
+
+msgid "Report"
+msgstr "Rapport"
+
+msgid "Report (PDF)"
+msgstr "Rapport (PDF)"
+
+msgid "Report and open a new request"
+msgstr "Signaler et ouvrir une nouvelle demande"
+
+msgid "Reported as return of"
+msgstr "Signalée comme retour de"
+
+msgid "Reported by"
+msgstr "Signalée par"
+
+msgid "Reported returns"
+msgstr "Retours signalés"
+
+msgid "Reports"
+msgstr "Rapports"
+
+msgid "Request"
+msgstr "Demande"
+
+#. message
+msgid "Request #{0}"
+msgstr "Demande n° {0}"
+
+msgid "Request ID"
+msgstr "N° de demande"
+
+msgid "Requested by"
+msgstr "Demandée par"
+
+msgid "Requester"
+msgstr "Demandeur"
+
+msgid "Requester asked"
+msgstr "Demandeur interrogé"
+
+msgid "Requests"
+msgstr "Demandes"
+
+msgid "Requests are counted by the day they were created, technician hours by the day they were planned. Each figure is compared with the period of the same length just before."
+msgstr "Les demandes sont comptées au jour de leur création, les heures des techniciens au jour prévu. Chaque chiffre est comparé à la période précédente de même durée."
+
+msgid "Requests behind this report"
+msgstr "Demandes prises en compte dans ce rapport"
+
+msgid "Requests, repairs and what each repair taught you, in one place."
+msgstr "Les demandes, les réparations et ce que chaque réparation vous a appris, au même endroit."
+
+msgid "Required specialty"
+msgstr "Spécialité requise"
+
+msgid "Required technician specialty"
+msgstr "Spécialité requise du technicien"
+
+msgid "Reset"
+msgstr "Réinitialiser"
+
+msgid "Response targets"
+msgstr "Délais visés"
+
+msgid "Result"
+msgstr "Résultat"
+
+msgid "Results behind the estimate"
+msgstr "Résultats à la base de l’estimation"
+
+msgid "Retire"
+msgstr "Retirer"
+
+msgid "Retire this solution? It will no longer be suggested."
+msgstr "Retirer cette solution ? Elle ne sera plus proposée."
+
+msgid "Returned on"
+msgstr "Revenue le"
+
+msgid "Review new requests"
+msgstr "Examiner les nouvelles demandes"
+
+msgid "Review reason"
+msgstr "Motif de la décision"
+
+msgid "Review request"
+msgstr "Examiner la demande"
+
+msgid "Right specialty"
+msgstr "Bonne spécialité"
+
+msgid "Role"
+msgstr "Rôle"
+
+msgid "Rule out"
+msgstr "Écarter"
+
+msgid "SLA due"
+msgstr "Échéance"
+
+msgid "Same as before"
+msgstr "Comme avant"
+
+msgid "Same fault"
+msgstr "Même panne"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Save draft"
+msgstr "Enregistrer le brouillon"
+
+msgid "Save knowledge settings"
+msgstr "Enregistrer le modèle de connaissances"
+
+msgid "Save opinion"
+msgstr "Enregistrer l’avis"
+
+msgid "Save plan"
+msgstr "Enregistrer le plan"
+
+msgid "Save progress"
+msgstr "Enregistrer l’avancement"
+
+msgid "Save schedule change"
+msgstr "Enregistrer le nouveau planning"
+
+msgid "Save settings"
+msgstr "Enregistrer les paramètres"
+
+msgid "Save symptoms"
+msgstr "Enregistrer les symptômes"
+
+msgid "Save unavailability"
+msgstr "Enregistrer l’indisponibilité"
+
+msgid "Saving creates a new draft version. The current version stays published, with its results, until the new one is published."
+msgstr "L’enregistrement crée une nouvelle version en brouillon. La version actuelle reste publiée, avec ses résultats, jusqu’à la publication de la nouvelle."
+
+msgid "Scheduled"
+msgstr "Prévue"
+
+msgid "Scheduled date and time"
+msgstr "Date et heure prévues"
+
+msgid "Scheduled hours"
+msgstr "Heures prévues"
+
+msgid "Scheduled {0}"
+msgstr "Prévue : {0}"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Search name, serial, location"
+msgstr "Nom, numéro de série, emplacement"
+
+msgid "Search name, username, email"
+msgstr "Nom, identifiant, e-mail"
+
+msgid "Search solution, cause or steps"
+msgstr "Solution, cause ou étapes"
+
+msgid "Search title or equipment"
+msgstr "Titre ou équipement"
+
+msgid "Seems to be described in the report"
+msgstr "Semble décrit dans la demande"
+
+msgid "Seen in similar repairs"
+msgstr "Vu dans des réparations semblables"
+
+msgid "Select a request"
+msgstr "Choisir une demande"
+
+msgid "Select equipment"
+msgstr "Choisir un équipement"
+
+msgid "Select equipment…"
+msgstr "Choisir un équipement…"
+
+msgid "Select technician"
+msgstr "Choisir un technicien"
+
+msgid "Select…"
+msgstr "Choisir…"
+
+msgid "Send"
+msgstr "Envoyer"
+
+msgid "Serial number"
+msgstr "Numéro de série"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Share of repairs followed by the same fault within 90 days. Repairs less than 90 days old are left out: they have not had time to fail."
+msgstr "Part des réparations suivies de la même panne dans les 90 jours. Les réparations de moins de 90 jours sont exclues : elles n’ont pas encore eu le temps d’échouer."
+
+msgid "Shared symptoms"
+msgstr "Symptômes communs"
+
+msgid "Short summary of the problem"
+msgstr "Résumé court du problème"
+
+msgid "Should have started"
+msgstr "Aurait dû commencer"
+
+msgid "Show"
+msgstr "Afficher"
+
+msgid "Sign in"
+msgstr "Se connecter"
+
+msgid "Sign in · MAINTENIX"
+msgstr "Connexion · MAINTENIX"
+
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+msgid "Similar past cases"
+msgstr "Cas passés semblables"
+
+msgid "Similar repairs"
+msgstr "Réparations semblables"
+
+msgid "Skip to content"
+msgstr "Aller au contenu"
+
+msgid "Solution"
+msgstr "Solution"
+
+msgid "Solution #{0}"
+msgstr "Solution n° {0}"
+
+msgid "Solution used"
+msgstr "Solution utilisée"
+
+msgid "Solutions"
+msgstr "Solutions"
+
+msgid "Solutions that often work and often fail. Something probably differs between these repairs."
+msgstr "Solutions qui réussissent souvent et échouent souvent. Quelque chose diffère sans doute entre ces réparations."
+
+msgid "Solved cases needed before causes are ranked"
+msgstr "Cas résolus nécessaires avant de classer les causes"
+
+msgid "Something new, I explain it below"
+msgstr "Autre chose, je l’explique ci-dessous"
+
+msgid "Something went wrong"
+msgstr "Une erreur est survenue"
+
+msgid "Specialty"
+msgstr "Spécialité"
+
+msgid "Specialty (technicians)"
+msgstr "Spécialité (techniciens)"
+
+msgid "Start work"
+msgstr "Commencer le travail"
+
+msgid "Started"
+msgstr "Commencée"
+
+msgid "Starting value with expert support (%; 50 ignores opinions)"
+msgstr "Valeur de départ avec l’appui d’un expert (% ; 50 ignore les avis)"
+
+msgid "Starts"
+msgstr "Début"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Steps"
+msgstr "Étapes"
+
+msgid "Submit request"
+msgstr "Envoyer la demande"
+
+msgid "Successes and failures are both frequent. Look for what differs between these repairs before relying on this solution."
+msgstr "Les succès et les échecs sont tous deux fréquents. Cherchez ce qui diffère entre ces réparations avant de vous fier à cette solution."
+
+msgid "Suggested causes"
+msgstr "Causes proposées"
+
+msgid "Summary"
+msgstr "Résumé"
+
+msgid "Support"
+msgstr "Assistance"
+
+msgid "Support email"
+msgstr "E-mail d’assistance"
+
+msgid "Symptom"
+msgstr "Symptôme"
+
+msgid "Symptoms"
+msgstr "Symptômes"
+
+msgid "Take or choose photos"
+msgstr "Prendre ou choisir des photos"
+
+msgid "Technician"
+msgstr "Technicien"
+
+msgid "Technician utilization"
+msgstr "Occupation des techniciens"
+
+msgid "Technician's check"
+msgstr "Vérification du technicien"
+
+msgid "Technicians"
+msgstr "Techniciens"
+
+msgid "Technicians see it on every job. JPG or PNG, 10 MB at most. Without a photo, an illustration of this type of machine is shown."
+msgstr "Les techniciens la voient à chaque travail. JPG ou PNG, 10 Mo au maximum. Sans photo, une illustration de ce type de machine est affichée."
+
+msgid "Technician…"
+msgstr "Technicien…"
+
+msgid "That changes my mind."
+msgstr "Cela me fait changer d’avis."
+
+msgid "That reminds me of a past repair: {0}"
+msgstr "Cela me rappelle une réparation passée : {0}"
+
+msgid "The cause in {0} of {1} similar problem"
+msgstr "La cause dans {0} problème semblable sur {1}"
+
+msgid "The cause in {0} of {1} similar problems"
+msgstr "La cause dans {0} problèmes semblables sur {1}"
+
+msgid "The most likely cause is {0}."
+msgstr "La cause la plus probable est {0}."
+
+msgid "The observation period is how long a repair must last before it can count as fully successful."
+msgstr "La période d’observation est la durée pendant laquelle une réparation doit tenir avant de compter comme un succès complet."
+
+msgid "The observation period is over but nobody confirmed the result. No answer is not a success: record a real check, or leave it unconfirmed."
+msgstr "La période d’observation est finie mais personne n’a confirmé le résultat. Une absence de réponse n’est pas un succès : notez une vraie vérification, ou laissez la réparation non confirmée."
+
+msgid "The preventive checklist is unavailable. Contact a manager before completing this intervention."
+msgstr "La liste de contrôle préventive est indisponible. Contactez un responsable avant de terminer cette intervention."
+
+msgid "The problem came back"
+msgstr "La panne est revenue"
+
+msgid "The range is a 95% credible interval: the fewer the results, the wider it is. Opinions only move the starting value, so their influence fades as results arrive. Repairs on the same machine are not fully independent, so check the number of machines too."
+msgstr "La fourchette est un intervalle de crédibilité à 95 % : moins il y a de résultats, plus elle est large. Les avis ne changent que la valeur de départ, donc leur influence diminue à mesure que les résultats arrivent. Les réparations sur une même machine ne sont pas totalement indépendantes : regardez aussi le nombre de machines."
+
+msgid "The repair can only be finished with this explanation. {0}"
+msgstr "La réparation ne peut être terminée qu’avec cette explication. {0}"
+
+msgid "The repair history does not say that, so I will not guess. I can tell you the steps, the reasons, or what happened before."
+msgstr "L’historique des réparations ne le dit pas, alors je ne vais pas deviner. Je peux vous donner les étapes, les raisons, ou ce qui s’est passé avant."
+
+msgid "The repair is under observation until {0}. After that, the requester can confirm that it lasted."
+msgstr "La réparation est en observation jusqu’au {0}. Ensuite, le demandeur pourra confirmer qu’elle a tenu."
+
+msgid "The repair lasted through its observation period, so its result will not change. Your ruling feeds the recurrence statistics."
+msgstr "La réparation a tenu pendant sa période d’observation, donc son résultat ne changera pas. Votre décision alimente les statistiques de retour des pannes."
+
+msgid "Then look at the next possibility: {0}."
+msgstr "Regardez alors la possibilité suivante : {0}."
+
+msgid "These are design choices, not scientific constants. Changing them recalculates every estimate; recorded results never change."
+msgstr "Ce sont des choix de conception, pas des constantes scientifiques. Les changer recalcule toutes les estimations ; les résultats enregistrés ne changent jamais."
+
+msgid "These past repairs look like this one:"
+msgstr "Ces réparations passées ressemblent à celle-ci :"
+
+msgid "These settings apply to everyone."
+msgstr "Ces paramètres s’appliquent à tout le monde."
+
+msgid "This comes only from the words used to describe the problem. Answer the checks above to make it reliable."
+msgstr "Cela vient seulement des mots utilisés pour décrire le problème. Répondez aux vérifications ci-dessus pour que ce soit fiable."
+
+msgid "This equipment has no type, so nothing can be learned or suggested. Ask an administrator to set its type."
+msgstr "Cet équipement n’a pas de type, donc rien ne peut être appris ni proposé. Demandez à un administrateur de choisir son type."
+
+msgid "This machine"
+msgstr "Cette machine"
+
+msgid "This machine already had this fault {0} times in 12 months. Look for what makes it come back, not only for the broken part."
+msgstr "Cette machine a déjà eu cette panne {0} fois en 12 mois. Cherchez ce qui la fait revenir, pas seulement la pièce cassée."
+
+msgid "This machine has no type, so I cannot compare it with past repairs. An administrator can set it on the equipment page."
+msgstr "Cette machine n’a pas de type, je ne peux donc pas la comparer aux réparations passées. Un administrateur peut le choisir sur la page de l’équipement."
+
+msgid "This machine has no type, so past repairs cannot be compared. Ask an administrator to set it on the equipment page."
+msgstr "Cette machine n’a pas de type, les réparations passées ne peuvent donc pas être comparées. Demandez à un administrateur de le choisir sur la page de l’équipement."
+
+msgid "This page does not exist"
+msgstr "Cette page n’existe pas"
+
+msgid "This solution has been used, so its text is frozen. Editing creates a new version and keeps this one's results."
+msgstr "Cette solution a déjà servi, son texte est donc figé. La modifier crée une nouvelle version et garde les résultats de celle-ci."
+
+msgid "This solution has not been tried yet."
+msgstr "Cette solution n’a pas encore été essayée."
+
+msgid "Title"
+msgstr "Titre"
+
+msgid "To"
+msgstr "Au"
+
+msgid "Today"
+msgstr "Aujourd’hui"
+
+msgid "Tomorrow"
+msgstr "Demain"
+
+msgid "Try {0} ({1})."
+msgstr "Essayez {0} ({1})."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Type name"
+msgstr "Nom du type"
+
+msgid "Unavailable"
+msgstr "Indisponible"
+
+msgid "Unconfirmed repairs"
+msgstr "Réparations non confirmées"
+
+msgid "Up"
+msgstr "Hausse"
+
+msgid "Upcoming unavailability"
+msgstr "Indisponibilités à venir"
+
+msgid "Use the account your administrator gave you."
+msgstr "Utilisez le compte que votre administrateur vous a donné."
+
+msgid "Username"
+msgstr "Identifiant"
+
+msgid "Users"
+msgstr "Utilisateurs"
+
+msgid "Utilization"
+msgstr "Occupation"
+
+msgid "Validated repairs"
+msgstr "Réparations validées"
+
+msgid "Validation"
+msgstr "Validation"
+
+msgid "View all"
+msgstr "Tout voir"
+
+msgid "View intervention"
+msgstr "Voir l’intervention"
+
+msgid "Waiting for a part, found something else…"
+msgstr "En attente d’une pièce, autre chose trouvé…"
+
+msgid "Waiting for the type of this machine"
+msgstr "En attente du type de cette machine"
+
+msgid "Week"
+msgstr "Semaine"
+
+msgid "Week of {0}"
+msgstr "Semaine du {0}"
+
+msgid "Week starting"
+msgstr "Semaine du"
+
+msgid "What did you notice?"
+msgstr "Qu’avez-vous remarqué ?"
+
+msgid "What did you observe?"
+msgstr "Qu’avez-vous observé ?"
+
+msgid "What does it show? (optional)"
+msgstr "Que montre-t-elle ? (facultatif)"
+
+msgid "What happened?"
+msgstr "Que s’est-il passé ?"
+
+msgid "What happened? When did it start? Any error or noise?"
+msgstr "Que s’est-il passé ? Depuis quand ? Une erreur ou un bruit ?"
+
+msgid "What should I do?"
+msgstr "Que dois-je faire ?"
+
+msgid "What stands out"
+msgstr "À retenir"
+
+msgid "What was measured, and the result"
+msgstr "Ce qui a été mesuré, et le résultat"
+
+msgid "What was wrong?"
+msgstr "Quelle était la panne ?"
+
+msgid "What you did"
+msgstr "Ce que vous avez fait"
+
+msgid "What you tested and what it showed"
+msgstr "Ce que vous avez testé et le résultat"
+
+msgid "When did it come back?"
+msgstr "Quand est-elle revenue ?"
+
+msgid "When was it taken?"
+msgstr "À quel moment ?"
+
+msgid "Who should do it?"
+msgstr "Qui doit le faire ?"
+
+msgid "Why?"
+msgstr "Pourquoi ?"
+
+msgid "With fewer than 50 cases, the ranking is a hint: always confirm by a check."
+msgstr "Avec moins de 50 cas, le classement n’est qu’un indice : confirmez toujours par une vérification."
+
+msgid "Workbook (Excel)"
+msgstr "Classeur (Excel)"
+
+msgid "Work done"
+msgstr "Travail effectué"
+
+msgid "Workload"
+msgstr "Charge de travail"
+
+msgid "Workload and suggestions"
+msgstr "Charge et suggestions"
+
+msgid "Write to the assistant"
+msgstr "Écrire à l’assistant"
+
+msgid "Written by"
+msgstr "Rédigée par"
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "Yes, it is still fixed"
+msgstr "Oui, c’est toujours réparé"
+
+msgid "Yesterday"
+msgstr "Hier"
+
+msgid "You"
+msgstr "Vous"
+
+msgid "You are welcome. When it runs again, explain the repair below so that the next technician can use it."
+msgstr "Avec plaisir. Quand la machine remarche, expliquez la réparation ci-dessous pour que le prochain technicien en profite."
+
+msgid "You can record symptoms now. Start the intervention to confirm causes and record repairs."
+msgstr "Vous pouvez déjà noter les symptômes. Commencez l’intervention pour confirmer les causes et noter les réparations."
+
+msgid "You confirmed the cause: {0}."
+msgstr "Vous avez confirmé la cause : {0}."
+
+msgid "You confirmed this cause. No similar repair is known yet."
+msgstr "Vous avez confirmé cette cause. Aucune réparation semblable n’est encore connue."
+
+msgid "You do not have access to this page"
+msgstr "Vous n’avez pas accès à cette page"
+
+msgid "Your explanation is recorded. It is added to the knowledge base when you finish."
+msgstr "Votre explication est notée. Elle sera ajoutée à la base de connaissances quand vous terminerez."
+
+msgid "Your opinion"
+msgstr "Votre avis"
+
+msgid "absent"
+msgstr "absent"
+
+msgid "after"
+msgstr "après"
+
+msgid "answer my checks with yes or no"
+msgstr "répondre à mes vérifications par oui ou non"
+
+msgid "ask if it happened before"
+msgstr "demander si c’est déjà arrivé"
+
+msgid "ask what to do"
+msgstr "demander quoi faire"
+
+msgid "ask why I think so"
+msgstr "demander pourquoi je le pense"
+
+msgid "before: {0}"
+msgstr "avant : {0}"
+
+msgid "case"
+msgstr "cas"
+
+msgid "cases"
+msgstr "cas"
+
+msgid "confirmed {0} times"
+msgstr "confirmée {0} fois"
+
+msgid "days"
+msgstr "jours"
+
+msgid "describe what you see, hear or smell"
+msgstr "décrire ce que vous voyez, entendez ou sentez"
+
+msgid "during"
+msgstr "pendant"
+
+msgid "few repairs"
+msgstr "peu de réparations"
+
+msgid "for “"
+msgstr "pour « "
+
+msgid "full success, likely between {0}% and {1}%"
+msgstr "de succès complet, sans doute entre {0} % et {1} %"
+
+msgid "hours"
+msgstr "heures"
+
+msgid "it fully solved {0} of {1} repair"
+msgstr "elle a complètement résolu {0} réparation sur {1}"
+
+msgid "it fully solved {0} of {1} repairs"
+msgstr "elle a complètement résolu {0} réparations sur {1}"
+
+msgid "machine"
+msgstr "machine"
+
+msgid "machines"
+msgstr "machines"
+
+msgid "maintenix-report-{0}-to-{1}"
+msgstr "maintenix-rapport-{0}-au-{1}"
+
+msgid "neutral, no expert opinion yet"
+msgstr "neutre, sans avis d’expert"
+
+msgid "no"
+msgstr "non"
+
+msgid "no confirmed result yet"
+msgstr "pas encore de résultat confirmé"
+
+msgid "of {0} operational"
+msgstr "sur {0} opérationnelles"
+
+msgid "or type a new one"
+msgstr "ou écrivez-en une nouvelle"
+
+msgid "photo of the repair"
+msgstr "photo de la réparation"
+
+msgid "photo of the work"
+msgstr "photo du travail"
+
+msgid "present"
+msgstr "présent"
+
+msgid "repair"
+msgstr "réparation"
+
+msgid "repairs"
+msgstr "réparations"
+
+msgid "requests"
+msgstr "demandes"
+
+msgid "set by the expert opinions below"
+msgstr "fixée par les avis d’experts ci-dessous"
+
+msgid "task"
+msgstr "tâche"
+
+msgid "tasks"
+msgstr "tâches"
+
+msgid "tell me that a repair did not work"
+msgstr "me dire qu’une réparation n’a pas marché"
+
+msgid "this machine"
+msgstr "cette machine"
+
+msgid "yes"
+msgstr "oui"
+
+msgid "{0} failed most: {1} of {2} breakdowns and {3} h of downtime."
+msgstr "{0} tombe le plus en panne : {1} pannes sur {2} et {3} h d’arrêt."
+
+msgid "{0} failed most: {1} of {2} breakdowns."
+msgstr "{0} tombe le plus en panne : {1} pannes sur {2}."
+
+msgid "{0} full · {1} failed"
+msgstr "Succès complets : {0} · échecs : {1}"
+
+msgid "{0} full · {1} partial · {2} failed or returned — {3} {4} on {5} {6}"
+msgstr "Succès complets : {0} · partiels : {1} · échecs ou retours : {2} — {3} {4} sur {5} {6}"
+
+msgid "{0} h of 40 h"
+msgstr "{0} h sur 40 h"
+
+msgid "{0} matching records"
+msgstr "Demandes trouvées : {0}"
+
+msgid "{0} min"
+msgstr "{0} min"
+
+msgid "{0} minutes"
+msgstr "{0} minutes"
+
+msgid "{0} of {1}"
+msgstr "{0} sur {1}"
+
+msgid "{0} on {1}, {2}. Cause: {3}."
+msgstr "{0}, {1}, {2}. Cause : {3}."
+
+msgid "{0} repairs"
+msgstr "{0} réparations"
+
+msgid "{0} request is open and none has been completed yet."
+msgstr "{0} demande est ouverte et aucune n’est encore terminée."
+
+msgid "{0} requests are open and none has been completed yet."
+msgstr "{0} demandes sont ouvertes et aucune n’est encore terminée."
+
+msgid "{0} this user?"
+msgstr "{0} cet utilisateur ?"
+
+msgid "{0} to {1}"
+msgstr "{0} au {1}"
+
+msgid "{0} unread notifications"
+msgstr "{0} notifications non lues"
+
+msgid "{0} · {1} h planned"
+msgstr "{0} · {1} h prévues"
+
+msgid "{0}% of the deadlines were met, {1} points better than in the period before."
+msgstr "{0} % des délais ont été respectés, {1} points de mieux que la période précédente."
+
+msgid "{0}% of the deadlines were met, {1} points worse than in the period before."
+msgstr "{0} % des délais ont été respectés, {1} points de moins que la période précédente."
+
+msgid "{0}% of the deadlines were met."
+msgstr "{0} % des délais ont été respectés."
+
+msgid "{0}, continued"
+msgstr "{0} (suite)"
+
+msgid "{0}, {1} the observation period (ends {2})"
+msgstr "{0}, {1} la période d’observation (fin : {2})"
+
+msgid "{0}: {1}"
+msgstr "{0} : {1}"
+
+msgid "“Not checked” is different from “absent”: only mark what you verified."
+msgstr "« Non vérifié » n’est pas « absent » : notez seulement ce que vous avez vérifié."
+
+msgid "”"
+msgstr " »"
+
+msgid "Planned hours"
+msgstr "Heures prévues"
+
+msgid "Period before"
+msgstr "Période précédente"
+
+msgid "Period before (%)"
+msgstr "Période précédente (%)"
+
+msgid "Utilization (%)"
+msgstr "Occupation (%)"
+
+msgid "ID"
+msgstr "N°"
+
+msgid "Figure"
+msgstr "Indicateur"
+
+msgid "This period"
+msgstr "Cette période"
+
+msgid "Unit"
+msgstr "Unité"
+
+# ---- Names of states, roles and choices ----
+
+msgid "Operational"
+msgstr "Opérationnel"
+
+msgid "Under maintenance"
+msgstr "En maintenance"
+
+msgid "Out of service"
+msgstr "Hors service"
+
+msgid "Technician check"
+msgstr "Vérification du technicien"
+
+msgid "Requester confirmation"
+msgstr "Confirmation du demandeur"
+
+msgid "Objective check"
+msgstr "Vérification objective"
+
+msgid "Ruling"
+msgstr "Décision"
+
+msgid "Suspected"
+msgstr "Suspectée"
+
+msgid "Ruled out"
+msgstr "Écartée"
+
+msgid "Confirmed"
+msgstr "Confirmée"
+
+msgid "Solved"
+msgstr "Résolu"
+
+msgid "Partly improved"
+msgstr "Un peu mieux"
+
+msgid "Not solved"
+msgstr "Non résolu"
+
+msgid "Not sure"
+msgstr "Pas sûr"
+
+msgid "Fully successful"
+msgstr "Succès complet"
+
+msgid "Partially successful"
+msgstr "Succès partiel"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Problem returned"
+msgstr "Panne revenue"
+
+msgid "Inconclusive"
+msgstr "Non concluant"
+
+msgid "During"
+msgstr "Pendant"
+
+msgid "After"
+msgstr "Après"
+
+msgid "Low"
+msgstr "Basse"
+
+msgid "Medium"
+msgstr "Moyenne"
+
+msgid "High"
+msgstr "Haute"
+
+msgid "Critical"
+msgstr "Critique"
+
+msgid "Waiting for a ruling"
+msgstr "En attente d’une décision"
+
+msgid "On hold"
+msgstr "En attente"
+
+msgid "Approved"
+msgstr "Approuvée"
+
+msgid "Assigned"
+msgstr "Affectée"
+
+msgid "Rejected"
+msgstr "Refusée"
+
+msgid "Cancelled"
+msgstr "Annulée"
+
+msgid "Supports"
+msgstr "Pour"
+
+msgid "Neutral"
+msgstr "Neutre"
+
+msgid "Opposes"
+msgstr "Contre"
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Published"
+msgstr "Publiée"
+
+msgid "Retired"
+msgstr "Retirée"
+
+msgid "Disputed"
+msgstr "Discutée"
+
+msgid "Unconfirmed"
+msgstr "Non confirmée"
+
+msgid "Work in progress"
+msgstr "Travail en cours"
+
+msgid "Likely"
+msgstr "Probable"
+
+msgid "Possible"
+msgstr "Possible"
+
+msgid "Unlikely"
+msgstr "Peu probable"
+
+msgid "Strong evidence"
+msgstr "Preuves solides"
+
+msgid "Some evidence"
+msgstr "Quelques preuves"
+
+msgid "Little evidence"
+msgstr "Peu de preuves"
+
+msgid "No results yet"
+msgstr "Pas encore de résultat"
+
+msgid "Total requests"
+msgstr "Total des demandes"
+
+msgid "Pending review"
+msgstr "À examiner"
+
+msgid "Overdue SLA"
+msgstr "En retard"
+
+msgid "OPERATIONAL"
+msgstr "opérationnel"
+
+msgid "UNDER_MAINTENANCE"
+msgstr "en maintenance"
+
+msgid "OUT_OF_SERVICE"
+msgstr "hors service"
+
+msgid "LOW"
+msgstr "basse"
+
+msgid "MEDIUM"
+msgstr "moyenne"
+
+msgid "HIGH"
+msgstr "haute"
+
+msgid "CRITICAL"
+msgstr "critique"
+
+msgid "NEW"
+msgstr "nouvelle"
+
+msgid "PENDING"
+msgstr "en attente"
+
+msgid "APPROVED"
+msgstr "approuvée"
+
+msgid "ASSIGNED"
+msgstr "affectée"
+
+msgid "IN_PROGRESS"
+msgstr "en cours"
+
+msgid "COMPLETED"
+msgstr "terminée"
+
+msgid "REJECTED"
+msgstr "refusée"
+
+msgid "CANCELLED"
+msgstr "annulée"
+
+msgid "same fault"
+msgstr "même panne"
+
+msgid "different fault"
+msgstr "autre panne"
+
+msgid "cannot tell"
+msgstr "impossible à dire"
+
+# ---- Page titles ----
+
+#. message
+msgid "Intervention #{0}"
+msgstr "Intervention n° {0}"
+
+#. message
+msgid "Diagnosis of request #{0}"
+msgstr "Diagnostic de la demande n° {0}"
+
+#. message
+msgid "Requests ({0})"
+msgstr "Demandes ({0})"
+
+msgid "Equipment details"
+msgstr "Fiche de l’équipement"
+
+msgid "Edit equipment"
+msgstr "Modifier l’équipement"
+
+msgid "New equipment"
+msgstr "Nouvel équipement"
+
+msgid "Maintenance requests"
+msgstr "Demandes de maintenance"
+
+msgid "Maintenance reports"
+msgstr "Rapports de maintenance"
+
+msgid "Application settings"
+msgstr "Paramètres de l’application"
+
+msgid "Knowledge insights"
+msgstr "Analyses des connaissances"
+
+msgid "Knowledge lists"
+msgstr "Listes de connaissances"
+
+msgid "Edit solution"
+msgstr "Modifier la solution"
+
+msgid "Edit user"
+msgstr "Modifier l’utilisateur"
+
+msgid "Edit preventive plan"
+msgstr "Modifier le plan préventif"
+
+msgid "Create preventive plan"
+msgstr "Créer un plan préventif"
+
+msgid "Preventive maintenance"
+msgstr "Maintenance préventive"
+
+msgid "Intervention planning"
+msgstr "Planning des interventions"
+
+msgid "Technician availability"
+msgstr "Disponibilité des techniciens"
+
+msgid "Technician workload"
+msgstr "Charge des techniciens"
+
+# ---- Confirmations ----
+
+msgid "All notifications marked as read"
+msgstr "Toutes les notifications sont marquées comme lues"
+
+msgid "Application settings saved"
+msgstr "Paramètres enregistrés"
+
+msgid "Cause updated"
+msgstr "Cause mise à jour"
+
+msgid "Check recorded; the repair now counts as a full success"
+msgstr "Vérification notée ; la réparation compte maintenant comme un succès complet"
+
+msgid "Draft saved"
+msgstr "Brouillon enregistré"
+
+msgid "Equipment added"
+msgstr "Équipement ajouté"
+
+msgid "Equipment deleted"
+msgstr "Équipement supprimé"
+
+msgid "Equipment updated"
+msgstr "Équipement mis à jour"
+
+msgid "Intervention plan updated"
+msgstr "Planning de l’intervention mis à jour"
+
+msgid "Intervention updated"
+msgstr "Intervention mise à jour"
+
+msgid "Knowledge lists updated"
+msgstr "Listes de connaissances mises à jour"
+
+msgid "Knowledge model settings saved"
+msgstr "Modèle de connaissances enregistré"
+
+msgid "New draft version created; the current version keeps its evidence until you publish this one"
+msgstr "Nouvelle version en brouillon créée ; la version actuelle garde ses preuves jusqu’à la publication de celle-ci"
+
+msgid "Password changed. Other devices were signed out."
+msgstr "Mot de passe changé. Les autres appareils ont été déconnectés."
+
+msgid "Photo added"
+msgstr "Photo ajoutée"
+
+msgid "Photo removed"
+msgstr "Photo retirée"
+
+msgid "Photo replaced"
+msgstr "Photo remplacée"
+
+#. message
+msgid "{0} photos added"
+msgstr "{0} photos ajoutées"
+
+msgid "Possible cause added"
+msgstr "Cause possible ajoutée"
+
+msgid "Preventive checklist updated"
+msgstr "Liste de contrôle mise à jour"
+
+msgid "Preventive maintenance plan saved"
+msgstr "Plan préventif enregistré"
+
+msgid "Preventive maintenance plan updated"
+msgstr "Plan préventif mis à jour"
+
+msgid "Repair recorded. It becomes evidence only after its result is validated."
+msgstr "Réparation notée. Elle ne deviendra une preuve qu’après la validation de son résultat."
+
+msgid "Repair removed"
+msgstr "Réparation retirée"
+
+msgid "Request cancelled"
+msgstr "Demande annulée"
+
+msgid "Request submitted"
+msgstr "Demande envoyée"
+
+msgid "Request updated"
+msgstr "Demande mise à jour"
+
+msgid "Ruling saved"
+msgstr "Décision enregistrée"
+
+msgid "Solution published"
+msgstr "Solution publiée"
+
+msgid "Solution retired"
+msgstr "Solution retirée"
+
+msgid "Solution updated"
+msgstr "Solution mise à jour"
+
+msgid "Symptoms saved"
+msgstr "Symptômes enregistrés"
+
+msgid "Technician assigned and intervention scheduled"
+msgstr "Technicien affecté et intervention planifiée"
+
+msgid "Technician unavailability saved"
+msgstr "Indisponibilité enregistrée"
+
+msgid "Thank you. Your confirmation was added to the evidence for this repair."
+msgstr "Merci. Votre confirmation a été ajoutée aux preuves de cette réparation."
+
+msgid "User activated"
+msgstr "Utilisateur activé"
+
+msgid "User created"
+msgstr "Utilisateur créé"
+
+msgid "User deactivated"
+msgstr "Utilisateur désactivé"
+
+msgid "User updated"
+msgstr "Utilisateur mis à jour"
+
+msgid "Work finished. Your explanation will help the next technician."
+msgstr "Travail terminé. Votre explication aidera le prochain technicien."
+
+msgid "Your opinion was saved"
+msgstr "Votre avis a été enregistré"
+
+#. message
+msgid "New request #{0} was created and linked to the earlier repair"
+msgstr "La nouvelle demande n° {0} a été créée et reliée à la réparation précédente"
+
+# ---- Refusals ----
+
+msgid "A plan needs between 1 and 50 checklist items"
+msgstr "Un plan doit avoir de 1 à 50 points de contrôle"
+
+msgid "A preventive request already exists for that due date"
+msgstr "Une demande préventive existe déjà pour cette échéance"
+
+msgid "A published solution already has this title for the same cause"
+msgstr "Une solution publiée porte déjà ce titre pour la même cause"
+
+msgid "A reason is required (up to 500 characters)"
+msgstr "Un motif est obligatoire (500 caractères au maximum)"
+
+msgid "A reason is required for schedule changes"
+msgstr "Un motif est obligatoire pour changer le planning"
+
+msgid "A retired solution cannot be changed"
+msgstr "Une solution retirée ne peut pas être modifiée"
+
+msgid "A valid email is required"
+msgstr "Une adresse e-mail valide est obligatoire"
+
+msgid "Ask an administrator to set the type of this equipment first"
+msgstr "Demandez d’abord à un administrateur de choisir le type de cet équipement"
+
+msgid "Checklist item not found"
+msgstr "Point de contrôle introuvable"
+
+msgid "Checklist items must be 1-500 characters"
+msgstr "Chaque point de contrôle doit avoir de 1 à 500 caractères"
+
+msgid "Choose a password that is different from the current one"
+msgstr "Choisissez un mot de passe différent de l’actuel"
+
+msgid "Choose a valid unavailability start and end"
+msgstr "Choisissez un début et une fin d’indisponibilité valides"
+
+msgid "Choose at least one photo"
+msgstr "Choisissez au moins une photo"
+
+msgid "Choose confirmed or ruled out"
+msgstr "Choisissez confirmée ou écartée"
+
+msgid "Choose same fault, different fault or cannot tell"
+msgstr "Choisissez même panne, autre panne ou impossible à dire"
+
+msgid "Choose supports, neutral or opposes"
+msgstr "Choisissez pour, neutre ou contre"
+
+msgid "Choose the immediate result of the repair"
+msgstr "Choisissez le résultat immédiat de la réparation"
+
+msgid "Choose when the photo was taken"
+msgstr "Choisissez à quel moment la photo a été prise"
+
+msgid "Complete every preventive maintenance checklist item before finishing"
+msgstr "Cochez tous les points de la liste de contrôle avant de terminer"
+
+msgid "Default request priority is required"
+msgstr "La priorité par défaut est obligatoire"
+
+msgid "Describe the work performed before completing"
+msgstr "Décrivez le travail effectué avant de terminer"
+
+msgid "Details must be 1000 characters or fewer"
+msgstr "Les détails doivent avoir 1000 caractères au maximum"
+
+msgid "Duration must be between 1 and 10080 minutes"
+msgstr "La durée doit être entre 1 et 10080 minutes"
+
+msgid "Email already exists"
+msgstr "Cette adresse e-mail existe déjà"
+
+msgid "Enter a valid support email address"
+msgstr "Saisissez une adresse e-mail d’assistance valide"
+
+#. message
+msgid "Enter the date the problem came back, between {0} and today"
+msgstr "Saisissez la date du retour de la panne, entre le {0} et aujourd’hui"
+
+msgid "Equipment name is required (2-100 characters)"
+msgstr "Le nom de l’équipement est obligatoire (2 à 100 caractères)"
+
+msgid "Equipment not found"
+msgstr "Équipement introuvable"
+
+msgid "Estimated duration must be between 1 minute and 7 days"
+msgstr "La durée estimée doit être entre 1 minute et 7 jours"
+
+msgid "Expert qualification not found"
+msgstr "Expert introuvable"
+
+msgid "Explain how you repaired the machine before finishing: the next technician will need it"
+msgstr "Expliquez comment vous avez réparé la machine avant de terminer : le prochain technicien en aura besoin"
+
+msgid "Explain the decision so the requester knows what happens next"
+msgstr "Expliquez la décision pour que le demandeur sache la suite"
+
+msgid "First name and last name are required"
+msgstr "Le prénom et le nom sont obligatoires"
+
+msgid "Frequency must be between 1 and 3650 days"
+msgstr "La fréquence doit être entre 1 et 3650 jours"
+
+msgid "Intervention not found"
+msgstr "Intervention introuvable"
+
+msgid "Invalid active status"
+msgstr "État actif invalide"
+
+msgid "Invalid checklist status"
+msgstr "État du point de contrôle invalide"
+
+msgid "Invalid date"
+msgstr "Date invalide"
+
+msgid "Invalid date/time format"
+msgstr "Format de date ou d’heure invalide"
+
+msgid "Invalid or missing CSRF token"
+msgstr "Votre session a expiré. Rechargez la page et recommencez."
+
+msgid "Invalid username or password"
+msgstr "Identifiant ou mot de passe incorrect"
+
+msgid "Location is too long"
+msgstr "L’emplacement est trop long"
+
+msgid "Next due date is required"
+msgstr "La prochaine échéance est obligatoire"
+
+msgid "No repair is waiting for your confirmation"
+msgstr "Aucune réparation n’attend votre confirmation"
+
+msgid "No repair was recorded on this request. Create a new request instead."
+msgstr "Aucune réparation n’a été notée sur cette demande. Créez plutôt une nouvelle demande."
+
+msgid "Not marked available for assignments"
+msgstr "Marqué non disponible pour des interventions"
+
+msgid "Only a designated expert on this type of equipment can give an opinion"
+msgstr "Seul un expert désigné pour ce type d’équipement peut donner un avis"
+
+msgid "Only a draft can be published"
+msgstr "Seul un brouillon peut être publié"
+
+msgid "Only a manager or an expert on this type of equipment can do this"
+msgstr "Seul un responsable ou un expert de ce type d’équipement peut faire cela"
+
+msgid "Only assigned or in-progress interventions can be rescheduled"
+msgstr "Seules les interventions affectées ou en cours peuvent être replanifiées"
+
+msgid "Only the person who reported the problem can confirm the repair"
+msgstr "Seule la personne qui a signalé le problème peut confirmer la réparation"
+
+msgid "Only the requester or a manager can report that the problem returned"
+msgstr "Seul le demandeur ou un responsable peut signaler que la panne est revenue"
+
+msgid "Only the technician working on this request can record its diagnosis"
+msgstr "Seul le technicien qui traite cette demande peut noter son diagnostic"
+
+msgid "Organization name is required (1-100 characters)"
+msgstr "Le nom de l’organisation est obligatoire (1 à 100 caractères)"
+
+msgid "Page must be a positive number"
+msgstr "Le numéro de page doit être positif"
+
+msgid "Password cannot be empty"
+msgstr "Le mot de passe ne peut pas être vide"
+
+msgid "Password must be at least 8 characters with letters and digits"
+msgstr "Le mot de passe doit avoir au moins 8 caractères, avec des lettres et des chiffres"
+
+msgid "Photo not found"
+msgstr "Photo introuvable"
+
+msgid "Photos can only be changed while the work is open"
+msgstr "Les photos ne peuvent être changées que pendant le travail"
+
+msgid "Plan name is required (3-180 characters)"
+msgstr "Le nom du plan est obligatoire (3 à 180 caractères)"
+
+msgid "Please choose a scheduled date and time"
+msgstr "Choisissez une date et une heure prévues"
+
+msgid "Please describe the problem (at least 10 characters)"
+msgstr "Décrivez le problème (au moins 10 caractères)"
+
+msgid "Please describe what came back (at least 10 characters)"
+msgstr "Décrivez ce qui est revenu (au moins 10 caractères)"
+
+msgid "Please select a technician"
+msgstr "Choisissez un technicien"
+
+msgid "Please select a valid equipment"
+msgstr "Choisissez un équipement valide"
+
+msgid "Please select an enabled technician"
+msgstr "Choisissez un technicien actif"
+
+msgid "Please select valid equipment"
+msgstr "Choisissez un équipement valide"
+
+msgid "Preventive maintenance plan not found"
+msgstr "Plan préventif introuvable"
+
+msgid "Preventive work has no fault to diagnose"
+msgstr "Un travail préventif n’a pas de panne à diagnostiquer"
+
+msgid "Priority is required"
+msgstr "La priorité est obligatoire"
+
+msgid "Progress must be a number"
+msgstr "L’avancement doit être un nombre"
+
+msgid "Progress must be between 0 and 99 (use Complete to finish)"
+msgstr "L’avancement doit être entre 0 et 99 (terminez le travail pour arriver à 100)"
+
+msgid "Reason must be 1000 characters or fewer"
+msgstr "Le motif doit avoir 1000 caractères au maximum"
+
+#. message
+msgid "Reassign these active interventions before changing this user's role or deactivating the account: {0}"
+msgstr "Réaffectez ces interventions ouvertes avant de changer le rôle de cet utilisateur ou de désactiver son compte : {0}"
+
+msgid "Repair attempt not found"
+msgstr "Réparation introuvable"
+
+msgid "Request not found"
+msgstr "Demande introuvable"
+
+msgid "Required specialty is too long"
+msgstr "La spécialité requise est trop longue"
+
+msgid "Role is required"
+msgstr "Le rôle est obligatoire"
+
+msgid "SLA values must be between 1 and 8760 hours"
+msgstr "Les délais doivent être entre 1 et 8760 heures"
+
+msgid "Scheduled date and time must be in the future"
+msgstr "La date et l’heure prévues doivent être dans le futur"
+
+msgid "Select a cause from the list"
+msgstr "Choisissez une cause dans la liste"
+
+msgid "Select a solution for this type of equipment"
+msgstr "Choisissez une solution pour ce type d’équipement"
+
+msgid "Select a valid priority"
+msgstr "Choisissez une priorité valide"
+
+msgid "Select a valid report date range"
+msgstr "Choisissez une période valide pour le rapport"
+
+msgid "Select an enabled technician"
+msgstr "Choisissez un technicien actif"
+
+msgid "Select an enabled technician and an equipment type"
+msgstr "Choisissez un technicien actif et un type d’équipement"
+
+msgid "Select an equipment type and a cause"
+msgstr "Choisissez un type d’équipement et une cause"
+
+msgid "Select symptoms from the list"
+msgstr "Choisissez des symptômes dans la liste"
+
+msgid "Selected equipment was not found"
+msgstr "L’équipement choisi est introuvable"
+
+msgid "Selected technician was not found"
+msgstr "Le technicien choisi est introuvable"
+
+msgid "Serial number already exists"
+msgstr "Ce numéro de série existe déjà"
+
+msgid "Solution not found"
+msgstr "Solution introuvable"
+
+msgid "Somebody else has already ruled on this report"
+msgstr "Quelqu’un d’autre a déjà décidé pour ce signalement"
+
+msgid "Somebody other than the technician who did the repair must confirm it"
+msgstr "Une autre personne que le technicien qui a réparé doit confirmer"
+
+msgid "Start the intervention before completing checklist items"
+msgstr "Commencez l’intervention avant de cocher les points de contrôle"
+
+msgid "Start the intervention before updating progress"
+msgstr "Commencez l’intervention avant de changer l’avancement"
+
+msgid "Technician suggestions are available for approved requests"
+msgstr "Les suggestions de techniciens concernent les demandes approuvées"
+
+msgid "The caption must be 200 characters or fewer"
+msgstr "La légende doit avoir 200 caractères au maximum"
+
+msgid "The current password is incorrect"
+msgstr "Le mot de passe actuel est incorrect"
+
+msgid "The description must be 500 characters or fewer"
+msgstr "La description doit avoir 500 caractères au maximum"
+
+msgid "The expert starting value must be between 50 and 95 percent"
+msgstr "La valeur de départ des experts doit être entre 50 et 95 %"
+
+msgid "The half-life must be between 0 and 240 months"
+msgstr "La durée doit être entre 0 et 240 mois"
+
+msgid "The knowledge base is reserved for the maintenance team"
+msgstr "La base de connaissances est réservée à l’équipe de maintenance"
+
+msgid "The minimum number of cases must be between 1 and 1000"
+msgstr "Le nombre minimal de cas doit être entre 1 et 1000"
+
+msgid "The new password and its confirmation do not match"
+msgstr "Le nouveau mot de passe et sa confirmation sont différents"
+
+msgid "The observation period must be between 1 and 365 days"
+msgstr "La période d’observation doit être entre 1 et 365 jours"
+
+msgid "The photo could not be saved"
+msgstr "La photo n’a pas pu être enregistrée"
+
+msgid "The photo has too many pixels"
+msgstr "La photo a trop de pixels"
+
+msgid "The photo is too large: 10 MB at most"
+msgstr "La photo est trop lourde : 10 Mo au maximum"
+
+msgid "The photo is too small: at least 200 x 200 pixels"
+msgstr "La photo est trop petite : au moins 200 x 200 pixels"
+
+msgid "The photo must be a JPG or PNG picture"
+msgstr "La photo doit être une image JPG ou PNG"
+
+msgid "The problem was reported as returned; a ruling is needed first"
+msgstr "La panne a été signalée comme revenue ; il faut d’abord une décision"
+
+msgid "The reason must be 500 characters or fewer"
+msgstr "Le motif doit avoir 500 caractères au maximum"
+
+msgid "The repair can be confirmed once its observation period is over"
+msgstr "La réparation pourra être confirmée à la fin de sa période d’observation"
+
+msgid "The result of this repair has already been decided"
+msgstr "Le résultat de cette réparation a déjà été décidé"
+
+msgid "This cause is no longer listed"
+msgstr "Cette cause n’est plus dans la liste"
+
+msgid "This entry no longer exists"
+msgstr "Cet élément n’existe plus"
+
+msgid "This equipment has maintenance requests. Set it to OUT_OF_SERVICE instead of deleting it."
+msgstr "Cet équipement a des demandes de maintenance. Mettez-le hors service au lieu de le supprimer."
+
+msgid "This equipment has no photo"
+msgstr "Cet équipement n’a pas de photo"
+
+msgid "This intervention is not assigned to you"
+msgstr "Cette intervention ne vous est pas affectée"
+
+msgid "This period overlaps an existing unavailability entry."
+msgstr "Cette période chevauche une indisponibilité déjà notée."
+
+msgid "This problem was already reported as returned and is being reviewed"
+msgstr "Cette panne a déjà été signalée comme revenue et elle est en cours d’examen"
+
+msgid "This record changed while you were working. Reload the latest version and try again."
+msgstr "Cette fiche a changé pendant que vous travailliez. Rechargez la dernière version et recommencez."
+
+msgid "This report no longer exists"
+msgstr "Ce signalement n’existe plus"
+
+msgid "This request already has an active intervention. Refresh and resolve the current assignment before retrying."
+msgstr "Cette demande a déjà une intervention en cours. Rechargez la page avant de recommencer."
+
+msgid "This request is not completed yet"
+msgstr "Cette demande n’est pas encore terminée"
+
+msgid "This solution is already recorded for this intervention. Remove it first to change its result."
+msgstr "Cette solution est déjà notée pour cette intervention. Retirez-la d’abord pour changer son résultat."
+
+msgid "Title is required (3-200 characters)"
+msgstr "Le titre est obligatoire (3 à 200 caractères)"
+
+msgid "Unknown action"
+msgstr "Action inconnue"
+
+msgid "Unknown decision"
+msgstr "Décision inconnue"
+
+msgid "User not found"
+msgstr "Utilisateur introuvable"
+
+msgid "Username already exists"
+msgstr "Cet identifiant existe déjà"
+
+msgid "Username must be 3-50 characters (letters, digits, . _ -)"
+msgstr "L’identifiant doit avoir de 3 à 50 caractères (lettres, chiffres, . _ -)"
+
+msgid "Write something to the assistant"
+msgstr "Écrivez quelque chose à l’assistant"
+
+msgid "You cannot access the diagnosis of this request"
+msgstr "Vous n’avez pas accès au diagnostic de cette demande"
+
+msgid "You cannot access the planning calendar"
+msgstr "Vous n’avez pas accès au calendrier"
+
+msgid "You cannot access this intervention"
+msgstr "Vous n’avez pas accès à cette intervention"
+
+msgid "You cannot access this intervention checklist"
+msgstr "Vous n’avez pas accès à cette liste de contrôle"
+
+msgid "You cannot access this request"
+msgstr "Vous n’avez pas accès à cette demande"
+
+msgid "You cannot cancel this request"
+msgstr "Vous ne pouvez pas annuler cette demande"
+
+msgid "You cannot change this solution"
+msgstr "Vous ne pouvez pas modifier cette solution"
+
+msgid "You cannot change your own role"
+msgstr "Vous ne pouvez pas changer votre propre rôle"
+
+msgid "You cannot deactivate your own account"
+msgstr "Vous ne pouvez pas désactiver votre propre compte"
+
+msgid "You cannot review a solution you wrote"
+msgstr "Vous ne pouvez pas donner un avis sur une solution que vous avez écrite"
+
+msgid "You cannot rule on your own repair"
+msgstr "Vous ne pouvez pas décider pour votre propre réparation"
+
+msgid "You do not have permission to perform this action"
+msgstr "Vous n’avez pas le droit de faire cette action"
+
+msgid "Your account is no longer available"
+msgstr "Votre compte n’est plus disponible"
+
+#. message
+msgid "{0} is already an expert on {1}"
+msgstr "{0} est déjà expert pour : {1}"
+
+#. message
+msgid "\"{0}\" already exists"
+msgstr "« {0} » existe déjà"
+
+#. message
+msgid "\"{0}\" is already listed for this request"
+msgstr "« {0} » est déjà dans la liste de cette demande"
+
+#. message
+msgid "{0} is marked unavailable for assignments"
+msgstr "{0} est marqué non disponible pour des interventions"
+
+#. message
+msgid "{0} is unavailable: {1}"
+msgstr "{0} est indisponible : {1}"
+
+#. message
+msgid "Unavailable: {0}"
+msgstr "Indisponible : {0}"
+
+#. message
+msgid "{0} has an overlapping booking (intervention #{1})."
+msgstr "{0} a déjà un travail à ce moment (intervention n° {1})."
+
+#. message
+msgid "{0} has an overlapping booking (intervention #{1})"
+msgstr "{0} a déjà un travail à ce moment (intervention n° {1})"
+
+#. message
+msgid "{0} has an overlapping booking (intervention #{1}). Reschedule that work first."
+msgstr "{0} a déjà un travail à ce moment (intervention n° {1}). Replanifiez d’abord ce travail."
+
+#. message
+msgid "Overlaps intervention #{0}"
+msgstr "Chevauche l’intervention n° {0}"
+
+#. message
+msgid "Intervention #{0} overlaps this unavailability period; reschedule that work first."
+msgstr "L’intervention n° {0} chevauche cette période ; replanifiez d’abord ce travail."
+
+#. message
+msgid "An intervention can have at most {0} photos"
+msgstr "Une intervention peut avoir au maximum {0} photos"
+
+#. message
+msgid "Send at most {0} photos at a time"
+msgstr "Envoyez au maximum {0} photos à la fois"
+
+#. message
+msgid "Invalid or missing {0}"
+msgstr "Valeur absente ou invalide : {0}"
+
+#. message
+msgid "{0} must be a number"
+msgstr "Un nombre est attendu : {0}"
+
+#. message
+msgid "Cannot change status from {0} to {1}"
+msgstr "Impossible de passer de « {0} » à « {1} »"
+
+#. message
+msgid "{0} is required"
+msgstr "Champ obligatoire : {0}"
+
+#. message
+msgid "{0} must be {1} characters or fewer"
+msgstr "{1} caractères au maximum : {0}"
+
+msgid "Equipment type name"
+msgstr "Nom du type d’équipement"
+
+msgid "The check and its measured result"
+msgstr "La vérification et son résultat mesuré"
+
+msgid "The reason for your opinion"
+msgstr "La raison de votre avis"
+
+msgid "What you observed"
+msgstr "Ce que vous avez observé"
+
+msgid "Repair steps"
+msgstr "Étapes de la réparation"
+
+msgid "The cause"
+msgstr "La cause"
+
+msgid "A description of what came back"
+msgstr "Une description de ce qui est revenu"
+
+msgid "Solution title"
+msgstr "Titre de la solution"
+
+msgid "How you checked the result"
+msgstr "Comment vous avez vérifié le résultat"
+
+msgid "The check you performed"
+msgstr "La vérification effectuée"
+
+# ---- Notifications and history ----
+
+msgid "Assigned request overdue"
+msgstr "Demande affectée en retard"
+
+msgid "Equipment registered"
+msgstr "Équipement enregistré"
+
+msgid "Intervention assigned to you"
+msgstr "Intervention affectée à vous"
+
+msgid "Intervention cancelled"
+msgstr "Intervention annulée"
+
+msgid "Intervention completed"
+msgstr "Intervention terminée"
+
+msgid "Intervention reassigned"
+msgstr "Intervention réaffectée"
+
+msgid "Intervention reassigned and rescheduled"
+msgstr "Intervention réaffectée et replanifiée"
+
+msgid "Intervention rescheduled"
+msgstr "Intervention replanifiée"
+
+msgid "Intervention schedule changed"
+msgstr "Planning de l’intervention modifié"
+
+msgid "Intervention started"
+msgstr "Intervention commencée"
+
+msgid "Maintenance request overdue"
+msgstr "Demande de maintenance en retard"
+
+msgid "New intervention assigned"
+msgstr "Nouvelle intervention affectée"
+
+msgid "New maintenance request"
+msgstr "Nouvelle demande de maintenance"
+
+msgid "Preventive maintenance request created"
+msgstr "Demande préventive créée"
+
+msgid "Preventive request generated"
+msgstr "Demande préventive générée"
+
+msgid "Reminder: did the repair last?"
+msgstr "Rappel : la réparation a-t-elle tenu ?"
+
+msgid "Repair confirmed by the requester"
+msgstr "Réparation confirmée par le demandeur"
+
+msgid "Repair explained"
+msgstr "Réparation expliquée"
+
+msgid "Repair needs an independent check"
+msgstr "Réparation à vérifier par une autre personne"
+
+msgid "Request completed"
+msgstr "Demande terminée"
+
+msgid "Returned problem reviewed"
+msgstr "Panne revenue examinée"
+
+msgid "Status changed"
+msgstr "Statut modifié"
+
+msgid "Technician assigned"
+msgstr "Technicien affecté"
+
+msgid "Work started"
+msgstr "Travail commencé"
+
+#. message
+msgid "Request {0}"
+msgstr "Demande {0}"
+
+#. message
+msgid "SLA overdue: {0}"
+msgstr "En retard : {0}"
+
+#. message
+msgid "Request \"{0}\" ({1}) passed its SLA due time {2}."
+msgstr "La demande « {0} » ({1}) a dépassé son échéance du {2}."
+
+#. message
+msgid "{0} reported: {1} ({2}, {3})"
+msgstr "{0} a signalé : {1} ({2}, {3})"
+
+#. message
+msgid "{0} on {1} ({2})"
+msgstr "{0}, {1} ({2})"
+
+#. message
+msgid "Your request \"{0}\" is assigned to {1}."
+msgstr "Votre demande « {0} » est affectée à {1}."
+
+#. message
+msgid "Your request \"{0}\" was cancelled by the maintenance team."
+msgstr "Votre demande « {0} » a été annulée par l’équipe de maintenance."
+
+#. message
+msgid "Your request \"{0}\" is now {1}."
+msgstr "Votre demande « {0} » est maintenant {1}."
+
+#. message
+msgid "Your request \"{0}\" is now {1}. Reason: {2}"
+msgstr "Votre demande « {0} » est maintenant {1}. Motif : {2}"
+
+#. message
+msgid "Work on \"{0}\" was cancelled."
+msgstr "Le travail sur « {0} » a été annulé."
+
+#. message
+msgid "Work on \"{0}\" was reassigned."
+msgstr "Le travail sur « {0} » a été réaffecté."
+
+#. message
+msgid "Continue work on \"{0}\"."
+msgstr "Continuez le travail sur « {0} »."
+
+#. message
+msgid "Work has started on \"{0}\"."
+msgstr "Le travail a commencé sur « {0} »."
+
+#. message
+msgid "\"{0}\" has a new schedule."
+msgstr "« {0} » a un nouveau planning."
+
+#. message
+msgid "\"{0}\" has a new technician or schedule."
+msgstr "« {0} » a un nouveau technicien ou un nouveau planning."
+
+#. message
+msgid "\"{0}\" has been completed."
+msgstr "« {0} » est terminée."
+
+#. message
+msgid "\"{0}\" is still fixed after its observation period."
+msgstr "« {0} » est toujours réparée après sa période d’observation."
+
+#. message
+msgid "\"{0}\": {1}. {2}"
+msgstr "« {0} » : {1}. {2}"
+
+#. message
+msgid "{0} was changed by {1}"
+msgstr "{0} a été modifiée par {1}"
+
+#. message
+msgid "{0} by {1}"
+msgstr "{0}, par {1}"
+
+#. message
+msgid "{0} - ready for review"
+msgstr "{0} - à vérifier"
+
+#. message
+msgid "{0} explained how \"{1}\" was repaired."
+msgstr "{0} a expliqué comment « {1} » a été réparée."
+
+#. message
+msgid "Tell us whether \"{0}\" is still fixed. Your answer helps future repairs."
+msgstr "Dites-nous si « {0} » est toujours réparée. Votre réponse aide les prochaines réparations."
+
+#. message
+msgid "The technician who repaired \"{0}\" also reported it. Record a check in Validation."
+msgstr "Le technicien qui a réparé « {0} » l’avait aussi signalée. Notez une vérification dans Validation."
+
+#. message
+msgid "Request \"{0}\" was created for {1}."
+msgstr "La demande « {0} » a été créée pour {1}."
+
+#. message
+msgid "Requester cancelled: {0}"
+msgstr "Annulée par le demandeur : {0}"
+
+#. message
+msgid "{0} for \"{1}\""
+msgstr "{0} pour « {1} »"
+
+#. message
+msgid "Initial status {0}"
+msgstr "Statut initial : {0}"
+
+#. message
+msgid "{0} -> {1}"
+msgstr "{0} → {1}"
+
+#. message
+msgid "Changed by {0}. Technician: {1} -> {2}. Schedule: {3} -> {4} ({5} min) -> {6} – {7} ({8} min). Reason: {9}"
+msgstr "Modifié par {0}. Technicien : {1} → {2}. Planning : {3} → {4} ({5} min) → {6} – {7} ({8} min). Motif : {9}"
+
+#. message
+msgid "Created one request for due date {0}. Next due date: {1}."
+msgstr "Une demande créée pour l’échéance du {0}. Prochaine échéance : {1}."
+
+#. message
+msgid "Created one request for due date {0}. Skipped due dates: {1}. Next due date: {2}."
+msgstr "Une demande créée pour l’échéance du {0}. Échéances sautées : {1}. Prochaine échéance : {2}."
+
+#. message
+msgid "Under observation until {0}"
+msgstr "En observation jusqu’au {0}"
+
+#. message
+msgid "Is \"{0}\" still fixed?"
+msgstr "« {0} » est-elle toujours réparée ?"
+
+#. message
+msgid "{0} new request to review"
+msgstr "{0} nouvelle demande à examiner"
+
+#. message
+msgid "{0} new requests to review"
+msgstr "{0} nouvelles demandes à examiner"
+
+#. message
+msgid "{0} approved request to assign"
+msgstr "{0} demande approuvée à affecter"
+
+#. message
+msgid "{0} approved requests to assign"
+msgstr "{0} demandes approuvées à affecter"
+
+#. message
+msgid "{0} intervention to start"
+msgstr "{0} intervention à commencer"
+
+#. message
+msgid "{0} interventions to start"
+msgstr "{0} interventions à commencer"
+
+#. message
+msgid "{0} returned problem to rule on"
+msgstr "{0} panne revenue à trancher"
+
+#. message
+msgid "{0} returned problems to rule on"
+msgstr "{0} pannes revenues à trancher"
+
+#. message
+msgid "{0} unconfirmed repair to check"
+msgstr "{0} réparation non confirmée à vérifier"
+
+#. message
+msgid "{0} unconfirmed repairs to check"
+msgstr "{0} réparations non confirmées à vérifier"
+
+msgid "Automatically generated preventive maintenance request."
+msgstr "Demande de maintenance préventive créée automatiquement."
+
+#. message
+msgid "Plan: {0}"
+msgstr "Plan : {0}"
+
+#. message
+msgid "Due date: {0}"
+msgstr "Échéance : {0}"
+
+#. message
+msgid "Estimated duration: {0} minutes."
+msgstr "Durée estimée : {0} minutes."
+
+#. message
+msgid "Skipped due dates: {0}."
+msgstr "Échéances sautées : {0}."
+
+#. message
+msgid "Reported as a return of request #{0}."
+msgstr "Signalée comme retour de la demande n° {0}."
+
+#. report
+msgid "Preventive: {0} - due {1}"
+msgstr "Préventif : {0} - échéance {1}"
+
+#. report
+msgid "Returned: {0}"
+msgstr "Retour : {0}"
+
+#. report
+msgid "{0} ({1}). Solved: {2}"
+msgstr "{0} ({1}). Résolu : {2}"
+
+#. report
+msgid "{0} ({1}). Partly improved: {2}"
+msgstr "{0} ({1}). Un peu mieux : {2}"
+
+#. report
+msgid "{0} ({1}). Not solved: {2}"
+msgstr "{0} ({1}). Non résolu : {2}"
+
+#. report
+msgid "{0} ({1}). Not sure: {2}"
+msgstr "{0} ({1}). Pas sûr : {2}"
+
+msgid "new"
+msgstr "nouvelle"
+
+msgid "on hold"
+msgstr "en attente"
+
+msgid "approved"
+msgstr "approuvée"
+
+msgid "assigned"
+msgstr "affectée"
+
+msgid "in progress"
+msgstr "en cours"
+
+msgid "completed"
+msgstr "terminée"
+
+msgid "rejected"
+msgstr "refusée"
+
+msgid "cancelled"
+msgstr "annulée"
+
+# ---- Terms of the catalogue delivered with the application ----
+
+msgid "Mechanical"
+msgstr "Mécanique"
+
+msgid "Electrical"
+msgstr "Électricité"
+
+msgid "Electrical & HVAC"
+msgstr "Électricité et climatisation"
+
+msgid "Air compressor"
+msgstr "Compresseur d’air"
+
+msgid "Belt conveyor"
+msgstr "Convoyeur à bande"
+
+msgid "Air conditioning unit"
+msgstr "Climatiseur"
+
+msgid "Generator"
+msgstr "Groupe électrogène"
+
+msgid "Forklift"
+msgstr "Chariot élévateur"
+
+msgid "Printer"
+msgstr "Imprimante"
+
+msgid "Pressure drops during use"
+msgstr "La pression baisse pendant l’utilisation"
+
+msgid "Hissing near the outlet"
+msgstr "Sifflement près de la sortie"
+
+msgid "Air felt by hand at the outlet joint"
+msgstr "Air senti à la main au joint de sortie"
+
+msgid "Motor starts and stops too often"
+msgstr "Le moteur démarre et s’arrête trop souvent"
+
+msgid "Motor does not restart at low pressure"
+msgstr "Le moteur ne redémarre pas à basse pression"
+
+msgid "Pressure builds up slowly"
+msgstr "La pression monte lentement"
+
+msgid "Intake filter indicator is red"
+msgstr "Le témoin du filtre d’admission est rouge"
+
+msgid "Oil mist in the delivered air"
+msgstr "Brouillard d’huile dans l’air fourni"
+
+msgid "Grinding noise"
+msgstr "Bruit de grincement"
+
+msgid "Motor housing is hot"
+msgstr "Le carter du moteur est chaud"
+
+msgid "Belt slips under load"
+msgstr "La courroie patine en charge"
+
+msgid "Belt drifts to one side"
+msgstr "La bande se décale d’un côté"
+
+msgid "Air is not cold"
+msgstr "L’air n’est pas froid"
+
+msgid "Ice on the refrigerant pipe"
+msgstr "Givre sur le tuyau de réfrigérant"
+
+msgid "Pressure loss"
+msgstr "Perte de pression"
+
+msgid "Air leak"
+msgstr "Fuite d’air"
+
+msgid "Frequent cycling"
+msgstr "Cycles trop fréquents"
+
+msgid "Restart failure"
+msgstr "Échec de redémarrage"
+
+msgid "Slow build-up"
+msgstr "Montée lente"
+
+msgid "Blocked intake"
+msgstr "Admission bouchée"
+
+msgid "Oil passing"
+msgstr "Passage d’huile"
+
+msgid "Mechanical noise"
+msgstr "Bruit mécanique"
+
+msgid "Overheating"
+msgstr "Surchauffe"
+
+msgid "Belt slip"
+msgstr "Patinage de la courroie"
+
+msgid "Belt drift"
+msgstr "Décalage de la bande"
+
+msgid "Weak cooling"
+msgstr "Refroidissement faible"
+
+msgid "Icing"
+msgstr "Givre"
+
+msgid "Worn outlet gasket"
+msgstr "Joint de sortie usé"
+
+msgid "Faulty pressure switch"
+msgstr "Pressostat défectueux"
+
+msgid "Clogged intake filter"
+msgstr "Filtre d’admission bouché"
+
+msgid "Worn piston rings"
+msgstr "Segments de piston usés"
+
+msgid "Worn motor bearing"
+msgstr "Roulement du moteur usé"
+
+msgid "Belt tension too low"
+msgstr "Tension de courroie trop faible"
+
+msgid "Misaligned roller"
+msgstr "Rouleau mal aligné"
+
+msgid "Low refrigerant"
+msgstr "Manque de réfrigérant"
+
+msgid "Dirty condenser coil"
+msgstr "Condenseur encrassé"
+
+msgid "The seal between the cylinder head and the outlet no longer holds the pressure"
+msgstr "Le joint entre la culasse et la sortie ne tient plus la pression"
+
+msgid "The switch reads or transmits the wrong pressure"
+msgstr "Le pressostat lit ou transmet une mauvaise pression"
+
+msgid "Dust restricts the incoming air"
+msgstr "La poussière freine l’air qui entre"
+
+msgid "Air and oil pass around the piston"
+msgstr "L’air et l’huile passent autour du piston"
+
+msgid "Usually the consequence of a leak"
+msgstr "C’est en général la conséquence d’une fuite"
+
+msgid "Replace the outlet gasket"
+msgstr "Remplacer le joint de sortie"
+
+msgid "Tighten the outlet flange"
+msgstr "Resserrer la bride de sortie"
+
+msgid "Replace the pressure switch"
+msgstr "Remplacer le pressostat"
+
+msgid "Replace the intake filter"
+msgstr "Remplacer le filtre d’admission"
+
+msgid "Replace the piston rings"
+msgstr "Remplacer les segments de piston"
+
+msgid "Replace the motor bearing"
+msgstr "Remplacer le roulement du moteur"
+
+msgid "Restore the belt tension"
+msgstr "Régler la tension de la courroie"
+
+msgid "Realign the roller"
+msgstr "Réaligner le rouleau"
+
+msgid "Clean the condenser coil"
+msgstr "Nettoyer le condenseur"
+
+msgid "Recharge the refrigerant"
+msgstr "Recharger le réfrigérant"
+
+msgid "Fit a reinforced outlet gasket"
+msgstr "Poser un joint de sortie renforcé"
+
+msgid "Lock out the power and release the pressure."
+msgstr "Consigner l’alimentation et relâcher la pression."
+
+msgid "Lock out the power."
+msgstr "Consigner l’alimentation."
+
+msgid "Remove the outlet flange."
+msgstr "Démonter la bride de sortie."
+
+msgid "Clean both faces."
+msgstr "Nettoyer les deux faces."
+
+msgid "Fit a new gasket and tighten in a cross pattern."
+msgstr "Poser un joint neuf et serrer en croix."
+
+msgid "Hold 7 bar for 30 minutes."
+msgstr "Tenir 7 bar pendant 30 minutes."
+
+msgid "Tighten the flange bolts to the specified torque."
+msgstr "Serrer les boulons de la bride au couple indiqué."
+
+msgid "Replace the switch."
+msgstr "Remplacer le pressostat."
+
+msgid "Set the cut-in and cut-out pressures."
+msgstr "Régler les pressions de démarrage et d’arrêt."
+
+msgid "Check three complete cycles."
+msgstr "Vérifier trois cycles complets."
+
+msgid "Stop the compressor."
+msgstr "Arrêter le compresseur."
+
+msgid "Replace the filter element."
+msgstr "Remplacer la cartouche du filtre."
+
+msgid "Measure the time needed to reach 7 bar."
+msgstr "Mesurer le temps nécessaire pour atteindre 7 bar."
+
+msgid "Remove the cylinder head."
+msgstr "Démonter la culasse."
+
+msgid "Replace the rings and check the cylinder wall."
+msgstr "Remplacer les segments et vérifier la paroi du cylindre."
+
+msgid "Measure the oil carried in the air."
+msgstr "Mesurer l’huile transportée par l’air."
+
+msgid "Extract the old bearing."
+msgstr "Extraire l’ancien roulement."
+
+msgid "Press in the new one and grease it."
+msgstr "Monter le nouveau à la presse et le graisser."
+
+msgid "Check noise and temperature after one hour."
+msgstr "Vérifier le bruit et la température après une heure."
+
+msgid "Adjust the tensioner to the marked value."
+msgstr "Régler le tendeur à la valeur marquée."
+
+msgid "Run at full load for 15 minutes."
+msgstr "Faire tourner à pleine charge pendant 15 minutes."
+
+msgid "Align the roller with the frame."
+msgstr "Aligner le rouleau avec le châssis."
+
+msgid "Check the belt position after 20 turns."
+msgstr "Vérifier la position de la bande après 20 tours."
+
+msgid "Clean the coil with a soft brush and water."
+msgstr "Nettoyer le condenseur avec une brosse douce et de l’eau."
+
+msgid "Measure the outlet temperature."
+msgstr "Mesurer la température de sortie."
+
+msgid "Measure the pressure."
+msgstr "Mesurer la pression."
+
+msgid "Recharge to the nominal value."
+msgstr "Recharger jusqu’à la valeur nominale."
+
+msgid "Fit the reinforced gasket."
+msgstr "Poser le joint renforcé."
+
+msgid "This is the procedure recommended by the manufacturer."
+msgstr "C’est la procédure recommandée par le fabricant."
+
+msgid "Tightening only delays the leak when the gasket is already worn."
+msgstr "Le serrage ne fait que retarder la fuite quand le joint est déjà usé."
+
+msgid "Tested at full load after the repair"
+msgstr "Testée à pleine charge après la réparation"
+
+msgid "Inspected on site"
+msgstr "Contrôlé sur place"
+
+msgid "Measured at nominal value"
+msgstr "Mesuré à la valeur nominale"
+
+msgid "Confirmed by inspection"
+msgstr "Confirmée par inspection"
+
+msgid "The problem did not come back"
+msgstr "La panne n’est pas revenue"
+
+# ---- Examples delivered with the demonstration data ----
+
+#. report
+msgid "{0} (simulated case)."
+msgstr "{0} (cas simulé)."
+
+msgid "Air conditioning not cooling"
+msgstr "La climatisation ne refroidit pas"
+
+msgid "Air leak in the paint shop"
+msgstr "Fuite d’air à l’atelier de peinture"
+
+msgid "air leak in the paint shop"
+msgstr "fuite d’air à l’atelier de peinture"
+
+msgid "Air leak near the filling station"
+msgstr "Fuite d’air près du poste de remplissage"
+
+msgid "Air tools are weak"
+msgstr "Outils pneumatiques trop faibles"
+
+msgid "Belt moves to the left"
+msgstr "La bande part vers la gauche"
+
+msgid "Belt slips with heavy loads"
+msgstr "La courroie patine avec les charges lourdes"
+
+msgid "belt slips with heavy loads"
+msgstr "la courroie patine avec les charges lourdes"
+
+msgid "Belt stops under load"
+msgstr "La bande s’arrête en charge"
+
+msgid "Belt touches the frame"
+msgstr "La bande touche le châssis"
+
+msgid "Broken lamp"
+msgstr "Lampe cassée"
+
+msgid "Compressor cycles all day"
+msgstr "Le compresseur démarre sans cesse"
+
+msgid "Compressor does not restart"
+msgstr "Le compresseur ne redémarre pas"
+
+msgid "Compressor hisses after start"
+msgstr "Le compresseur siffle après le démarrage"
+
+msgid "Compressor is slow"
+msgstr "Le compresseur est lent"
+
+msgid "Compressor leaks air"
+msgstr "Le compresseur perd de l’air"
+
+msgid "compressor leaks air"
+msgstr "le compresseur perd de l’air"
+
+msgid "Compressor loses pressure"
+msgstr "Le compresseur perd de la pression"
+
+msgid "Compressor pressure drop"
+msgstr "Baisse de pression du compresseur"
+
+msgid "Compressor runs without stopping"
+msgstr "Le compresseur tourne sans arrêt"
+
+msgid "Compressor stops too early"
+msgstr "Le compresseur s’arrête trop tôt"
+
+msgid "Conveyor belt noise"
+msgstr "Bruit du convoyeur"
+
+msgid "Conveyor grinds"
+msgstr "Le convoyeur grince"
+
+msgid "Forklift brake check"
+msgstr "Contrôle des freins du chariot"
+
+msgid "Generator oil leak"
+msgstr "Fuite d’huile du groupe électrogène"
+
+msgid "Hissing compressor"
+msgstr "Compresseur qui siffle"
+
+msgid "Hot conveyor motor"
+msgstr "Moteur du convoyeur chaud"
+
+msgid "Meeting rooms are hot"
+msgstr "Il fait chaud dans les salles de réunion"
+
+msgid "No air in the morning"
+msgstr "Pas d’air le matin"
+
+msgid "Noise on the shipping line"
+msgstr "Bruit sur la ligne d’expédition"
+
+msgid "Offices are warm"
+msgstr "Il fait chaud dans les bureaux"
+
+msgid "Oil in the air line"
+msgstr "Huile dans le circuit d’air"
+
+msgid "Oily air on the assembly line"
+msgstr "Air huileux sur la ligne d’assemblage"
+
+msgid "Paint guns lose pressure"
+msgstr "Les pistolets à peinture perdent de la pression"
+
+msgid "Paint guns spray unevenly"
+msgstr "Les pistolets à peinture pulvérisent mal"
+
+msgid "paint guns spray unevenly"
+msgstr "les pistolets à peinture pulvérisent mal"
+
+msgid "Paint shop waits for pressure"
+msgstr "L’atelier de peinture attend la pression"
+
+msgid "Parcels stop on the belt"
+msgstr "Les colis s’arrêtent sur la bande"
+
+msgid "Pressure drop on the assembly line"
+msgstr "Baisse de pression sur la ligne d’assemblage"
+
+msgid "Pressure falls at noon"
+msgstr "La pression baisse à midi"
+
+msgid "Pressure is unstable"
+msgstr "La pression est instable"
+
+msgid "Printer paper jam"
+msgstr "Bourrage papier de l’imprimante"
+
+msgid "Server room fan noise"
+msgstr "Bruit du ventilateur de la salle serveur"
+
+msgid "Shipping belt slips"
+msgstr "La bande d’expédition patine"
+
+msgid "Slow compressor again"
+msgstr "Compresseur encore lent"
+
+msgid "Slow pressure after the weekend"
+msgstr "Pression lente après le week-end"
+
+msgid "Warm air in the corridor"
+msgstr "Air chaud dans le couloir"
+
+msgid "Weak compressor with oil mist"
+msgstr "Compresseur faible avec brouillard d’huile"
+
+msgid "Brake pedal feels soft."
+msgstr "La pédale de frein est molle."
+
+msgid "The pressure drops again since yesterday, with the same whistle."
+msgstr "La pression baisse de nouveau depuis hier, avec le même sifflement."
+
+msgid "Desk lamp flickers."
+msgstr "La lampe de bureau clignote."
+
+msgid "Loud grinding noise from the belt motor since this morning."
+msgstr "Fort bruit de grincement du moteur de la bande depuis ce matin."
+
+msgid "Pressure drops below 6 bar after a few minutes."
+msgstr "La pression passe sous 6 bar après quelques minutes."
+
+msgid "Paper jams every time duplex printing is used."
+msgstr "Le papier se bloque à chaque impression recto verso."
+
+msgid "Oil visible under the generator after the last test."
+msgstr "Huile visible sous le groupe électrogène après le dernier essai."
+
+msgid "Unit runs but the offices stay warm."
+msgstr "L’appareil tourne mais les bureaux restent chauds."
+
+msgid "Fan noise louder than usual."
+msgstr "Ventilateur plus bruyant que d’habitude."
+
+msgid "Record operating hours and test start-up"
+msgstr "Noter les heures de marche et tester le démarrage"
+
+msgid "Check battery and electrical connections"
+msgstr "Vérifier la batterie et les connexions électriques"
+
+msgid "Inspect oil and coolant levels"
+msgstr "Contrôler les niveaux d’huile et de liquide de refroidissement"
+
+msgid "Backup generator monthly inspection"
+msgstr "Contrôle mensuel du groupe électrogène"
+
+msgid "Checked the intake valve, waiting for a replacement gasket."
+msgstr "Soupape d’admission vérifiée, en attente d’un joint de rechange."
+
+msgid "Main packaging conveyor"
+msgstr "Convoyeur principal d’emballage"
+
+msgid "Rooftop air-conditioning unit"
+msgstr "Climatiseur de toiture"
+
+msgid "Floor 2 shared printer"
+msgstr "Imprimante partagée du 2e étage"
+
+msgid "Diesel generator 60kVA"
+msgstr "Groupe électrogène diesel 60 kVA"
+
+msgid "Workshop compressor 10 bar"
+msgstr "Compresseur d’atelier 10 bar"
+
+msgid "Electric forklift 2.5t"
+msgstr "Chariot élévateur électrique 2,5 t"
+
+msgid "Paint shop compressor 10 bar"
+msgstr "Compresseur de l’atelier de peinture 10 bar"
+
+msgid "Assembly line compressor 8 bar"
+msgstr "Compresseur de la ligne d’assemblage 8 bar"
+
+msgid "Shipping conveyor"
+msgstr "Convoyeur d’expédition"
+
+msgid "Replaced brake fluid and bled the circuit; pedal firm after test."
+msgstr "Liquide de frein remplacé et circuit purgé ; pédale ferme après l’essai."

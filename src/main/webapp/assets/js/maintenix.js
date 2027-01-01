@@ -1,4 +1,23 @@
 (function () {
+    // The few texts written by this script. The page says which language it is in.
+    var french = {
+        'Each photo must be 10 MB at most': 'Chaque photo doit peser 10 Mo au maximum',
+        ' photos chosen': ' photos choisies',
+        'Looking at past repairs…': 'Je regarde les réparations passées…',
+        'Open notification center': 'Ouvrir les notifications',
+        'Dismiss notification': 'Fermer la notification',
+        'Done': 'C’est fait',
+        'Please check this': 'À vérifier',
+        'View intervention': 'Voir l’intervention',
+        'Open request': 'Ouvrir la demande',
+        'New notification': 'Nouvelle notification',
+        ' unread notifications': ' notifications non lues',
+        '%': '\u00a0%'
+    };
+    function t(text) {
+        return document.documentElement.lang === 'fr' && french[text] || text;
+    }
+
     document.addEventListener('submit', function (e) {
         var msg = e.target.getAttribute && e.target.getAttribute('data-confirm');
         if (msg && !window.confirm(msg)) {
@@ -70,8 +89,8 @@
         input.addEventListener('change', function () {
             var files = Array.prototype.slice.call(input.files);
             var large = files.some(function (file) { return file.size > 10 * 1024 * 1024; });
-            input.setCustomValidity(large ? 'Each photo must be 10 MB at most' : '');
-            label.textContent = files.length === 0 ? text : files.length === 1 ? files[0].name : files.length + ' photos chosen';
+            input.setCustomValidity(large ? t('Each photo must be 10 MB at most') : '');
+            label.textContent = files.length === 0 ? text : files.length === 1 ? files[0].name : files.length + t(' photos chosen');
             if (preview && files.length === 1) {
                 preview.src = URL.createObjectURL(files[0]);
             }
@@ -83,7 +102,7 @@
 
     document.querySelectorAll('[data-range-output]').forEach(function (range) {
         range.addEventListener('input', function () {
-            document.getElementById(range.getAttribute('data-range-output')).textContent = range.value + '%';
+            document.getElementById(range.getAttribute('data-range-output')).textContent = range.value + t('%');
         });
     });
 
@@ -158,7 +177,7 @@
         }
         panel.setAttribute('aria-busy', 'true');
         addLine('mine', data.get('message'));
-        addLine('theirs waiting', 'Looking at past repairs…');
+        addLine('theirs waiting', t('Looking at past repairs…'));
         fetch(e.target.action, {method: 'POST', body: data, credentials: 'same-origin'}).then(function (response) {
             return response.ok ? response.text() : Promise.reject(new Error(String(response.status)));
         }).then(function (html) {
@@ -230,14 +249,14 @@
             var action = document.createElement('a');
             action.className = 'toast-action';
             action.href = linkUrl;
-            action.textContent = linkText || 'Open notification center';
+            action.textContent = linkText || t('Open notification center');
             copy.appendChild(action);
         }
 
         var close = document.createElement('button');
         close.className = 'toast-close';
         close.type = 'button';
-        close.setAttribute('aria-label', 'Dismiss notification');
+        close.setAttribute('aria-label', t('Dismiss notification'));
         close.textContent = '×';
         close.addEventListener('click', function () {
             dismissToast(toast);
@@ -260,7 +279,7 @@
 
     document.querySelectorAll('.alert[data-toast-kind]').forEach(function (alert) {
         var kind = alert.getAttribute('data-toast-kind');
-        showToast(kind, kind === 'success' ? 'Done' : 'Please check this', alert.textContent.trim(), null,
+        showToast(kind, t(kind === 'success' ? 'Done' : 'Please check this'), alert.textContent.trim(), null,
             kind === 'error' ? 9000 : 6500, null);
         alert.parentNode.removeChild(alert);
     });
@@ -318,9 +337,9 @@
                         ? stack.getAttribute('data-context-path') + targetPath
                         : stack.getAttribute('data-notifications-url');
                     var linkText = validTarget
-                        ? (targetPath.indexOf('/interventions/') === 0 ? 'View intervention' : 'Open request')
-                        : 'Open notification center';
-                    showToast('notification', item.title || 'New notification', item.message || '',
+                        ? (targetPath.indexOf('/interventions/') === 0 ? t('View intervention') : t('Open request'))
+                        : t('Open notification center');
+                    showToast('notification', item.title || t('New notification'), item.message || '',
                         targetUrl, 9000, linkText);
                     cursor = id;
                 }
@@ -331,7 +350,7 @@
                 if (badge) {
                     badge.textContent = String(unreadCount);
                     badge.hidden = unreadCount === 0;
-                    badge.setAttribute('aria-label', unreadCount + ' unread notifications');
+                    badge.setAttribute('aria-label', unreadCount + t(' unread notifications'));
                 }
             }
             try {

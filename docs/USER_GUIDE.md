@@ -1,5 +1,7 @@
 # User guide
 
+Choose **EN** or **FR** at the top of any page. The same switch is on the sign-in page.
+
 * **Employee** — *My requests → New request*: choose equipment, priority, describe the problem. Follow the status on the request page; notifications appear in the sidebar badge. You can cancel while it is NEW/PENDING.
 * **Manager** — *Requests*: open a NEW request → **Approve / Put on hold / Reject** (you may change the priority). For APPROVED requests choose a technician (workload shown) and a date → **Assign & schedule**. Follow *Interventions*, *Technicians*, *Reports*.
 * **Technician** — *Interventions*: open yours → **Start work** → talk with the **Repair assistant** (describe what you see, answer Yes/No, ask "What should I do?" or "Why?") and tick the steps → add photos before, during and after → explain in **How did you repair it?** → **Finish the repair**. A repair cannot be finished without this explanation.

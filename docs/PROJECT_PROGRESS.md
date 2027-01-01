@@ -10,6 +10,15 @@
 | Phase 4 — high-level reports | Complete |
 | Phase 5 — knowledge management with uncertainty | Complete |
 | Phase 6 — work page, repair assistant, photos, report design | Complete |
+| Phase 7 — English and French interface, defence slides | Complete |
+
+## Phase 7 — English and French interface
+
+* Every page, message, notification, assistant answer and report exists in both languages, with a switch on every page.
+* 32 pages were opened with 5 accounts in both languages: no server error and no text of the other language. At phone
+  width (375 px) no French page is wider than the screen.
+* Verified with **88 unit tests and 55 PostgreSQL integration tests**.
+* The French slides of the defence are in `academic/`, with their generator.
 
 ## Phase 6 — work page, repair assistant, photos, report design
 

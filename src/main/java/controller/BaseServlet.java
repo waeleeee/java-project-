@@ -21,6 +21,7 @@ import service.ApplicationSettingsService;
 import service.NotificationService;
 import util.AccessDeniedException;
 import util.ConflictException;
+import util.Lang;
 import util.NotFoundException;
 import util.Page;
 
@@ -90,7 +91,7 @@ public abstract class BaseServlet extends HttpServlet {
             for (String type : new String[] {"error", "success"}) {
                 Object msg = s.getAttribute("flash_" + type);
                 if (msg != null) {
-                    req.setAttribute("flash_" + type, msg);
+                    req.setAttribute("flash_" + type, Lang.current().message(msg.toString()));
                     s.removeAttribute("flash_" + type);
                 }
             }
@@ -103,7 +104,7 @@ public abstract class BaseServlet extends HttpServlet {
             }
             restoreFormValues(req, s);
         }
-        req.setAttribute("pageTitle", title);
+        req.setAttribute("pageTitle", Lang.current().message(title));
         req.setAttribute("active", active);
         req.getRequestDispatcher("/WEB-INF/views/" + view + ".jsp").forward(req, resp);
     }
@@ -150,7 +151,7 @@ public abstract class BaseServlet extends HttpServlet {
     }
 
     /** Same-site return URL taken from the Referer header (path only), else the dashboard. */
-    private String backUrl(HttpServletRequest req) {
+    protected String backUrl(HttpServletRequest req) {
         String ref = req.getHeader("Referer");
         if (ref != null) {
             try {

@@ -18,8 +18,10 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import knowledge.Reliability;
 import repository.CatalogueRepository;
 import repository.ExpertRepository;
@@ -28,6 +30,7 @@ import repository.SolutionRepository;
 import repository.UserRepository;
 import util.AccessDeniedException;
 import util.Db;
+import util.Lang;
 import util.NotFoundException;
 
 /** The library of reusable solutions, their versions, expert opinions and calculated reliability. */
@@ -126,7 +129,16 @@ public class SolutionService {
 
     public List<Rated> search(String q, Long equipmentTypeId, SolutionStatus status, RoleName role) {
         KnowledgeAccess.requireMember(role);
-        return Db.read(() -> rate(solutions.search(q, equipmentTypeId, status)));
+        return Db.read(() -> {
+            List<Solution> found = solutions.search(q, equipmentTypeId, status);
+            if (q == null || q.isBlank() || Lang.current() == Lang.ENGLISH) {
+                return rate(found);
+            }
+            String words = q.strip().toLowerCase(Locale.ROOT);
+            return rate(solutions.search(null, equipmentTypeId, status).stream().filter(s -> found.contains(s)
+                    || Stream.of(s.getTitle(), s.getSteps(), s.getCause().getName())
+                            .anyMatch(text -> Lang.t(text).toLowerCase(Locale.ROOT).contains(words))).toList());
+        });
     }
 
     public Detail detail(Long id, Long userId, RoleName role) {
