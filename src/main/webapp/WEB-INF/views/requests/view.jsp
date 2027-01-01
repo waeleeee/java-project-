@@ -7,6 +7,7 @@
         <dt>Equipment</dt><dd><c:if test="${roleName != 'EMPLOYEE'}"><a href="${ctx}/equipment/view?id=${r.equipment.id}"><c:out value="${r.equipment.name}"/></a></c:if>
             <c:if test="${roleName == 'EMPLOYEE'}"><c:out value="${r.equipment.name}"/></c:if></dd>
         <dt>Requester</dt><dd><c:out value="${r.requester.fullName}"/></dd>
+        <c:if test="${not empty r.reviewReason}"><dt>Review reason</dt><dd class="pre"><c:out value="${r.reviewReason}"/></dd></c:if>
         <dt>Priority</dt><dd><span class="badge pr-${r.priority}">${r.priority}</span></dd>
         <dt>Created</dt><dd>${r.createdAtText}</dd>
         <c:if test="${r.preventive}">
@@ -33,6 +34,8 @@
         <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${r.id}">
         <div class="form-group"><label>Priority</label>
             <select name="priority"><c:forEach items="${priorities}" var="p"><option value="${p}" ${(not empty formValues ? formValues.priority : r.priority) == p ? 'selected' : ''}>${p}</option></c:forEach></select></div>
+        <div class="form-group"><label for="reason">Reason <span class="muted">(required to reject or put on hold; sent to the requester)</span></label>
+            <textarea id="reason" name="reason" rows="2" maxlength="500"><c:out value="${formValues.reason}"/></textarea></div>
         <div class="form-actions">
             <button class="btn btn-outline" name="decision" value="hold" type="submit">Put on hold</button>
             <button class="btn btn-danger" name="decision" value="reject" type="submit" onclick="return confirm('Reject this request?')">Reject</button>
@@ -70,7 +73,7 @@
     <c:forEach items="${interventions}" var="i">
         <li><span class="badge st-${i.status}">${i.status}</span> <c:out value="${i.technician.fullName}"/> · ${i.progressPercent}%
             <c:if test="${not empty i.scheduledDate}"><br><small class="muted">Scheduled ${i.scheduledDateText}</small></c:if>
-            <c:if test="${roleName != 'EMPLOYEE'}"><br><a href="${ctx}/interventions/view?id=${i.id}">Open intervention</a></c:if></li>
+            <c:if test="${roleName == 'ADMIN' || roleName == 'MANAGER' || i.technician.id == currentUserId}"><br><a href="${ctx}/interventions/view?id=${i.id}">Open intervention</a></c:if></li>
     </c:forEach>
     </ul>
 </div>

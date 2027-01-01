@@ -14,7 +14,7 @@ public class MaintenanceRequestRepository extends AbstractRepository<Maintenance
         super(MaintenanceRequest.class);
     }
 
-    /** Any filter may be null. requesterId / technicianId restrict visibility. */
+    /** Any filter may be null. requesterId / technicianId restrict visibility; technicians also see what they reported. */
     public List<MaintenanceRequest> search(Long requesterId, Long technicianId, RequestStatus status,
                                            Priority priority, String q) {
         StringBuilder jpql = new StringBuilder("SELECT r FROM MaintenanceRequest r WHERE 1=1");
@@ -22,7 +22,7 @@ public class MaintenanceRequestRepository extends AbstractRepository<Maintenance
             jpql.append(" AND r.requester.id = :rid");
         }
         if (technicianId != null) {
-            jpql.append(" AND r.assignedTechnicianId = :tid");
+            jpql.append(" AND (r.assignedTechnicianId = :tid OR r.requester.id = :tid)");
         }
         if (status != null) {
             jpql.append(" AND r.status = :st");
@@ -58,7 +58,8 @@ public class MaintenanceRequestRepository extends AbstractRepository<Maintenance
 
     public List<MaintenanceRequest> findApprovedForPlanning(int limit) {
         return em().createQuery("SELECT r FROM MaintenanceRequest r WHERE r.status = :status "
-                        + "ORDER BY r.priority DESC, r.createdAt", MaintenanceRequest.class)
+                        + "ORDER BY CASE r.priority WHEN enums.Priority.CRITICAL THEN 0 WHEN enums.Priority.HIGH THEN 1 "
+                        + "WHEN enums.Priority.MEDIUM THEN 2 ELSE 3 END, r.createdAt", MaintenanceRequest.class)
                 .setParameter("status", RequestStatus.APPROVED)
                 .setMaxResults(limit)
                 .getResultList();

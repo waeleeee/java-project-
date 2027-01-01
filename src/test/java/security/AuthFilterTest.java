@@ -36,6 +36,19 @@ class AuthFilterTest {
         assertTrue((Boolean) attributes.get("invalidated"));
     }
 
+    @Test
+    void invalidatesASessionOpenedBeforeThePasswordChanged() {
+        Map<String, Object> attributes = new HashMap<>();
+        HttpSession session = session(attributes);
+        User current = new User("worker", "worker@example.com", "old-hash", "Work", "User", RoleName.EMPLOYEE);
+        SecurityService.startSession(session, current);
+        assertTrue(AuthFilter.refreshAuthenticatedSession(session, current));
+
+        current.setPassword("new-hash");
+        assertFalse(AuthFilter.refreshAuthenticatedSession(session, current));
+        assertTrue((Boolean) attributes.get("invalidated"));
+    }
+
     private static HttpSession session(Map<String, Object> attributes) {
         return (HttpSession) Proxy.newProxyInstance(AuthFilterTest.class.getClassLoader(),
                 new Class<?>[] {HttpSession.class}, (proxy, method, args) -> {

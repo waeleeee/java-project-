@@ -167,7 +167,7 @@ class Phase3PreventivePostgresIT {
         Long planId = insertPlan(LocalDate.now(), 30);
         assertEquals(1, new PreventiveMaintenanceService().createDueRequests(LocalDate.now()));
         Long requestId = requestId(planId);
-        new MaintenanceRequestService().review(requestId, "approve", Priority.MEDIUM, managerId);
+        new MaintenanceRequestService().review(requestId, "approve", Priority.MEDIUM, null, managerId);
         LocalDateTime scheduled = LocalDateTime.now().plusDays(2).withSecond(0).withNano(0);
         InterventionService interventionService = new InterventionService();
         Intervention intervention = interventionService.assign(requestId, technicianId, scheduled, 90, managerId);

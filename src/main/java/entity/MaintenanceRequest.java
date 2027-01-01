@@ -53,6 +53,9 @@ public class MaintenanceRequest extends BaseEntity {
     @Column(name = "sla_alerted_at")
     private LocalDateTime slaAlertedAt;
 
+    @Column(name = "review_reason", length = 500)
+    private String reviewReason;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "preventive_plan_id")
     private PreventiveMaintenancePlan preventivePlan;
@@ -91,6 +94,9 @@ public class MaintenanceRequest extends BaseEntity {
 
     public Priority getPriority() { return priority; }
     public void setPriority(Priority priority) { this.priority = priority; }
+
+    public String getReviewReason() { return reviewReason; }
+    public void setReviewReason(String reviewReason) { this.reviewReason = reviewReason; }
 
     public RequestStatus getStatus() { return status; }
     public void setStatus(RequestStatus status) { this.status = status; }

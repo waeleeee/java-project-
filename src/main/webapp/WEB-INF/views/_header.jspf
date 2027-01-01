@@ -55,7 +55,7 @@
             <h1><c:out value="${pageTitle}"/></h1>
             <div class="user">
                 <div class="user-meta">
-                    <span class="user-name"><c:out value="${fullName}"/></span>
+                    <a class="user-name" href="${ctx}/profile" title="My account"><c:out value="${fullName}"/></a>
                     <small class="badge role-${roleName}">${roleName}</small>
                 </div>
                 <form method="post" action="${ctx}/logout">

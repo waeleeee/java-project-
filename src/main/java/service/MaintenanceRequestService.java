@@ -56,7 +56,7 @@ public class MaintenanceRequestService {
         });
     }
 
-    /** Role-scoped list: employees see their own, technicians their assigned, staff everything. */
+    /** Role-scoped list: employees see their own, technicians their assigned and own, staff everything. */
     public List<MaintenanceRequest> list(Long userId, RoleName role, RequestStatus status, Priority priority, String q) {
         Long requester = role == RoleName.EMPLOYEE ? userId : null;
         Long technician = role == RoleName.TECHNICIAN ? userId : null;
@@ -65,7 +65,7 @@ public class MaintenanceRequestService {
 
     private static void checkVisible(MaintenanceRequest r, Long userId, RoleName role) {
         boolean ok = AccessPolicy.isStaff(role)
-                || (role == RoleName.EMPLOYEE && r.getRequester().getId().equals(userId))
+                || r.getRequester().getId().equals(userId)
                 || (role == RoleName.TECHNICIAN && userId.equals(r.getAssignedTechnicianId()));
         if (!ok) {
             throw new AccessDeniedException("You cannot access this request");
@@ -86,7 +86,14 @@ public class MaintenanceRequestService {
     }
 
     /** decision: approve | reject | hold. Managers/admins only (enforced by the controller too). */
-    public MaintenanceRequest review(Long id, String decision, Priority priority, Long reviewerId) {
+    public MaintenanceRequest review(Long id, String decision, Priority priority, String reason, Long reviewerId) {
+        String explanation = reason == null || reason.isBlank() ? null : reason.trim();
+        if (!"approve".equals(decision) && explanation == null) {
+            throw new IllegalArgumentException("Explain the decision so the requester knows what happens next");
+        }
+        if (explanation != null && explanation.length() > 500) {
+            throw new IllegalArgumentException("The reason must be 500 characters or fewer");
+        }
         return Db.tx(() -> {
             MaintenanceRequest r = requests.findById(id);
             if (r == null) {
@@ -108,8 +115,10 @@ public class MaintenanceRequestService {
                 r.setPriority(priority);
             }
             r.setStatus(target);
+            r.setReviewReason(explanation);
             notifications.notifyUser(r.getRequester(), "Request " + target,
-                    "Your request \"" + r.getTitle() + "\" is now " + target + ".",
+                    "Your request \"" + r.getTitle() + "\" is now " + target + "."
+                            + (explanation == null ? "" : " Reason: " + explanation),
                     "/requests/view?id=" + r.getId());
             return r;
         });

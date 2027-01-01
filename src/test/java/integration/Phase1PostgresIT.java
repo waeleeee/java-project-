@@ -235,7 +235,7 @@ class Phase1PostgresIT {
                 Priority.LOW);
         LocalDateTime createdAt = created.getCreatedAt();
         MaintenanceRequest reviewed = new MaintenanceRequestService().review(created.getId(), "approve",
-                Priority.CRITICAL, fixture.managerId());
+                Priority.CRITICAL, null, fixture.managerId());
         assertEquals(createdAt.plusHours(4), reviewed.getSlaDueAt());
 
         ApplicationSettingsService settings = new ApplicationSettingsService();

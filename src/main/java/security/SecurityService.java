@@ -8,6 +8,8 @@ import org.mindrot.jbcrypt.BCrypt;
 
 /** Password hashing (BCrypt) and session helpers. */
 public final class SecurityService {
+    /** Session copy of the password hash; a password change therefore signs out every other session. */
+    static final String CREDENTIAL = "credentialHash";
     private static final int BCRYPT_ROUNDS = 12;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -43,6 +45,7 @@ public final class SecurityService {
         session.setMaxInactiveInterval(30 * 60);
         session.setAttribute(AccessPolicy.USER_ID, user.getId());
         refreshSessionIdentity(session, user);
+        session.setAttribute(CREDENTIAL, user.getPassword());
         session.setAttribute("csrf", newToken());
     }
 

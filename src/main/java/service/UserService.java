@@ -38,6 +38,27 @@ public class UserService {
         return null;
     }
 
+    /** Self-service change: the current password is checked with the same lockout as the sign-in page. */
+    public User changePassword(Long userId, String current, String replacement, String confirmation,
+                               String remoteAddress) {
+        User user = get(userId);
+        validatePassword(replacement);
+        if (!replacement.equals(confirmation)) {
+            throw new IllegalArgumentException("The new password and its confirmation do not match");
+        }
+        if (replacement.equals(current)) {
+            throw new IllegalArgumentException("Choose a password that is different from the current one");
+        }
+        if (authenticate(user.getUsername(), current, remoteAddress) == null) {
+            throw new IllegalArgumentException("The current password is incorrect");
+        }
+        return Db.tx(() -> {
+            User managed = users.findById(userId);
+            managed.setPassword(SecurityService.hashPassword(replacement));
+            return managed;
+        });
+    }
+
     public User findAuthenticationUser(Long id) {
         return Db.read(() -> users.findById(id));
     }

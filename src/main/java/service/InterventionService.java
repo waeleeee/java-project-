@@ -141,7 +141,7 @@ public class InterventionService {
             String target = "/interventions/view?id=" + i.getId();
             if (technicianChanged) {
                 notifications.notifyUser(oldTechnician, "Intervention reassigned",
-                        "Work on \"" + i.getMaintenanceRequest().getTitle() + "\" was reassigned.", target);
+                        "Work on \"" + i.getMaintenanceRequest().getTitle() + "\" was reassigned.");
                 notifications.notifyUser(newTechnician, "Intervention assigned to you",
                         "Continue work on \"" + i.getMaintenanceRequest().getTitle() + "\".", target);
             } else {
@@ -149,7 +149,8 @@ public class InterventionService {
                         "\"" + i.getMaintenanceRequest().getTitle() + "\" has a new schedule.", target);
             }
             notifications.notifyUser(i.getMaintenanceRequest().getRequester(), "Intervention schedule changed",
-                    "\"" + i.getMaintenanceRequest().getTitle() + "\" has a new technician or schedule.", target);
+                    "\"" + i.getMaintenanceRequest().getTitle() + "\" has a new technician or schedule.",
+                    "/requests/view?id=" + i.getMaintenanceRequest().getId());
             notifications.notifyManagers("Intervention schedule changed",
                     i.getMaintenanceRequest().getTitle() + " was changed by " + manager.getFullName(), target);
             return i;
@@ -226,7 +227,9 @@ public class InterventionService {
                     i.setStatus(RequestStatus.IN_PROGRESS);
                     i.setStartDate(LocalDateTime.now());
                     r.setStatus(RequestStatus.IN_PROGRESS);
-                    eq.setStatus(EquipmentStatus.UNDER_MAINTENANCE);
+                    if (eq.getStatus() != EquipmentStatus.OUT_OF_SERVICE) {
+                        eq.setStatus(EquipmentStatus.UNDER_MAINTENANCE);
+                    }
                     history.save(historyFor(i, "Intervention started", r.getTitle(), technicianId));
                     notifications.notifyUser(r.getRequester(), "Work started",
                             "Work has started on \"" + r.getTitle() + "\".", "/requests/view?id=" + r.getId());

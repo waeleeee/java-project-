@@ -94,7 +94,8 @@ public class RequestServlet extends BaseServlet {
             case "/review":
                 require(req, RoleName.ADMIN, RoleName.MANAGER);
                 Long id = idParam(req, "id");
-                requests.review(id, str(req, "decision"), enumOrNull(req, "priority", Priority.class), me);
+                requests.review(id, str(req, "decision"), enumOrNull(req, "priority", Priority.class),
+                        str(req, "reason"), me);
                 flash(req, "success", "Request updated");
                 redirect(req, resp, "/requests/view?id=" + id);
                 break;

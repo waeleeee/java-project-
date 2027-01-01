@@ -69,7 +69,9 @@ public class AuthFilter implements Filter {
     }
 
     static boolean refreshAuthenticatedSession(HttpSession session, User currentUser) {
-        if (currentUser == null || !currentUser.isEnabled()) {
+        Object credential = session.getAttribute(SecurityService.CREDENTIAL);
+        if (currentUser == null || !currentUser.isEnabled()
+                || (credential != null && !credential.equals(currentUser.getPassword()))) {
             session.invalidate();
             return false;
         }

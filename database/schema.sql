@@ -109,6 +109,7 @@ CREATE TABLE maintenance_requests (
     ),
     sla_due_at             TIMESTAMP NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL '72 hours'),
     sla_alerted_at         TIMESTAMP,
+    review_reason          VARCHAR(500),          -- why it was rejected or put on hold
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

@@ -92,7 +92,7 @@
         <form method="post" action="${ctx}/interventions/update">
             <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${i.id}">
             <input type="hidden" name="action" value="start">
-            <p class="muted">Starting the work marks the equipment as UNDER_MAINTENANCE.</p>
+            <p class="muted">Starting the work marks the equipment as UNDER_MAINTENANCE, unless it is already OUT_OF_SERVICE.</p>
             <button class="btn btn-primary" type="submit">Start work</button>
         </form>
     </c:if>
