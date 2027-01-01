@@ -25,6 +25,8 @@
         <dt>Work performed</dt><dd class="pre"><c:out value="${i.workPerformed}" default="—"/></dd>
         <dt>Notes</dt><dd class="pre"><c:out value="${i.notes}" default="—"/></dd>
     </dl>
+    <c:if test="${canDiagnose}"><a class="btn ${canAct ? 'btn-primary' : 'btn-outline'}" href="${ctx}/diagnosis?id=${i.maintenanceRequest.id}">Diagnosis and repairs</a>
+        <c:if test="${canAct && i.status == 'IN_PROGRESS' && repairCount == 0}"><p class="muted">No repair is recorded yet. Record what you tried before completing the work, so the next technician can learn from it.</p></c:if></c:if>
 </section>
 <c:if test="${i.maintenanceRequest.preventive}">
 <section class="card">

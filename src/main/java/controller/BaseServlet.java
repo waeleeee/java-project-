@@ -35,7 +35,8 @@ public abstract class BaseServlet extends HttpServlet {
             "reason", "role", "scheduledDate", "serialNumber", "specialty", "status", "supportEmail",
             "technicianId", "title", "username", "workPerformed", "highSlaHours", "mediumSlaHours",
             "lowSlaHours", "requiredSpecialty", "endDate", "startDate", "active", "checklist", "frequencyDays",
-            "nextDueDate"
+            "nextDueDate", "causeId", "checkPerformed", "details", "equipmentTypeId", "newCause", "newSteps",
+            "newTitle", "occurredOn", "result", "solutionId", "steps"
     };
 
     @Override
@@ -201,6 +202,12 @@ public abstract class BaseServlet extends HttpServlet {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Invalid or missing " + name);
         }
+    }
+
+    /** Like idParam, but a blank value means "nothing selected". */
+    protected Long optionalId(HttpServletRequest req, String name) {
+        String value = req.getParameter(name);
+        return value == null || value.isBlank() ? null : idParam(req, name);
     }
 
     protected <E extends Enum<E>> E enumOrNull(HttpServletRequest req, String name, Class<E> type) {

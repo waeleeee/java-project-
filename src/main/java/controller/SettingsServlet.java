@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import service.ApplicationSettingsService;
+import service.KnowledgeSettings;
 
 @WebServlet(name = "SettingsServlet", urlPatterns = "/settings/*")
 public class SettingsServlet extends BaseServlet {
@@ -21,6 +22,7 @@ public class SettingsServlet extends BaseServlet {
             return;
         }
         req.setAttribute("settings", settings.current());
+        req.setAttribute("knowledge", settings.knowledge());
         req.setAttribute("priorities", Priority.values());
         render(req, resp, "settings", "Application settings", "settings");
     }
@@ -28,6 +30,13 @@ public class SettingsServlet extends BaseServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         require(req, RoleName.ADMIN);
+        if ("/knowledge".equals(sub(req))) {
+            settings.updateKnowledge(new KnowledgeSettings(intParam(req, "minimumCases", 10),
+                    intParam(req, "expertSupportPercent", 80), intParam(req, "halfLifeMonths", 0)));
+            flash(req, "success", "Knowledge model settings saved");
+            redirect(req, resp, "/settings");
+            return;
+        }
         if (!"/save".equals(sub(req))) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;

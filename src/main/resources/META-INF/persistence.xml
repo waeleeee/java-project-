@@ -17,6 +17,18 @@
         <class>entity.PreventiveMaintenancePlan</class>
         <class>entity.PreventivePlanChecklistItem</class>
         <class>entity.MaintenanceRequestChecklistItem</class>
+        <class>entity.EquipmentType</class>
+        <class>entity.ExpertQualification</class>
+        <class>entity.Symptom</class>
+        <class>entity.Cause</class>
+        <class>entity.Solution</class>
+        <class>entity.SymptomObservation</class>
+        <class>entity.CauseHypothesis</class>
+        <class>entity.RepairAttempt</class>
+        <class>entity.OutcomeFeedback</class>
+        <class>entity.Recurrence</class>
+        <class>entity.OutcomeDecision</class>
+        <class>entity.ExpertReview</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <!-- JDBC url/user/password are injected by config.HibernateConfig (no secrets here). -->

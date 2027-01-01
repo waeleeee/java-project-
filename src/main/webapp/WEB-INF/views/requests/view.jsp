@@ -15,11 +15,13 @@
             <dt>Preventive due</dt><dd>${r.preventiveDueDateText}</dd>
             <dt>Estimated duration</dt><dd>${r.preventiveDurationMinutes} minutes</dd>
         </c:if>
+        <c:forEach items="${returnedFrom}" var="rec" end="0"><dt>Reported as return of</dt><dd><a href="${ctx}/requests/view?id=${rec.repairAttempt.intervention.maintenanceRequest.id}">Request #${rec.repairAttempt.intervention.maintenanceRequest.id}</a> · ${rec.assessment.label}</dd></c:forEach>
         <dt>SLA due</dt><dd>${r.slaDueAtText}
             <c:if test="${r.slaOverdue}"><span class="badge sla-overdue">OVERDUE</span></c:if></dd>
         <dt>Last update</dt><dd>${r.updatedAtText}</dd>
         <dt>Description</dt><dd class="pre"><c:out value="${r.description}"/></dd>
     </dl>
+    <c:if test="${canDiagnose}"><a class="btn btn-outline" href="${ctx}/diagnosis?id=${r.id}">Diagnosis and repairs</a></c:if>
     <c:if test="${canCancel}">
         <form method="post" action="${ctx}/requests/cancel" data-confirm="Cancel this request?">
             <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${r.id}">
@@ -27,6 +29,28 @@
     </c:if>
 </section>
 <section>
+<c:if test="${followUp.pendingReturn}"><div class="card"><div class="card-head"><h2>Problem reported as returned</h2></div>
+    <p class="muted">A manager or an expert is checking whether the same fault came back.
+    <c:forEach items="${followUp.recurrences}" var="rec" end="0"><a href="${ctx}/requests/view?id=${rec.newRequest.id}">Open request #${rec.newRequest.id}</a></c:forEach></p></div></c:if>
+<c:if test="${followUp.canConfirm || followUp.canReportReturn}">
+<div class="card">
+    <div class="card-head"><h2>Did the repair last?</h2></div>
+    <c:if test="${followUp.awaiting && !followUp.canConfirm}"><p class="muted">The repair is under observation until ${followUp.observationEndsOn}. After that, the requester can confirm that it lasted.</p></c:if>
+    <c:if test="${followUp.canConfirm}">
+    <form method="post" action="${ctx}/requests/confirm">
+        <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${r.id}">
+        <div class="form-group"><label for="confirmDetails">Comment (optional)</label><input id="confirmDetails" name="details" maxlength="1000"></div>
+        <button class="btn btn-primary" type="submit">Yes, it is still fixed</button>
+    </form></c:if>
+    <c:if test="${followUp.canReportReturn}"><details class="report-return" ${not empty formValues ? 'open' : ''}><summary>The problem came back</summary>
+    <form method="post" action="${ctx}/requests/returned">
+        <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${r.id}">
+        <div class="form-group"><label for="occurredOn">When did it come back? *</label><input id="occurredOn" type="date" name="occurredOn" max="${today}" required value="<c:out value='${not empty formValues.occurredOn ? formValues.occurredOn : today}'/>"></div>
+        <div class="form-group"><label for="returnDetails">What happened? *</label><textarea id="returnDetails" name="details" rows="3" required minlength="10" maxlength="1500"><c:out value="${formValues.details}"/></textarea></div>
+        <button class="btn btn-outline" type="submit">Report and open a new request</button>
+    </form></details></c:if>
+</div>
+</c:if>
 <c:if test="${canReview}">
 <div class="card">
     <div class="card-head"><h2>Review request</h2></div>

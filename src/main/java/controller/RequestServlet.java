@@ -9,11 +9,16 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 import security.AccessPolicy;
 import service.ApplicationSettingsService;
+import service.CatalogueService;
+import service.DiagnosisService;
 import service.EquipmentService;
 import service.InterventionService;
 import service.MaintenanceRequestService;
+import service.OutcomeService;
 import service.PlanningService;
 import service.ReportService;
 import util.Dates;
@@ -26,6 +31,18 @@ public class RequestServlet extends BaseServlet {
     private final InterventionService interventions = new InterventionService();
     private final ReportService reports = new ReportService();
     private final ApplicationSettingsService applicationSettings = new ApplicationSettingsService();
+    private final CatalogueService catalogue = new CatalogueService();
+    private final DiagnosisService diagnosis = new DiagnosisService();
+    private final OutcomeService outcomes = new OutcomeService();
+
+    private static List<Long> symptomIds(HttpServletRequest req) {
+        String[] selected = req.getParameterValues("symptomId");
+        try {
+            return selected == null ? List.of() : Arrays.stream(selected).map(Long::valueOf).toList();
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Select symptoms from the list");
+        }
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -46,6 +63,7 @@ public class RequestServlet extends BaseServlet {
                 req.setAttribute("equipmentList", equipment.search(null, null));
                 req.setAttribute("selectedEquipment", req.getParameter("equipmentId"));
                 req.setAttribute("selectedPriority", applicationSettings.defaultPriority());
+                req.setAttribute("symptoms", catalogue.symptoms());
                 render(req, resp, "requests/form", "New request", "requests");
                 break;
             case "/view":
@@ -67,6 +85,12 @@ public class RequestServlet extends BaseServlet {
                     req.setAttribute("scheduledDateDefault",
                             Dates.formatLocalInput(java.time.LocalDateTime.now().plusHours(1)));
                 }
+                req.setAttribute("canDiagnose", diagnosis.canView(r, userId(req), role));
+                if (r.getStatus() == RequestStatus.COMPLETED) {
+                    req.setAttribute("followUp", outcomes.followUp(r, userId(req), role));
+                    req.setAttribute("today", java.time.LocalDate.now());
+                }
+                req.setAttribute("returnedFrom", outcomes.reportedAs(r.getId()));
                 req.setAttribute("suggestedTechnicianId", str(req, "technicianId"));
                 req.setAttribute("suggestedScheduledDate", str(req, "scheduledDate"));
                 req.setAttribute("suggestedDuration", str(req, "durationMinutes"));
@@ -87,7 +111,7 @@ public class RequestServlet extends BaseServlet {
                     priority = applicationSettings.defaultPriority();
                 }
                 MaintenanceRequest created = requests.create(me, idParam(req, "equipmentId"), str(req, "title"),
-                        str(req, "description"), priority);
+                        str(req, "description"), priority, symptomIds(req));
                 flash(req, "success", "Request submitted");
                 redirect(req, resp, "/requests/view?id=" + created.getId());
                 break;
@@ -106,6 +130,18 @@ public class RequestServlet extends BaseServlet {
                         intParam(req, "durationMinutes", PlanningService.DEFAULT_DURATION_MINUTES), me);
                 flash(req, "success", "Technician assigned and intervention scheduled");
                 redirect(req, resp, "/requests/view?id=" + rid);
+                break;
+            case "/confirm":
+                Long confirmed = idParam(req, "id");
+                outcomes.confirmFixed(confirmed, str(req, "details"), me);
+                flash(req, "success", "Thank you. Your confirmation was added to the evidence for this repair.");
+                redirect(req, resp, "/requests/view?id=" + confirmed);
+                break;
+            case "/returned":
+                MaintenanceRequest returned = outcomes.reportReturn(idParam(req, "id"), dateParam(req, "occurredOn"),
+                        str(req, "details"), me, role(req));
+                flash(req, "success", "New request #" + returned.getId() + " was created and linked to the earlier repair");
+                redirect(req, resp, "/requests/view?id=" + returned.getId());
                 break;
             case "/cancel":
                 Long cid = idParam(req, "id");

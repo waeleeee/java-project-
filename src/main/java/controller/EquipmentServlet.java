@@ -7,6 +7,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import service.CatalogueService;
 import service.EquipmentService;
 import service.MaintenanceRequestService;
 
@@ -14,6 +15,7 @@ import service.MaintenanceRequestService;
 @WebServlet(name = "EquipmentServlet", urlPatterns = "/equipment/*")
 public class EquipmentServlet extends BaseServlet {
     private final EquipmentService equipment = new EquipmentService();
+    private final CatalogueService catalogue = new CatalogueService();
     private final MaintenanceRequestService requests = new MaintenanceRequestService();
 
     @Override
@@ -39,11 +41,13 @@ public class EquipmentServlet extends BaseServlet {
                 break;
             case "/create":
                 require(req, RoleName.ADMIN);
+                req.setAttribute("equipmentTypes", catalogue.types());
                 render(req, resp, "equipment/form", "New equipment", "equipment");
                 break;
             case "/edit":
                 require(req, RoleName.ADMIN);
                 req.setAttribute("e", equipment.get(idParam(req, "id")));
+                req.setAttribute("equipmentTypes", catalogue.types());
                 render(req, resp, "equipment/form", "Edit equipment", "equipment");
                 break;
             default:
@@ -58,14 +62,15 @@ public class EquipmentServlet extends BaseServlet {
             case "/create":
                 equipment.create(str(req, "name"), str(req, "description"), str(req, "serialNumber"),
                         enumOrNull(req, "status", EquipmentStatus.class), str(req, "location"),
-                        str(req, "requiredSpecialty"), dateParam(req, "purchaseDate"), userId(req));
+                        str(req, "requiredSpecialty"), optionalId(req, "equipmentTypeId"),
+                        dateParam(req, "purchaseDate"), userId(req));
                 flash(req, "success", "Equipment added");
                 redirect(req, resp, "/equipment");
                 break;
             case "/edit":
                 equipment.update(idParam(req, "id"), str(req, "name"), str(req, "description"), str(req, "serialNumber"),
                         enumOrNull(req, "status", EquipmentStatus.class), str(req, "location"),
-                        str(req, "requiredSpecialty"),
+                        str(req, "requiredSpecialty"), optionalId(req, "equipmentTypeId"),
                         dateParam(req, "purchaseDate"), userId(req));
                 flash(req, "success", "Equipment updated");
                 redirect(req, resp, "/equipment");

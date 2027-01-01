@@ -1,10 +1,12 @@
 package service;
 
 import entity.Equipment;
+import entity.EquipmentType;
 import entity.MaintenanceHistory;
 import enums.EquipmentStatus;
 import java.time.LocalDate;
 import java.util.List;
+import repository.CatalogueRepository;
 import repository.EquipmentRepository;
 import repository.MaintenanceHistoryRepository;
 import repository.UserRepository;
@@ -15,6 +17,7 @@ public class EquipmentService {
     private final EquipmentRepository equipment = new EquipmentRepository();
     private final MaintenanceHistoryRepository history = new MaintenanceHistoryRepository();
     private final UserRepository users = new UserRepository();
+    private final CatalogueRepository<EquipmentType> types = new CatalogueRepository<>(EquipmentType.class);
 
     public List<Equipment> search(String q, EquipmentStatus status) {
         return Db.read(() -> equipment.search(q, status));
@@ -45,7 +48,7 @@ public class EquipmentService {
     }
 
     public Equipment create(String name, String description, String serial, EquipmentStatus status, String location,
-                            String requiredSpecialty, LocalDate purchaseDate, Long actingUserId) {
+                            String requiredSpecialty, Long typeId, LocalDate purchaseDate, Long actingUserId) {
         validate(name, location, requiredSpecialty);
         return Db.tx(() -> {
             String s = (serial == null || serial.isBlank()) ? null : serial.trim();
@@ -56,6 +59,7 @@ public class EquipmentService {
                     location);
             e.setRequiredSpecialty(blankToNull(requiredSpecialty));
             e.setPurchaseDate(purchaseDate);
+            e.setEquipmentType(types.findById(typeId));
             equipment.save(e);
             history.save(new MaintenanceHistory(e, "Equipment registered", "Initial status " + e.getStatus(), actingUserId));
             return e;
@@ -63,7 +67,8 @@ public class EquipmentService {
     }
 
     public Equipment update(Long id, String name, String description, String serial, EquipmentStatus status,
-                            String location, String requiredSpecialty, LocalDate purchaseDate, Long actingUserId) {
+                            String location, String requiredSpecialty, Long typeId, LocalDate purchaseDate,
+                            Long actingUserId) {
         validate(name, location, requiredSpecialty);
         return Db.tx(() -> {
             Equipment e = equipment.findById(id);
@@ -81,6 +86,7 @@ public class EquipmentService {
             e.setLocation(location);
             e.setRequiredSpecialty(blankToNull(requiredSpecialty));
             e.setPurchaseDate(purchaseDate);
+            e.setEquipmentType(types.findById(typeId));
             if (status != null && status != old) {
                 e.setStatus(status);
                 history.save(new MaintenanceHistory(e, "Status changed", old + " -> " + status, actingUserId));

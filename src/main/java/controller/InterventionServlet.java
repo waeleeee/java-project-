@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import repository.MaintenanceHistoryRepository;
 import repository.UserRepository;
+import service.DiagnosisService;
 import service.InterventionService;
 import service.PreventiveMaintenanceService;
 import service.PlanningService;
@@ -19,6 +20,7 @@ import service.PlanningService;
 @WebServlet(name = "InterventionServlet", urlPatterns = "/interventions/*")
 public class InterventionServlet extends BaseServlet {
     private final InterventionService interventions = new InterventionService();
+    private final DiagnosisService diagnosis = new DiagnosisService();
     private final PreventiveMaintenanceService preventive = new PreventiveMaintenanceService();
     private final MaintenanceHistoryRepository history = new MaintenanceHistoryRepository();
 
@@ -40,6 +42,8 @@ public class InterventionServlet extends BaseServlet {
                     req.setAttribute("preventiveChecklist",
                             preventive.checklistForIntervention(i.getId(), userId(req), role(req)));
                 }
+                req.setAttribute("repairCount", diagnosis.repairCount(i.getId()));
+                req.setAttribute("canDiagnose", diagnosis.canView(i.getMaintenanceRequest(), userId(req), role(req)));
                 req.setAttribute("canAct", role(req) == RoleName.TECHNICIAN
                         && (i.getStatus() == RequestStatus.ASSIGNED || i.getStatus() == RequestStatus.IN_PROGRESS));
                 boolean canManageSchedule = (role(req) == RoleName.ADMIN || role(req) == RoleName.MANAGER)

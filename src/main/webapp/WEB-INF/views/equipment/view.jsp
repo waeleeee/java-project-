@@ -7,6 +7,7 @@
         <dt>Serial number</dt><dd><c:out value="${e.serialNumber}" default="—"/></dd>
         <dt>Location</dt><dd><c:out value="${e.location}" default="—"/></dd>
         <dt>Required specialty</dt><dd><c:out value="${e.requiredSpecialty}" default="—"/></dd>
+        <dt>Type</dt><dd><c:out value="${e.equipmentType.name}" default="—"/></dd>
         <dt>Purchase date</dt><dd>${empty e.purchaseDate ? '—' : e.purchaseDate}</dd>
         <dt>Description</dt><dd><c:out value="${e.description}" default="—"/></dd>
     </dl>

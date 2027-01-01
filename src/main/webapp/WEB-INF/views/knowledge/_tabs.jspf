@@ -1,0 +1,8 @@
+<nav class="tabs" aria-label="Knowledge base">
+    <a href="${ctx}/knowledge" class="${tab == 'library' ? 'active' : ''}">Solutions</a>
+    <a href="${ctx}/knowledge/validation" class="${tab == 'validation' ? 'active' : ''}">Validation</a>
+    <c:if test="${roleName != 'TECHNICIAN'}">
+        <a href="${ctx}/knowledge/insights" class="${tab == 'insights' ? 'active' : ''}">Insights</a>
+        <a href="${ctx}/catalogue" class="${tab == 'lists' ? 'active' : ''}">Lists</a>
+    </c:if>
+</nav>

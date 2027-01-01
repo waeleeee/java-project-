@@ -110,15 +110,4 @@ public class PlanningServlet extends BaseServlet {
         redirect(req, resp, "/planning/availability");
     }
 
-    private Long optionalId(HttpServletRequest req, String name) {
-        String value = str(req, name);
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        try {
-            return Long.valueOf(value);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid " + name);
-        }
-    }
 }

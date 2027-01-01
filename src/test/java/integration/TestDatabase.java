@@ -82,4 +82,32 @@ final class TestDatabase {
                 + "CURRENT_TIMESTAMP + INTERVAL '2 hours', CASE WHEN ? = 'ASSIGNED' THEN NULL ELSE CURRENT_TIMESTAMP END) "
                 + "RETURNING id", requestId, technicianId, managerId, status, status);
     }
+
+    static Long equipmentType(int observationDays) throws SQLException {
+        return value("INSERT INTO equipment_types(name, observation_days) VALUES (?, ?) RETURNING id",
+                "Type " + UUID.randomUUID(), observationDays);
+    }
+
+    static Long equipment(String status, Long typeId) throws SQLException {
+        Long id = equipment(status);
+        update("UPDATE equipment SET equipment_type_id = ? WHERE id = ?", typeId, id);
+        return id;
+    }
+
+    static Long named(String table, String extraColumn) throws SQLException {
+        String name = table + " " + UUID.randomUUID();
+        return extraColumn == null ? value("INSERT INTO " + table + "(name) VALUES (?) RETURNING id", name)
+                : value("INSERT INTO " + table + "(name, " + extraColumn + ") VALUES (?, ?) RETURNING id", name, name);
+    }
+
+    /** Moves a completed repair into the past. Triggers are off for this connection only: real code cannot do this. */
+    static void age(Long attemptId, int days) throws SQLException {
+        try (Connection connection = open(); java.sql.Statement statement = connection.createStatement()) {
+            statement.execute("SET session_replication_role = replica");
+            statement.execute("UPDATE repair_attempts SET observation_ends_on = observation_ends_on - " + days
+                    + " WHERE id = " + attemptId);
+            statement.execute("UPDATE interventions SET completion_date = completion_date - INTERVAL '" + days
+                    + " days' WHERE id = (SELECT intervention_id FROM repair_attempts WHERE id = " + attemptId + ")");
+        }
+    }
 }

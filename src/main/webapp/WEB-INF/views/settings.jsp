@@ -54,4 +54,20 @@
         </div>
     </form>
 </section>
+<section class="card form-card">
+    <div class="card-head"><h2>Knowledge model</h2></div>
+    <p class="muted">These are design choices, not scientific constants. Changing them recalculates every estimate; recorded results never change.</p>
+    <form method="post" action="${ctx}/settings/knowledge">
+        <input type="hidden" name="_csrf" value="${csrf}">
+        <div class="form-grid">
+            <div class="form-group"><label for="minimumCases">Solved cases needed before causes are ranked</label>
+                <input id="minimumCases" name="minimumCases" type="number" min="1" max="1000" required value="${knowledge.minimumCases}"></div>
+            <div class="form-group"><label for="expertSupportPercent">Starting value with expert support (%; 50 ignores opinions)</label>
+                <input id="expertSupportPercent" name="expertSupportPercent" type="number" min="50" max="95" required value="${knowledge.expertSupportPercent}"></div>
+            <div class="form-group"><label for="halfLifeMonths">Months after which a result counts half (0 = never)</label>
+                <input id="halfLifeMonths" name="halfLifeMonths" type="number" min="0" max="240" required value="${knowledge.halfLifeMonths}"></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Save knowledge settings</button></div>
+    </form>
+</section>
 <%@ include file="/WEB-INF/views/_footer.jspf" %>

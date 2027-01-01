@@ -53,6 +53,12 @@
             <artifactId>poi-ooxml</artifactId>
             <version>5.4.1</version>
         </dependency>
+        <!-- Beta distribution quantiles for credible intervals (already required by poi-ooxml) -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-math3</artifactId>
+            <version>3.6.1</version>
+        </dependency>
         <!-- JSTL for JSP views (Tomcat does not ship it) -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>

@@ -32,6 +32,7 @@ public class InterventionService {
     private final UserRepository users = new UserRepository();
     private final TechnicianUnavailabilityRepository unavailability = new TechnicianUnavailabilityRepository();
     private final NotificationService notifications = new NotificationService();
+    private final OutcomeService outcomes = new OutcomeService();
 
     public List<Intervention> list(Long userId, RoleName role, RequestStatus status) {
         Long tech = role == RoleName.TECHNICIAN ? userId : null;
@@ -266,6 +267,7 @@ public class InterventionService {
                     EquipmentStatus completedStatus = equipmentStatusAfterCompletion(eq.getStatus(),
                             interventions.hasOtherInProgressForEquipment(eq.getId(), i.getId()));
                     eq.setStatus(completedStatus);
+                    outcomes.startObservation(i);
                     history.save(historyFor(i, "Intervention completed", i.getWorkPerformed(), technicianId));
                     notifications.notifyUser(r.getRequester(), "Request completed",
                             "\"" + r.getTitle() + "\" has been completed.", "/requests/view?id=" + r.getId());

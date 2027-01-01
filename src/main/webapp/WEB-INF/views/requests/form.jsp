@@ -13,6 +13,8 @@
             <select name="priority"><c:forEach items="${priorities}" var="p"><option value="${p}" ${(not empty formValues ? formValues.priority : selectedPriority) == p ? 'selected' : ''}>${p}</option></c:forEach></select></div>
         <div class="form-group full"><label>Title *</label><input name="title" required minlength="3" maxlength="200" placeholder="Short summary of the problem" value="<c:out value='${formValues.title}'/>"></div>
         <div class="form-group full"><label>Description *</label><textarea name="description" rows="5" required minlength="10" placeholder="What happened? When did it start? Any error or noise?"><c:out value="${formValues.description}"/></textarea></div>
+        <c:if test="${not empty symptoms}"><div class="form-group full"><details><summary>What did you notice? <span class="muted">(optional, helps the technician)</span></summary>
+            <div class="symptom-picks"><c:forEach items="${symptoms}" var="s"><label class="check"><input type="checkbox" name="symptomId" value="${s.id}"> <c:out value="${s.name}"/></label></c:forEach></div></details></div></c:if>
     </div>
     <div class="form-actions"><a class="btn btn-outline" href="${ctx}/requests">Cancel</a><button class="btn btn-primary" type="submit">Submit request</button></div>
 </form>

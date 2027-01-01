@@ -1,0 +1,14 @@
+<%-- Expects "rated" (SolutionService.Rated). The estimate never appears without its interval and its counts. --%>
+<c:set var="rel" value="${rated.reliability}"/>
+<div class="reliability">
+    <div class="reliability-head">
+        <strong>${rel.fullPercent}%</strong> <span class="muted">full success, likely between ${rel.lowPercent}% and ${rel.highPercent}%</span>
+        <span class="badge ev-${rel.evidenceCode}">${rel.evidenceLabel}</span>
+    </div>
+    <div class="interval" role="img" aria-label="Estimate ${rel.fullPercent}%, 95% interval ${rel.lowPercent}% to ${rel.highPercent}%">
+        <span class="interval-range" style="left:${rel.lowPercent}%;width:${rel.highPercent - rel.lowPercent}%"></span>
+        <span class="interval-mark" style="left:${rel.fullPercent}%"></span>
+    </div>
+    <small class="muted">${rated.full} full · ${rated.partial} partial · ${rated.failed + rated.returned} failed or returned
+        — ${rated.repairs} ${rated.repairs == 1 ? 'repair' : 'repairs'} on ${rated.machines} ${rated.machines == 1 ? 'machine' : 'machines'}</small>
+</div>

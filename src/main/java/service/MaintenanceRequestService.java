@@ -29,6 +29,12 @@ public class MaintenanceRequestService {
     private final ApplicationSettingsService applicationSettings = new ApplicationSettingsService();
 
     public MaintenanceRequest create(Long requesterId, Long equipmentId, String title, String description, Priority priority) {
+        return create(requesterId, equipmentId, title, description, priority, List.of());
+    }
+
+    /** @param symptomIds symptoms the requester noticed; they start the diagnosis */
+    public MaintenanceRequest create(Long requesterId, Long equipmentId, String title, String description,
+                                     Priority priority, List<Long> symptomIds) {
         if (title == null || title.trim().length() < 3 || title.length() > 200) {
             throw new IllegalArgumentException("Title is required (3-200 characters)");
         }
@@ -49,6 +55,7 @@ public class MaintenanceRequestService {
             r.setCreatedAt(LocalDateTime.now().truncatedTo(ChronoUnit.MICROS));
             r.setSlaDueAt(applicationSettings.dueAt(r.getCreatedAt(), p));
             r = requests.save(r);
+            new DiagnosisService().reportSymptoms(r, symptomIds, requester);
             notifications.notifyManagers("New maintenance request",
                     requester.getFullName() + " reported: " + r.getTitle() + " (" + eq.getName() + ", " + p + ")",
                     "/requests/view?id=" + r.getId());

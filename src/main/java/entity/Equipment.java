@@ -4,6 +4,9 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -36,6 +39,10 @@ public class Equipment extends BaseEntity {
 
     @Column(name = "required_specialty", length = 100)
     private String requiredSpecialty;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "equipment_type_id")
+    private EquipmentType equipmentType;
 
     @Column(name = "purchase_date")
     private java.time.LocalDate purchaseDate;
@@ -71,6 +78,9 @@ public class Equipment extends BaseEntity {
 
     public String getRequiredSpecialty() { return requiredSpecialty; }
     public void setRequiredSpecialty(String requiredSpecialty) { this.requiredSpecialty = requiredSpecialty; }
+
+    public EquipmentType getEquipmentType() { return equipmentType; }
+    public void setEquipmentType(EquipmentType equipmentType) { this.equipmentType = equipmentType; }
 
     public java.time.LocalDate getPurchaseDate() { return purchaseDate; }
     public void setPurchaseDate(java.time.LocalDate purchaseDate) { this.purchaseDate = purchaseDate; }

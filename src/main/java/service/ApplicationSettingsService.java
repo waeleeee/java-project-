@@ -49,6 +49,27 @@ public class ApplicationSettingsService {
         });
     }
 
+    /** Tunable choices of the knowledge model, or their defaults. */
+    public KnowledgeSettings knowledge() {
+        return Db.read(() -> new KnowledgeSettings(
+                number("knowledge_minimum_cases", KnowledgeSettings.DEFAULTS.minimumCases()),
+                number("knowledge_expert_support_percent", KnowledgeSettings.DEFAULTS.expertSupportPercent()),
+                number("knowledge_half_life_months", KnowledgeSettings.DEFAULTS.halfLifeMonths())));
+    }
+
+    public void updateKnowledge(KnowledgeSettings model) {
+        Db.tx(() -> {
+            save("knowledge_minimum_cases", Integer.toString(model.minimumCases()));
+            save("knowledge_expert_support_percent", Integer.toString(model.expertSupportPercent()));
+            save("knowledge_half_life_months", Integer.toString(model.halfLifeMonths()));
+        });
+    }
+
+    private int number(String key, int defaultValue) {
+        ApplicationSetting setting = settings.findByKey(key);
+        return setting == null ? defaultValue : Integer.parseInt(setting.getValue());
+    }
+
     public Priority defaultPriority() {
         String value = current().get("defaultPriority");
         try {
