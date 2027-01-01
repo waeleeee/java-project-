@@ -52,14 +52,30 @@
     <c:when test="${!typed}"><p>This machine has no type, so past repairs cannot be compared. Ask an administrator to set it on the equipment page.</p></c:when>
     <c:otherwise>
         <c:if test="${not empty advice.alert}"><p class="assistant-alert"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><c:out value="${advice.alert}"/></p></c:if>
-        <c:if test="${empty advice.options && empty advice.confirmedCause}"><p class="assistant-lead">I have not seen this problem on this type of machine yet. Describe what you see below, or explain the repair at the end: it becomes the first lesson.</p></c:if>
+        <div class="chat">
+            <ol class="chat-lines" data-chat-lines role="log" aria-label="Conversation with the repair assistant" tabindex="0"><c:forEach items="${chat.lines}" var="line" varStatus="ls">
+                <li class="${line.mine ? 'mine' : 'theirs'}"><span class="sr-only">${line.mine ? 'You' : 'Assistant'}:</span><p><c:out value="${line.text}"/></p>
+                    <c:if test="${not empty line.items}"><c:choose><c:when test="${line.numbered}"><ol><c:forEach items="${line.items}" var="x"><li><c:out value="${x}"/></li></c:forEach></ol></c:when>
+                        <c:otherwise><ul><c:forEach items="${line.items}" var="x"><li><c:out value="${x}"/></li></c:forEach></ul></c:otherwise></c:choose></c:if></li>
+                <c:if test="${ls.last}"><c:set var="asked" value="${not empty line.askedSymptomId && advice.view.canObserve}"/></c:if></c:forEach></ol>
+            <form class="chat-quick" method="post" action="${ctx}/interventions/ask" data-chat>
+                <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${i.id}">
+                <c:if test="${asked}"><button class="btn btn-signal btn-sm" name="message" value="Yes" type="submit">Yes</button><button class="btn btn-signal btn-sm" name="message" value="No" type="submit">No</button><button class="btn btn-outline btn-sm" name="message" value="I don't know" type="submit">I don't know</button></c:if>
+                <button class="btn btn-outline btn-sm" name="message" value="What should I do?" type="submit">What should I do?</button><button class="btn btn-outline btn-sm" name="message" value="Why?" type="submit">Why?</button><button class="btn btn-outline btn-sm" name="message" value="Did it happen before?" type="submit">Did it happen before?</button><button class="btn btn-outline btn-sm" name="message" value="It did not work" type="submit">It did not work</button>
+            </form>
+            <form class="chat-write" method="post" action="${ctx}/interventions/ask" data-chat>
+                <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${i.id}">
+                <label class="sr-only" for="message">Write to the assistant</label>
+                <input id="message" name="message" maxlength="300" required autocomplete="off" placeholder="Describe what you see, or ask a question"><button class="btn btn-signal" type="submit">Send</button>
+            </form>
+        </div>
         <c:if test="${empty advice.options && not empty advice.confirmedCause}"><h3 class="assistant-cause"><c:out value="${advice.confirmedCause.name}"/></h3><p>You confirmed this cause. No similar repair is known yet.</p></c:if>
         <c:forEach items="${advice.options}" var="o" varStatus="st">
         <c:if test="${st.first}">
             <p class="assistant-kicker">${o.cause.id == advice.confirmedCause.id ? 'Confirmed cause' : o.confidence == 'Likely' ? 'Most likely' : 'First idea'}</p>
             <h3 class="assistant-cause"><c:out value="${o.cause.name}"/></h3>
             <ul class="assistant-why"><c:forEach items="${o.reasons}" var="x"><li><c:out value="${x}"/></li></c:forEach><c:if test="${not empty o.warning}"><li><strong><c:out value="${o.warning}"/></strong></li></c:if></ul>
-            <c:if test="${!advice.fromSymptoms}"><p class="assistant-note">This comes only from the words used to describe the problem. Answer the checks below to make it reliable.</p></c:if>
+            <c:if test="${!advice.fromSymptoms}"><p class="assistant-note">This comes only from the words used to describe the problem. Answer the checks above to make it reliable.</p></c:if>
             <c:if test="${not empty o.fix}"><c:set var="rated" value="${o.fix}"/>
             <div class="assistant-fix">
                 <div class="assistant-fix-head"><div><small>Repair to try</small><strong><a href="${ctx}/knowledge/solution?id=${o.fix.solution.id}"><c:out value="${o.fix.solution.title}"/></a></strong></div>
@@ -76,19 +92,6 @@
                 <c:if test="${not empty o.warning}"><small><c:out value="${o.warning}"/></small></c:if>
                 <c:if test="${not empty o.fix}"><small>Repair: <a href="${ctx}/knowledge/solution?id=${o.fix.solution.id}"><c:out value="${o.fix.solution.title}"/></a>, ${o.fix.reliability.fullPercent}% full success
                     <c:if test="${working && empty advice.view.attempts}"> · <a href="#finish" data-use-solution="${o.fix.solution.id}">I did this repair</a></c:if></small></c:if></li></c:forEach></ul></details></c:if>
-        <c:if test="${not empty advice.questions}">
-        <div class="assistant-questions"><h3>Check these on the machine</h3>
-            <c:forEach items="${advice.questions}" var="q">
-            <form method="post" action="${ctx}/interventions/symptom">
-                <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${i.id}"><input type="hidden" name="symptomId" value="${q.symptom.id}"><input type="hidden" name="seen" value="<c:out value='${seen}'/>">
-                <span><c:out value="${q.symptom.name}"/><small>${q.why}</small></span>
-                <button class="btn btn-outline btn-sm" name="present" value="true" type="submit" aria-label="Yes, <c:out value='${q.symptom.name}'/>">Yes</button><button class="btn btn-outline btn-sm" name="present" value="false" type="submit" aria-label="No, <c:out value='${q.symptom.name}'/>">No</button>
-            </form></c:forEach></div></c:if>
-        <form class="assistant-ask" method="get" action="${ctx}/interventions/view#assistant">
-            <input type="hidden" name="id" value="${i.id}">
-            <label for="seen">What do you see, hear or smell?</label>
-            <div><input id="seen" name="seen" maxlength="300" placeholder="Air hissing near the outlet, motor keeps starting" value="<c:out value='${seen}'/>"><button class="btn btn-signal" type="submit">Ask</button></div>
-        </form>
         <a class="assistant-link" href="${ctx}/diagnosis?id=${r.id}">Open the full diagnosis</a>
     </c:otherwise></c:choose>
 </section>
@@ -132,7 +135,7 @@
             <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="photoId" value="${p.id}"><button class="link-btn" type="submit">Remove</button></form></c:if></div></li></c:forEach></ul></c:if>
     <c:if test="${canAct}">
     <form class="photo-form" method="post" action="${ctx}/interventions/photos" enctype="multipart/form-data">
-        <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${i.id}"><input type="hidden" name="seen" value="<c:out value='${seen}'/>">
+        <input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="id" value="${i.id}">
         <fieldset class="segments"><legend class="sr-only">When was it taken?</legend>
             <c:forEach items="${photoStages}" var="s"><label><input type="radio" name="stage" value="${s}" ${s == (i.status == 'ASSIGNED' ? 'BEFORE' : 'DURING') ? 'checked' : ''}><span>${s.label}</span></label></c:forEach></fieldset>
         <input name="caption" maxlength="200" aria-label="Caption" placeholder="What does it show? (optional)">

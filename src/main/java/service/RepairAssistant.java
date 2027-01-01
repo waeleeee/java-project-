@@ -136,6 +136,7 @@ public class RepairAssistant {
         private int caseCount;
         private String alert;
         private Cause confirmedCause;
+        private Compared compared = new Compared(List.of(), List.of());
 
         public DiagnosisService.View getView() { return view; }
         public List<Option> getOptions() { return options; }
@@ -146,6 +147,13 @@ public class RepairAssistant {
         public int getCaseCount() { return caseCount; }
         public String getAlert() { return alert; }
         public Cause getConfirmedCause() { return confirmedCause; }
+        /** Symptoms already met on this type of machine, the most frequent first. */
+        public Set<Long> getUsualSymptomIds() {
+            Map<Long, Long> counts = compared.known.stream().flatMap(k -> k.past.observations().entrySet().stream())
+                    .filter(Map.Entry::getValue).collect(Collectors.groupingBy(Map.Entry::getKey, Collectors.counting()));
+            return counts.entrySet().stream().sorted(Map.Entry.<Long, Long>comparingByValue().reversed())
+                    .map(Map.Entry::getKey).collect(Collectors.toCollection(java.util.LinkedHashSet::new));
+        }
     }
 
     /** What is known about one solved case while ranking. */
@@ -153,6 +161,10 @@ public class RepairAssistant {
         double rank() {
             return closeness * (sameMachine ? SAME_MACHINE_BONUS : 1);
         }
+    }
+
+    /** The past cases and the words that describe them, in the same order. */
+    private record Compared(List<Known> known, List<String> texts) {
     }
 
     /** @param seen what the technician typed for the assistant; may be null */
@@ -166,7 +178,8 @@ public class RepairAssistant {
             Map<Long, Symptom> symptomById = symptoms.findAll().stream().collect(Collectors.toMap(Symptom::getId, s -> s));
             Map<Long, Cause> causeById = causes.findAll().stream().collect(Collectors.toMap(Cause::getId, c -> c));
             String problem = request.getTitle() + " " + request.getDescription() + " " + (seen == null ? "" : seen);
-            List<Known> known = compare(advice.view, problem, symptomById, causeById);
+            advice.compared = compare(advice.view, problem, symptomById, causeById);
+            List<Known> known = advice.compared.known;
             advice.caseCount = known.size();
             List<Known> close = known.stream().filter(k -> k.closeness >= MIN_CLOSENESS)
                     .sorted(Comparator.comparingDouble(Known::rank).reversed()
@@ -183,7 +196,20 @@ public class RepairAssistant {
         });
     }
 
-    private List<Known> compare(DiagnosisService.View view, String problem, Map<Long, Symptom> symptomById,
+    /** The past repair described with the words of this message, or null when none is close. */
+    public Memory closest(Advice advice, String message) {
+        double[] found = ProblemText.similarities(message, advice.compared.texts);
+        int best = -1;
+        for (int i = 0; i < found.length; i++) {
+            if (found[i] >= 0.2 && (best < 0 || found[i] > found[best])) {
+                best = i;
+            }
+        }
+        Map<Long, Cause> causeById = causes.findAll().stream().collect(Collectors.toMap(Cause::getId, c -> c));
+        return best < 0 ? null : memories(List.of(advice.compared.known.get(best)), causeById).get(0);
+    }
+
+    private Compared compare(DiagnosisService.View view, String problem, Map<Long, Symptom> symptomById,
                                 Map<Long, Cause> causeById) {
         List<PastCase> solved = cases.solvedCases(view.getType().getId(), view.getRequest().getId());
         Map<Long, String> phenomena = symptomById.values().stream()
@@ -207,7 +233,7 @@ public class RepairAssistant {
                     CaseSimilarity.between(observed, solved.get(i).observations(), phenomena));
             known.add(new Known(solved.get(i), past.get(i), past.get(i).getEquipment().getId().equals(machine), closeness));
         }
-        return known;
+        return new Compared(known, texts);
     }
 
     private List<Memory> memories(List<Known> close, Map<Long, Cause> causeById) {

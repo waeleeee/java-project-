@@ -45,4 +45,14 @@ class ProblemTextTest {
         assertFalse(ProblemText.mentions("The motor is new", "Motor does not restart at low pressure"));
         assertFalse(ProblemText.mentions("anything", ""));
     }
+
+    @Test
+    void oneTypingMistakeIsAcceptedInLongWordsOnly() {
+        assertTrue(ProblemText.alike("filter", "filtr"));
+        assertTrue(ProblemText.alike("presure", "pressure"));
+        assertFalse(ProblemText.alike("belt", "bolt"));
+        assertFalse(ProblemText.alike("motor", "meter"));
+        assertEquals(1, ProblemText.share("le filtre indicateur admission rouge", "Intake filter indicator is red"));
+        assertEquals(0, ProblemText.share("hello", "Intake filter indicator is red"));
+    }
 }

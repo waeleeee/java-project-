@@ -68,6 +68,15 @@ Shown on the intervention. It works on the local database only: it is not a lang
 * A fault found at least twice in 12 months on the machine raises a warning to look for the root cause.
 * Nothing is proposed when no past problem is close enough.
 
+The technician talks with it (`service/AssistantDialogue.java`). The message is recognised with word lists in English, French and
+some Tunisian, accepting one typing mistake in long words:
+
+* A sign named completely ("the intake filter indicator is red", "no hissing near the outlet") is recorded and the ranking is
+  updated. A partly named sign is confirmed with a yes or no first. Managers can talk to it too, but record nothing.
+* Questions about the cause, the steps, the reasons, the history or the next possibility are answered from the same data as the
+  panel. Costs, durations and tools are not in the history, so it says that it does not know.
+* When nothing is recognised, it says so and lists the signs it knows. The conversation is kept in the web session only.
+
 Every finished repair feeds it. `InterventionService.finish` saves the cause, the solution (a new one starts as a draft), the result
 and the end of the work in one transaction. The result stays under observation until someone confirms it, as described above.
 

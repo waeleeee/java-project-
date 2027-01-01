@@ -11,8 +11,8 @@
     <meta name="theme-color" content="#14181b">
     <title><c:out value="${pageTitle}"/> · MAINTENIX</title>
     <link rel="icon" href="${ctx}/assets/img/mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=instrument-2">
-    <script src="${ctx}/assets/js/maintenix.js?v=instrument-2" defer></script>
+    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=instrument-3">
+    <script src="${ctx}/assets/js/maintenix.js?v=instrument-3" defer></script>
 </head>
 <body>
 <%@ include file="/WEB-INF/views/_icons.jspf" %>

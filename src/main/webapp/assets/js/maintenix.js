@@ -98,27 +98,80 @@
         };
         repair.addEventListener('change', update);
         update();
-        document.querySelectorAll('[data-use-solution]').forEach(function (link) {
-            link.addEventListener('click', function () {
+        document.addEventListener('click', function (e) {
+            var link = e.target.closest('[data-use-solution]');
+            if (link) {
                 repair.value = link.getAttribute('data-use-solution');
                 update();
                 document.getElementById('result').focus({preventScroll: true});
-            });
+            }
         });
     }
 
     // Ticked steps stay ticked on this device, even after the page reloads.
-    document.querySelectorAll('[data-steps]').forEach(function (list) {
-        var key = 'maintenix-steps-' + list.getAttribute('data-steps');
-        var boxes = list.querySelectorAll('input');
-        var done = (window.localStorage.getItem(key) || '').split(',');
-        boxes.forEach(function (box, index) {
-            box.checked = done.indexOf(String(index)) >= 0;
-            box.addEventListener('change', function () {
-                window.localStorage.setItem(key, Array.prototype.map.call(boxes, function (b, n) {
-                    return b.checked ? n : '';
-                }).filter(String).join(','));
+    function rememberSteps() {
+        document.querySelectorAll('[data-steps]').forEach(function (list) {
+            var key = 'maintenix-steps-' + list.getAttribute('data-steps');
+            var boxes = list.querySelectorAll('input');
+            var done = (window.localStorage.getItem(key) || '').split(',');
+            boxes.forEach(function (box, index) {
+                box.checked = done.indexOf(String(index)) >= 0;
+                box.addEventListener('change', function () {
+                    window.localStorage.setItem(key, Array.prototype.map.call(boxes, function (b, n) {
+                        return b.checked ? n : '';
+                    }).filter(String).join(','));
+                });
             });
+        });
+    }
+    rememberSteps();
+
+    // Repair assistant: the answer appears in place. Without JavaScript the same forms reload the page.
+    function showLastLine() {
+        var lines = document.querySelector('[data-chat-lines]');
+        if (lines) {
+            lines.scrollTop = lines.scrollHeight;
+        }
+    }
+    function addLine(kind, text) {
+        var line = document.createElement('li');
+        var words = document.createElement('p');
+        line.className = kind;
+        words.textContent = text;
+        line.appendChild(words);
+        document.querySelector('[data-chat-lines]').appendChild(line);
+        showLastLine();
+    }
+    showLastLine();
+    document.addEventListener('submit', function (e) {
+        if (!e.target.matches('[data-chat]')) {
+            return;
+        }
+        e.preventDefault();
+        var panel = document.getElementById('assistant');
+        if (panel.getAttribute('aria-busy') === 'true') {
+            return;
+        }
+        var data = new URLSearchParams(new FormData(e.target));
+        if (e.submitter && e.submitter.name) {
+            data.set(e.submitter.name, e.submitter.value);
+        }
+        panel.setAttribute('aria-busy', 'true');
+        addLine('mine', data.get('message'));
+        addLine('theirs waiting', 'Looking at past repairs…');
+        fetch(e.target.action, {method: 'POST', body: data, credentials: 'same-origin'}).then(function (response) {
+            return response.ok ? response.text() : Promise.reject(new Error(String(response.status)));
+        }).then(function (html) {
+            var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('assistant');
+            if (!fresh) {
+                throw new Error('No answer');
+            }
+            panel.replaceWith(document.importNode(fresh, true));
+            rememberSteps();
+            showLastLine();
+            document.getElementById('message').focus({preventScroll: true});
+        }).catch(function () {
+            window.location.reload(); // signed out or refused: the page explains why
         });
     });
 

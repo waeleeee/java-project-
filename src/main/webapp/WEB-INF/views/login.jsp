@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#ff5a1f">
     <title>Sign in · MAINTENIX</title>
     <link rel="icon" href="${ctx}/assets/img/mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=instrument-2">
+    <link rel="stylesheet" href="${ctx}/assets/css/maintenix.css?v=instrument-3">
 </head>
 <body class="login-page">
 <%@ include file="/WEB-INF/views/_icons.jspf" %>

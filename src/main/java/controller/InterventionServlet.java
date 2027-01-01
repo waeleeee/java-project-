@@ -10,15 +10,16 @@ import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Part;
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import repository.MaintenanceHistoryRepository;
 import repository.UserRepository;
+import service.AssistantChat;
+import service.AssistantDialogue;
 import service.CatalogueService;
 import service.DiagnosisService;
 import service.InterventionService;
@@ -37,6 +38,7 @@ public class InterventionServlet extends BaseServlet {
     private final DiagnosisService diagnosis = new DiagnosisService();
     private final PreventiveMaintenanceService preventive = new PreventiveMaintenanceService();
     private final RepairAssistant assistant = new RepairAssistant();
+    private final AssistantDialogue dialogue = new AssistantDialogue();
     private final RepairPhotoService photos = new RepairPhotoService();
     private final CatalogueService catalogue = new CatalogueService();
     private final MaintenanceHistoryRepository history = new MaintenanceHistoryRepository();
@@ -64,9 +66,14 @@ public class InterventionServlet extends BaseServlet {
                 boolean canDiagnose = diagnosis.canView(i.getMaintenanceRequest(), userId(req), role(req));
                 req.setAttribute("canDiagnose", canDiagnose);
                 if (canDiagnose && !i.getMaintenanceRequest().isPreventive()) {
-                    String seen = seen(req);
-                    req.setAttribute("seen", seen);
-                    req.setAttribute("advice", assistant.advise(i.getMaintenanceRequest(), seen, userId(req), role(req)));
+                    AssistantChat chat = chat(req, i.getId());
+                    RepairAssistant.Advice advice = assistant.advise(i.getMaintenanceRequest(), chat.described(), userId(req),
+                            role(req));
+                    if (chat.isEmpty() && advice.getView().getType() != null) {
+                        dialogue.open(chat, advice, firstName(req));
+                    }
+                    req.setAttribute("chat", chat);
+                    req.setAttribute("advice", advice);
                     req.setAttribute("causes", catalogue.causes());
                     req.setAttribute("results", ImmediateResult.values());
                 }
@@ -100,10 +107,23 @@ public class InterventionServlet extends BaseServlet {
         }
     }
 
-    /** What the technician told the assistant; kept in the address so that it survives the next answer. */
-    private String seen(HttpServletRequest req) {
-        String seen = str(req, "seen");
-        return seen == null || seen.isBlank() ? null : seen.substring(0, Math.min(300, seen.length()));
+    /** Each person has a conversation of their own for each intervention, until they sign out. */
+    private static AssistantChat chat(HttpServletRequest req, Long interventionId) {
+        HttpSession session = req.getSession();
+        synchronized (session) {
+            String name = "assistant-chat-" + interventionId;
+            AssistantChat chat = (AssistantChat) session.getAttribute(name);
+            if (chat == null) {
+                chat = new AssistantChat();
+                session.setAttribute(name, chat);
+            }
+            return chat;
+        }
+    }
+
+    private String firstName(HttpServletRequest req) {
+        Long id = userId(req);
+        return util.Db.read(() -> new UserRepository().findById(id).getFirstName());
     }
 
     /** Actions of the technician on the work page. Returns false when the address is unknown. */
@@ -111,13 +131,6 @@ public class InterventionServlet extends BaseServlet {
         Long id;
         String anchor;
         switch (sub(req)) {
-            case "/symptom":
-                id = idParam(req, "id");
-                diagnosis.saveObservation(interventions.get(id, userId(req), role(req)).getMaintenanceRequest().getId(),
-                        idParam(req, "symptomId"), "true".equals(str(req, "present")), userId(req));
-                flash(req, "success", "Noted. The advice has been updated.");
-                anchor = "#assistant";
-                break;
             case "/finish":
                 id = idParam(req, "id");
                 interventions.finish(id, new RepairReport(optionalId(req, "solutionId"), str(req, "cause"),
@@ -151,9 +164,7 @@ public class InterventionServlet extends BaseServlet {
             default:
                 return false;
         }
-        String seen = seen(req);
-        redirect(req, resp, "/interventions/view?id=" + id
-                + (seen == null ? "" : "&seen=" + URLEncoder.encode(seen, StandardCharsets.UTF_8)) + anchor);
+        redirect(req, resp, "/interventions/view?id=" + id + anchor);
         return true;
     }
 
@@ -179,6 +190,14 @@ public class InterventionServlet extends BaseServlet {
             preventive.setChecklistItem(id, idParam(req, "itemId"), Boolean.parseBoolean(completed), userId(req));
             flash(req, "success", "Preventive checklist updated");
             redirect(req, resp, "/interventions/view?id=" + id);
+            return;
+        }
+        if ("/ask".equals(sub(req))) {
+            require(req, RoleName.ADMIN, RoleName.MANAGER, RoleName.TECHNICIAN);
+            Long id = idParam(req, "id");
+            dialogue.answer(chat(req, id), interventions.get(id, userId(req), role(req)), str(req, "message"),
+                    firstName(req), userId(req), role(req));
+            redirect(req, resp, "/interventions/view?id=" + id + "#assistant");
             return;
         }
         require(req, RoleName.TECHNICIAN);
