@@ -47,4 +47,4 @@ Without `sample-data.sql`, create the first admin manually (see docs/INSTALLATIO
 Administrators can update the organization label, support email, and default request priority from **Settings**.
 
 ## Documentation
-`docs/` — PROJECT_AND_ROLE_GUIDE (project and permissions by role), PROJECT_OVERVIEW, ARCHITECTURE, DATABASE_DESIGN, KNOWLEDGE_MANAGEMENT, INSTALLATION_GUIDE, USER_GUIDE, TESTING, PROJECT_PROGRESS (status and known limitations).
+`docs/` — PROJECT_AND_ROLE_GUIDE (project and permissions by role), PROJECT_OVERVIEW, `academic/` (French report and slides), ARCHITECTURE, DATABASE_DESIGN, KNOWLEDGE_MANAGEMENT, INSTALLATION_GUIDE, USER_GUIDE, TESTING, PROJECT_PROGRESS (status and known limitations).
